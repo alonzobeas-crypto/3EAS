@@ -28,6 +28,7 @@ MODELS = Path(os.environ.get('KOKORO_DIR', ROOT / '.kokoro'))
 
 VOICE, SPEED = 'af_heart', 0.88
 LINE_GAP, PARA_GAP = 0.32, 0.85          # seconds of silence between lines / paragraphs
+GLITCH = 'g1'   # bump to re-voice everything after changing glitch()
 # How names read aloud. Edit to change pronunciation; posts re-voice automatically.
 SAY = {'3EAS': 'Three E A S'}
 RADIO = ('[0:a]highpass=f=200,lowpass=f=4300,acompressor=threshold=-20dB:ratio=4:attack=5:release=90,'
@@ -58,7 +59,42 @@ def as_text(paras):
     return '\n\n'.join('\n'.join(ls) for ls in paras)
 
 
-def voice(paras, dest):
+def glitch(a, sr, seed):
+    """Corrupt the signal now and then (every ~2.5-6s, only where she is speaking):
+    stutter repeats, hard dropouts, bit-crushed bursts, tape-stop dips, reversed slivers.
+    Seeded by the post id, so a re-run sounds the same."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    a = a.astype(np.float32).copy()
+    out, i, n = [], 0, len(a)
+    nxt = int(sr * rng.uniform(1.5, 4))
+    while i < n:
+        if i < nxt:
+            j = min(n, nxt); out.append(a[i:j]); i = j; continue
+        nxt = i + int(sr * rng.uniform(2.5, 6))
+        seg_len = int(sr * rng.uniform(.06, .16))
+        seg = a[i:i + seg_len]
+        if len(seg) < seg_len or np.abs(seg).mean() < .01:   # don't glitch silence
+            continue
+        kind = rng.choice(['stutter', 'drop', 'crush', 'tape', 'rev'], p=[.34, .2, .2, .14, .12])
+        if kind == 'stutter':                               # same sliver 2-4 times, then carry on
+            out += [seg] * int(rng.integers(2, 5))
+        elif kind == 'drop':                                # signal cuts out
+            out.append(np.zeros(int(seg_len * rng.uniform(.6, 1.4)), np.float32)); i += seg_len
+        elif kind == 'crush':                               # sample-rate + bit crush burst
+            L = int(seg_len * 2.5); b = a[i:i + L].copy(); k = int(rng.integers(6, 14))
+            b = np.repeat(b[::k], k)[:len(b)]; q = 2 ** int(rng.integers(3, 6)); b = np.round(b * q) / q
+            out.append(b); i += len(b)
+        elif kind == 'tape':                                # pitch sags like a dying tape
+            L = int(seg_len * 3); b = a[i:i + L]
+            idx = np.cumsum(np.linspace(1, .45, int(len(b) * 1.4))); idx = idx[idx < len(b) - 1]
+            out.append(np.interp(idx, np.arange(len(b)), b).astype(np.float32)); i += len(b)
+        else:                                               # a reversed sliver
+            out.append(seg[::-1]); i += seg_len
+    return np.concatenate(out)
+
+
+def voice(paras, dest, seed=0):
     import numpy as np, soundfile as sf
     from kokoro_onnx import Kokoro
     k = voice.k = getattr(voice, 'k', None) or Kokoro(str(MODELS / 'kokoro-v1.0.int8.onnx'), str(MODELS / 'voices-v1.0.bin'))
@@ -70,7 +106,7 @@ def voice(paras, dest):
             out.append(np.zeros(int(sr * (PARA_GAP if li == len(lines) - 1 else LINE_GAP)), dtype=a.dtype))
     with tempfile.TemporaryDirectory() as td:
         wav = Path(td) / 'v.wav'
-        sf.write(wav, np.concatenate(out), sr)
+        sf.write(wav, glitch(np.concatenate(out), sr, seed), sr)
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(wav),
                         '-f', 'lavfi', '-i', f'anoisesrc=color=pink:amplitude=0.012:sample_rate={sr}',
                         '-filter_complex', RADIO, '-ar', '44100', '-b:a', '128k', str(dest)], check=True)
@@ -84,7 +120,7 @@ def main():
     changed = False
     for p in data.get('posts', []):
         paras = spoken(p)
-        h = hashlib.sha1((VOICE + str(SPEED) + as_text(paras)).encode()).hexdigest()[:10]
+        h = hashlib.sha1((VOICE + str(SPEED) + GLITCH + as_text(paras)).encode()).hexdigest()[:10]
         f = OUT / f"{p['id']}.mp3"
         want = f"dispatch-audio/{p['id']}.mp3?v={h}"
         if man.get(p['id']) == h and f.exists() and force != str(p['id']):
@@ -94,7 +130,7 @@ def main():
             print(f"--- DISP-{p['id']}\n{as_text(paras)}\n"); continue
         print(f"DISP-{p['id']}: voicing {sum(len(l) for l in paras)} lines…", flush=True)
         OUT.mkdir(exist_ok=True)
-        voice(paras, f)
+        voice(paras, f, seed=int(hashlib.sha1(str(p['id']).encode()).hexdigest()[:8], 16))
         man[p['id']] = h; p['audio'] = want; changed = True
         print(f"  wrote {f.relative_to(ROOT)} ({f.stat().st_size // 1024} KB)")
     if changed and not dry:
