@@ -3562,6 +3562,16 @@ loadDispatch();
     bg(v.querySelector('.tui-bg'));
     const live=ps.filter(e=>e.offsetParent),grid=v.querySelector('.tui-grid');
     timers.push(setInterval(()=>{const p=pick(live);p.classList.add('gl');setTimeout(()=>p.classList.remove('gl'),180)},230));
+    // the photo panes keep swapping through the user's images the whole time, each swap a glitch cut.
+    // archive_01 runs through all of them; archive_02 comes back to the veil photo every other swap.
+    const ALL=[...TUI_A1,'assets/visions/archive-veil.jpg'];ALL.forEach(u=>{const i=new Image();i.src=u});   // preload
+    const imgs=[...v.querySelectorAll('.tui-p.im .tui-img')];let sw=0;
+    const show=(im,u)=>{const p=im.parentNode;p.classList.add('gl');setTimeout(()=>p.classList.remove('gl'),180);
+      im.src=u;im.style.objectPosition=TUI_POS[(u.match(/([\w-]+)\.jpg$/)||[])[1]]||''};
+    timers.push(setInterval(()=>{sw++;
+      if(imgs[0]){const cur=imgs[0].getAttribute('src');let u;do{u=pick(ALL)}while(u===cur);show(imgs[0],u)}
+      if(imgs[1])setTimeout(()=>show(imgs[1],sw%2?pick(TUI_A1):'assets/visions/archive-veil.jpg'),600);
+    },1400));
     timers.push(setInterval(()=>{if(Math.random()<.45){grid.classList.add('shk');setTimeout(()=>grid.classList.remove('shk'),90+Math.random()*80)}},700));
     const log=v.querySelector('.tui-log'),bars=[...v.querySelectorAll('.tui-bar')],ch=[...v.querySelectorAll('.tui-ch div')],cmd=v.querySelector('.tui-cmd'),verts=v.querySelector('.tui-verts');
     let ci=0;
