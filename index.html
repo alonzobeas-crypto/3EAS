@@ -353,6 +353,9 @@ body{
 .ti .tk-perma{font-style:normal;display:inline-block;animation:tkPermaJit .9s steps(1,end) infinite;text-shadow:2px 0 var(--accent),-2px 0 #0ff}
 @keyframes tkPermaJit{0%{transform:translateX(0)}12%{transform:translateX(-2px);text-shadow:-3px 0 var(--accent),3px 0 #0ff}24%{transform:translateX(1px)}46%{transform:translateX(0);text-shadow:2px 0 var(--accent),-2px 0 #0ff}58%{transform:translateX(3px);opacity:.75}64%{transform:translateX(0);opacity:1}82%{transform:translateX(-1px);text-shadow:-2px 0 #0ff,2px 1px var(--accent)}}
 @media (prefers-reduced-motion:reduce){.ti .tk-perma{animation:none}}
+/* Arabic constant-glitch line (tk-perma tk-ar): no letter-spacing so the script
+   stays joined; tkPerma swaps letters for their dot-twins and snaps joins. */
+.ti .tk-perma.tk-ar{letter-spacing:0;word-spacing:.35em;unicode-bidi:isolate}
 
 /* ══════════════════════════════
    SCENE 01 — HERO
@@ -5541,7 +5544,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     'ONLYFANS IS COLLEGE FOR HONEYPOT APPLICANTS.',
     'DID APOCALYPSE FEVER PUT A LITTLE PEP IN YOUR STEP?',
     '@2026-11-30',
-    '<span dir="rtl" lang="ar">شو عم تعملي فيّي يا سارة؟</span>',
+    '<em class="tk-perma tk-ar" dir="rtl" lang="ar" data-t="شو عم تعملي فيّي يا سارة؟">شو عم تعملي فيّي يا سارة؟</em>',
     '@'
   ];
   // ── DATE MARKERS ── A '@YYYY-MM-DD' entry in TICKER_RAW dates every line
@@ -6965,9 +6968,23 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
       if(Math.random()<0.6)l.style.color=TK_COLORS[Math.floor(Math.random()*TK_COLORS.length)];
     });
   },280);
+  // Arabic glitch: swap a letter for its dot-twin (ب/ت/ث/ن/ي, ج/ح/خ, س/ش ...)
+  // so the line stays Arabic-shaped, and now and then drop a zero-width
+  // non-joiner to snap the cursive join like a dropped packet.
+  const AR_TWINS=['بتثني','جحخ','دذ','رز','سش','صض','طظ','عغ','فق','هة'];
+  const AR_MAP={};AR_TWINS.forEach(g=>g.split('').forEach(c=>{AR_MAP[c]=g.replace(c,'');}));
+  function arGlitch(s){
+    return s.split('').map(c=>{
+      const tw=AR_MAP[c];let o=c;
+      if(tw&&Math.random()<0.14)o=tw[Math.floor(Math.random()*tw.length)];
+      if(/[\u0600-\u06FF]/.test(c)&&Math.random()<0.06)o+='\u200C';
+      return o;
+    }).join('');
+  }
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(function tkPerma(){
     document.querySelectorAll('#ti1 .tk-perma,#ti2 .tk-perma').forEach(el=>{
       const orig=el.dataset.t||'';
+      if(el.classList.contains('tk-ar')){el.textContent=arGlitch(orig);return;}
       el.textContent=orig.split('').map(c=>{
         if(!/[a-zA-Z]/.test(c)||Math.random()>=0.12)return c;
         const up=c.toUpperCase(),roll=Math.random();
