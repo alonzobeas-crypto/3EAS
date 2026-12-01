@@ -918,6 +918,16 @@ body{
 .dcard.open .dpost-sum{display:none}
 .dcard-body{display:none;margin:8px 0 6px}
 .dcard.open .dcard-body{display:block}
+/* read-aloud (dispatch-audio/, made by scripts/dispatch-voice.mjs) */
+.dvoice{display:none;align-items:center;gap:12px;margin:10px 0 4px;padding:9px 16px;background:transparent;border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:12px;letter-spacing:3px;cursor:pointer}
+.dcard.open .dvoice{display:inline-flex}
+.dvoice:hover{background:rgba(184,168,120,.08)}
+.dvoice .dv-bars{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.dvoice .dv-bars i{width:2px;height:3px;background:var(--accent)}
+.dvoice.on .dv-bars i{animation:dvBar .8s ease-in-out infinite alternate}
+.dvoice.on .dv-bars i:nth-child(2){animation-delay:-.3s}.dvoice.on .dv-bars i:nth-child(3){animation-delay:-.55s}.dvoice.on .dv-bars i:nth-child(4){animation-delay:-.15s}
+@keyframes dvBar{to{height:12px}}
+.dvoice .dv-t{color:var(--dim2);letter-spacing:1px}
 .dcard.unsealing .dcard-body{animation:dUnseal .5s steps(6)}
 .dcard.resealing .dcard-body{animation:dReseal .6s steps(6) forwards}
 @keyframes dReseal{0%{opacity:1;filter:none}40%{transform:translateX(6px) skewX(6deg);text-shadow:3px 0 var(--hot),-3px 0 #0ff}100%{opacity:0;filter:blur(3px);transform:none}}
@@ -3050,6 +3060,7 @@ function renderDispatchList(){
       <h3 class="dpost-tt">${p.title||'—'}</h3>
       <div class="dpost-sum">${p.summary||''}</div>
       <button class="dview-open" aria-label="Hold to decrypt: ${(p.title||'').replace(/"/g,'')}">${FP_SVG}<span class="fp-lab"><span class="fp-tt">HOLD TO DECRYPT</span><span class="fp-pct">BIOMETRIC MATCH 0%</span></span></button>
+      ${p.audio?`<button class="dvoice" data-src="${p.audio}" aria-label="Play this dispatch read aloud"><span class="dv-bars"><i></i><i></i><i></i><i></i></span><span class="dv-l">▶ PLAY TRANSMISSION</span><span class="dv-t"></span></button>`:''}
       <div class="dcard-body dview-body">${p.body||''}</div>
       ${p.tags&&p.tags.length?`<div class="dpost-tags">${p.tags.map(t=>`<span class="dtag">${t}</span>`).join('')}</div>`:''}
     </article>
@@ -3057,6 +3068,7 @@ function renderDispatchList(){
   list.querySelectorAll('.dcard').forEach(card=>{
     const btn=card.querySelector('.dview-open');
     card._fp=fpWire(btn,()=>openDispatch(card));
+    const v=card.querySelector('.dvoice');if(v)v.onclick=()=>dVoiceToggle(v);
   });
 }
 // Deep link: bring the card up and nudge its fingerprint. Opening still takes the hold.
@@ -3091,7 +3103,28 @@ function openDispatch(card){
   dLastAct=Date.now();
   history.replaceState(null,'','#dispatch-'+card.dataset.id);
 }
+// Read-aloud: one shared player. Starting it pauses the jukebox; stopping or finishing resumes it.
+const dVoice=new Audio();dVoice.preload='none';let dVoiceBtn=null,dVoiceResume=false;
+const dvFmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'';
+function dVoiceStop(){
+  dVoice.pause();
+  if(dVoiceBtn){dVoiceBtn.classList.remove('on');dVoiceBtn.querySelector('.dv-l').textContent='▶ PLAY TRANSMISSION';dVoiceBtn.querySelector('.dv-t').textContent=''}
+  dVoiceBtn=null;
+  if(dVoiceResume){dVoiceResume=false;try{spPlay()}catch(e){}}
+}
+function dVoiceToggle(btn){
+  if(dVoiceBtn===btn&&!dVoice.paused){dVoiceStop();return}
+  if(dVoiceBtn)dVoiceStop();
+  try{if(typeof spStarted!=='undefined'&&spStarted&&!spStopped&&!spPaused){spPause();dVoiceResume=true}}catch(e){}
+  dVoiceBtn=btn;dVoice.src=btn.dataset.src;
+  btn.classList.add('on');btn.querySelector('.dv-l').textContent='■ STOP TRANSMISSION';
+  dVoice.play().catch(()=>dVoiceStop());
+}
+dVoice.addEventListener('timeupdate',()=>{dLastAct=Date.now();   // listening counts as activity: no idle reseal
+  if(dVoiceBtn)dVoiceBtn.querySelector('.dv-t').textContent=dvFmt(dVoice.currentTime)+' / '+dvFmt(dVoice.duration)});
+dVoice.addEventListener('ended',dVoiceStop);
 function closeDispatch(card){
+  if(dVoiceBtn&&card.contains(dVoiceBtn))dVoiceStop();
   card.classList.add('resealing');
   setTimeout(()=>{
     card.classList.remove('open','resealing');

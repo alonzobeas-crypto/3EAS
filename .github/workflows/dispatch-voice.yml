@@ -1,0 +1,43 @@
+# Read-aloud for DISPATCH: when posts.json changes, voice any new or edited post
+# (scripts/dispatch-voice.mjs) and commit the MP3 + the post's "audio" link.
+# Needs one repo secret: OPENAI_API_KEY or ELEVENLABS_API_KEY (Settings → Secrets → Actions).
+# Without one it logs a note and does nothing. Also runnable by hand from the Actions tab.
+name: Dispatch voice
+
+on:
+  push:
+    branches: [main]
+    paths: ['posts.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dispatch-voice
+  cancel-in-progress: false
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Voice new or edited dispatches
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVEN_VOICE_ID: ${{ vars.ELEVEN_VOICE_ID }}
+        run: node scripts/dispatch-voice.mjs
+      - name: Publish if changed
+        run: |
+          git add -A dispatch-audio posts.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name  "dispatch-voice-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "DISPATCH: voice (auto)"
+          git pull --rebase origin main
+          git push

@@ -46,5 +46,11 @@ Only add links the user sends — except the one automation below.
   Test without network: `DN_RSS_FILE=a.xml DN_SEARCH_FILE=b.html DN_TODAY=YYYY-MM-DD node scripts/dn-headlines.mjs --dry-run`. The only way in from the home page
 is the hidden `#feedDoor` above the hero logo (hover / first tap glitches it in).
 
+## Dispatch voice
+Each DISPATCH (`posts.json`) gets a read-aloud MP3 in `dispatch-audio/<id>.mp3` (one female voice). `.github/workflows/dispatch-voice.yml`
+runs `scripts/dispatch-voice.mjs` whenever `posts.json` changes: it voices new or edited posts (text hash in `dispatch-audio/manifest.json`)
+and sets the post's `"audio"` field, which shows a ▶ PLAY TRANSMISSION button on the open card. Needs repo secret `OPENAI_API_KEY`
+or `ELEVENLABS_API_KEY`. Preview the spoken text: `node scripts/dispatch-voice.mjs --dry-run`. A hand-made take can replace the MP3.
+
 ## Ticker names
 Adding a person to the ticker uses the `linaje` skill (`.claude/skills/linaje/`).
