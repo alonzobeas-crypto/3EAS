@@ -30,7 +30,8 @@ VOICE, SPEED = 'af_heart', 0.88
 LINE_GAP, PARA_GAP = 0.32, 0.85          # seconds of silence between lines / paragraphs
 GLITCH = 'g2'   # bump to re-voice everything after changing glitch()
 # How names read aloud. Edit to change pronunciation; posts re-voice automatically.
-SAY = {'3EAS': 'Three E A S'}
+# Commas make her space the letters ("Three E A S" ran together: the A was read as the word "a").
+SAY = {'3EAS': 'Three, E, A, S,'}
 RADIO = ('[0:a]highpass=f=200,lowpass=f=4300,acompressor=threshold=-20dB:ratio=4:attack=5:release=90,'
          'aecho=0.8:0.4:38|71:0.16|0.08,volume=1.5[v];[1:a]highpass=f=1000,volume=0.9[n];'
          '[v][n]amix=inputs=2:duration=first:normalize=0,apad=pad_dur=0.6,loudnorm=I=-18:TP=-1.5')
