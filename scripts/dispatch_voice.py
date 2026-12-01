@@ -37,7 +37,8 @@ SAY = {'3EAS': 'Three, E, A, S,'}
 ACRONYMS = {'TSCM', 'MAO', 'MK', 'FOIA', 'LED', 'CIA', 'FBI', 'NSA', 'DEA', 'ICE', 'USA', 'LA', 'AI', 'DJ', 'UFO', 'UAP', 'MKULTRA'}
 # Lo-fi, barely-there signal: thin AM-radio band, crushed bits, tape wow, the signal fading in and
 # out, under hiss, crackle and mains hum. The voice should feel like a struggle to hear.
-RADIO = ('[0:a]highpass=f=240,lowpass=f=4600,acompressor=threshold=-22dB:ratio=5:attack=4:release=80,'
+# asetrate+atempo: pitch down ~1 semitone (x0.94) without changing length, so read-along timings hold
+RADIO = ('[0:a]asetrate=22560,aresample=24000,atempo=1.0638298,highpass=f=240,lowpass=f=4600,acompressor=threshold=-22dB:ratio=5:attack=4:release=80,'
          'acrusher=bits=9:mode=log:aa=1:samples=2:mix=0.18,vibrato=f=0.7:d=0.07,tremolo=f=0.23:d=0.15,'
          'aecho=0.8:0.35:42|83:0.18|0.09,volume=1.3[v];'
          '[1:a]highpass=f=700,lowpass=f=6000,volume=0.6[n];'

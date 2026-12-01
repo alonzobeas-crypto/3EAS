@@ -12,7 +12,7 @@
         "CORTEX",
         "SIGNAL"
       ],
-      "audio": "dispatch-audio/3.mp3?v=1b0494dcbe"
+      "audio": "dispatch-audio/3.mp3?v=41cb100fca"
     },
     {
       "id": "2",
@@ -26,7 +26,7 @@
         "CORTEX",
         "SIGNAL"
       ],
-      "audio": "dispatch-audio/2.mp3?v=14610c5204"
+      "audio": "dispatch-audio/2.mp3?v=239ccbaf79"
     },
     {
       "id": "1",
@@ -37,7 +37,7 @@
       "tags": [
         "UPDATE"
       ],
-      "audio": "dispatch-audio/1.mp3?v=91ee0f84b4"
+      "audio": "dispatch-audio/1.mp3?v=5072e604d1"
     }
   ]
 }
