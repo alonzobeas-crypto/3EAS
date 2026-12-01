@@ -28,7 +28,7 @@ MODELS = Path(os.environ.get('KOKORO_DIR', ROOT / '.kokoro'))
 
 VOICE, SPEED = 'af_heart', 0.88
 LINE_GAP, PARA_GAP = 0.32, 0.85          # seconds of silence between lines / paragraphs
-GLITCH = 'g1'   # bump to re-voice everything after changing glitch()
+GLITCH = 'g2'   # bump to re-voice everything after changing glitch()
 # How names read aloud. Edit to change pronunciation; posts re-voice automatically.
 SAY = {'3EAS': 'Three E A S'}
 RADIO = ('[0:a]highpass=f=200,lowpass=f=4300,acompressor=threshold=-20dB:ratio=4:attack=5:release=90,'
@@ -50,24 +50,26 @@ def spoken(p):
         s = re.sub(r'\b0\d+\b', lambda m: ' '.join(W[int(c)] for c in m.group(0)), s)   # 002 -> zero zero two
         for k, v in SAY.items(): s = s.replace(k, v).replace(k.title(), v)
         return s.strip()
-    paras = [[clean(l) for l in para.split('\n') if clean(l)] for para in re.split(r'\n\s*\n', t)]
+    # each line as (raw, spoken): raw is the text as it shows on the page, so the site can
+    # light up the matching line while it is read
+    paras = [[(l.strip(), clean(l)) for l in para.split('\n') if clean(l)] for para in re.split(r'\n\s*\n', t)]
     paras = [ls for ls in paras if ls]
-    return [[clean(title.replace('//', '.')).replace(' .', '.')]] + paras
+    return [[(title.strip(), clean(title.replace('//', '.')).replace(' .', '.'))]] + paras
 
 
 def as_text(paras):
-    return '\n\n'.join('\n'.join(ls) for ls in paras)
+    return '\n\n'.join('\n'.join(c for _, c in ls) for ls in paras)
 
 
-def glitch(a, sr, seed):
+def glitch(a, sr, rng, state):
     """Corrupt the signal now and then (every ~2.5-6s, only where she is speaking):
     stutter repeats, hard dropouts, bit-crushed bursts, tape-stop dips, reversed slivers.
-    Seeded by the post id, so a re-run sounds the same."""
+    Works one line at a time (state carries the countdown to the next glitch across lines),
+    so each line's start and end in the final audio are known exactly. Seeded per post."""
     import numpy as np
-    rng = np.random.default_rng(seed)
     a = a.astype(np.float32).copy()
     out, i, n = [], 0, len(a)
-    nxt = int(sr * rng.uniform(1.5, 4))
+    nxt = state['nxt']
     while i < n:
         if i < nxt:
             j = min(n, nxt); out.append(a[i:j]); i = j; continue
@@ -91,25 +93,32 @@ def glitch(a, sr, seed):
             out.append(np.interp(idx, np.arange(len(b)), b).astype(np.float32)); i += len(b)
         else:                                               # a reversed sliver
             out.append(seg[::-1]); i += seg_len
-    return np.concatenate(out)
+    state['nxt'] = nxt - n
+    return np.concatenate(out) if out else a
 
 
 def voice(paras, dest, seed=0):
     import numpy as np, soundfile as sf
     from kokoro_onnx import Kokoro
     k = voice.k = getattr(voice, 'k', None) or Kokoro(str(MODELS / 'kokoro-v1.0.int8.onnx'), str(MODELS / 'voices-v1.0.bin'))
-    out, sr = [], 24000
+    out, sr, pos, cues = [], 24000, 0, []
+    rng = np.random.default_rng(seed); state = {'nxt': int(sr * rng.uniform(1.5, 4))}
     for pi, lines in enumerate(paras):
-        for li, line in enumerate(lines):
+        for li, (raw, line) in enumerate(lines):
             a, sr = k.create(line, voice=VOICE, speed=SPEED, lang='en-us')
-            out.append(a)
-            out.append(np.zeros(int(sr * (PARA_GAP if li == len(lines) - 1 else LINE_GAP)), dtype=a.dtype))
+            a = glitch(a, sr, rng, state)
+            cues.append({'text': raw, 't0': round(pos / sr, 3), 't1': round((pos + len(a)) / sr, 3)})
+            gap = np.zeros(int(sr * (PARA_GAP if li == len(lines) - 1 else LINE_GAP)), dtype=np.float32)
+            state['nxt'] -= len(gap)
+            out += [a, gap]; pos += len(a) + len(gap)
     with tempfile.TemporaryDirectory() as td:
         wav = Path(td) / 'v.wav'
-        sf.write(wav, glitch(np.concatenate(out), sr, seed), sr)
+        sf.write(wav, np.concatenate(out), sr)
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(wav),
                         '-f', 'lavfi', '-i', f'anoisesrc=color=pink:amplitude=0.012:sample_rate={sr}',
                         '-filter_complex', RADIO, '-ar', '44100', '-b:a', '128k', str(dest)], check=True)
+    # line timings for the read-along highlight on the site
+    dest.with_suffix('.json').write_text(json.dumps({'cues': cues}, ensure_ascii=False, indent=1) + '\n')
 
 
 def main():
@@ -123,7 +132,7 @@ def main():
         h = hashlib.sha1((VOICE + str(SPEED) + GLITCH + as_text(paras)).encode()).hexdigest()[:10]
         f = OUT / f"{p['id']}.mp3"
         want = f"dispatch-audio/{p['id']}.mp3?v={h}"
-        if man.get(p['id']) == h and f.exists() and force != str(p['id']):
+        if man.get(p['id']) == h and f.exists() and f.with_suffix('.json').exists() and force != str(p['id']):
             if p.get('audio') != want: p['audio'] = want; changed = True
             continue
         if dry:

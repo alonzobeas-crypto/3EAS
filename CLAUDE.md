@@ -50,7 +50,8 @@ is the hidden `#feedDoor` above the hero logo (hover / first tap glitches it in)
 Each DISPATCH (`posts.json`) gets a read-aloud MP3 in `dispatch-audio/<id>.mp3`: free open-source Kokoro voice `af_heart`
 through a radio filter (no key, no cost). `.github/workflows/dispatch-voice.yml` runs `scripts/dispatch_voice.py` whenever
 `posts.json` changes: it voices new or edited posts (text hash in `dispatch-audio/manifest.json`) and sets the post's `"audio"`,
-which shows a ▶ PLAY TRANSMISSION button on the open card. Pronunciations: `SAY` in the script ("3EAS" -> "Three E A S").
+which shows a ▶ PLAY TRANSMISSION button on the open card. `dispatch-audio/<id>.json` holds per-line timings; the site
+matches them to the card's text lines and lights each word red as it's read (read-along). Pronunciations: `SAY` in the script ("3EAS" -> "Three E A S").
 Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-made take can replace the MP3.
 
 ## Ticker names

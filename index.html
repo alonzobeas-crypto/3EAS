@@ -928,6 +928,10 @@ body{
 .dvoice.on .dv-bars i:nth-child(2){animation-delay:-.3s}.dvoice.on .dv-bars i:nth-child(3){animation-delay:-.55s}.dvoice.on .dv-bars i:nth-child(4){animation-delay:-.15s}
 @keyframes dvBar{to{height:12px}}
 .dvoice .dv-t{color:var(--dim2);letter-spacing:1px}
+/* read-along: the word being spoken lights red, words already read stay a dimmer red */
+.vw{transition:color .25s,text-shadow .25s}
+.vw.said{color:#b0574a}
+.vw.now{color:#ff4d3d;text-shadow:0 0 8px rgba(255,77,61,.65),0 0 2px rgba(255,77,61,.9)}
 .dcard.unsealing .dcard-body{animation:dUnseal .5s steps(6)}
 .dcard.resealing .dcard-body{animation:dReseal .6s steps(6) forwards}
 @keyframes dReseal{0%{opacity:1;filter:none}40%{transform:translateX(6px) skewX(6deg);text-shadow:3px 0 var(--hot),-3px 0 #0ff}100%{opacity:0;filter:blur(3px);transform:none}}
@@ -3106,8 +3110,48 @@ function openDispatch(card){
 // Read-aloud: one shared player. Starting it pauses the jukebox; stopping or finishing resumes it.
 const dVoice=new Audio();dVoice.preload='none';let dVoiceBtn=null,dVoiceResume=false;
 const dvFmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'';
+// Read-along: dispatch-audio/<id>.json holds each line's start/end (written by
+// scripts/dispatch_voice.py). On first play the card's title + body text lines are matched to
+// those cues in order and split into word spans; words get their share of the line's time by length.
+const dvCues={};let dvWords=null,dvRaf=0,dvLastLine=null;
+async function dvPrepare(btn){
+  const card=btn.closest('.dcard');if(card._words)return card._words;
+  const url=btn.dataset.src.replace(/\.mp3(\?|$)/,'.json$1');
+  let cues;try{cues=dvCues[url]||(dvCues[url]=(await (await fetch(url)).json()).cues)}catch(e){return null}
+  const norm=t=>t.replace(/\s+/g,' ').trim();
+  const nodes=[...dpTextNodesIn(card.querySelector('.dpost-tt')),...dpTextNodesIn(card.querySelector('.dcard-body'))];
+  const words=[];let ni=0;
+  for(const c of cues){
+    const want=norm(c.text);let hit=-1;
+    for(let k=ni;k<Math.min(nodes.length,ni+6);k++){
+      const n=nodes[k],txt=norm(n.textContent);
+      if(txt===want||(window.dpIsBusy&&dpIsBusy(n)&&txt.length===want.length)){hit=k;break}
+    }
+    if(hit<0)continue;
+    const n=nodes[hit];ni=hit+1;
+    const parts=c.text.split(/(\s+)/),line=document.createElement('span');line.className='vl';
+    const total=parts.filter(x=>x.trim()).reduce((a,x)=>a+x.length+1,0)||1;let acc=0;
+    for(const x of parts){
+      if(!x.trim()){line.appendChild(document.createTextNode(x));continue}
+      const w=document.createElement('span');w.className='vw';w.textContent=x;
+      w._t0=c.t0+(c.t1-c.t0)*acc/total;acc+=x.length+1;w._t1=c.t0+(c.t1-c.t0)*acc/total;w._line=line;
+      line.appendChild(w);words.push(w);
+    }
+    n.parentNode.replaceChild(line,n);
+  }
+  return card._words=words;
+}
+function dvTick(){
+  if(!dvWords||dVoice.paused){dvRaf=0;return}
+  const t=dVoice.currentTime;
+  for(const w of dvWords){const now=t>=w._t0&&t<w._t1;w.classList.toggle('now',now);w.classList.toggle('said',t>=w._t1);
+    if(now&&w._line!==dvLastLine){dvLastLine=w._line;const r=w.getBoundingClientRect();
+      if(r.top<innerHeight*.2||r.bottom>innerHeight*.8)w._line.scrollIntoView({block:'center',behavior:'smooth'})}}
+  dvRaf=requestAnimationFrame(dvTick);
+}
+function dvClear(){cancelAnimationFrame(dvRaf);dvRaf=0;if(dvWords)dvWords.forEach(w=>w.classList.remove('now','said'));dvWords=null;dvLastLine=null}
 function dVoiceStop(){
-  dVoice.pause();
+  dVoice.pause();dvClear();
   if(dVoiceBtn){dVoiceBtn.classList.remove('on');dVoiceBtn.querySelector('.dv-l').textContent='▶ PLAY TRANSMISSION';dVoiceBtn.querySelector('.dv-t').textContent=''}
   dVoiceBtn=null;
   if(dVoiceResume){dVoiceResume=false;try{spPlay()}catch(e){}}
@@ -3118,7 +3162,7 @@ function dVoiceToggle(btn){
   try{if(typeof spStarted!=='undefined'&&spStarted&&!spStopped&&!spPaused){spPause();dVoiceResume=true}}catch(e){}
   dVoiceBtn=btn;dVoice.src=btn.dataset.src;
   btn.classList.add('on');btn.querySelector('.dv-l').textContent='■ STOP TRANSMISSION';
-  dVoice.play().catch(()=>dVoiceStop());
+  dVoice.play().then(async()=>{const w=await dvPrepare(btn);if(dVoiceBtn===btn&&w&&w.length){dvWords=w;if(!dvRaf)dvRaf=requestAnimationFrame(dvTick)}}).catch(()=>dVoiceStop());
 }
 dVoice.addEventListener('timeupdate',()=>{dLastAct=Date.now();   // listening counts as activity: no idle reseal
   if(dVoiceBtn)dVoiceBtn.querySelector('.dv-t').textContent=dvFmt(dVoice.currentTime)+' / '+dvFmt(dVoice.duration)});

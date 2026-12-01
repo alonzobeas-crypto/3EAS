@@ -1,0 +1,24 @@
+{
+ "cues": [
+  {
+   "text": "YOU HAVE RECEIVED THE SIGNAL",
+   "t0": 0.0,
+   "t1": 1.621
+  },
+  {
+   "text": "You have received the signal. If you have subscribed and supported, I just want to send my gratitude.",
+   "t0": 2.471,
+   "t1": 9.288
+  },
+  {
+   "text": "New music, merch, digital assets, music videos, live and online concerts will be coming very soon. I've been holding a stockpile of musical content for 20 years and it is beginning to trickle out into the simulation.",
+   "t0": 10.138,
+   "t1": 25.447
+  },
+  {
+   "text": "Have a beautiful day.",
+   "t0": 26.297,
+   "t1": 27.64
+  }
+ ]
+}

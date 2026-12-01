@@ -1,0 +1,604 @@
+{
+ "cues": [
+  {
+   "text": "DOOM SCROLL // RECOVERED TRANSMISSION 002",
+   "t0": 0.0,
+   "t1": 3.584
+  },
+  {
+   "text": "I'd rather doom scroll my memories",
+   "t0": 4.434,
+   "t1": 6.439
+  },
+  {
+   "text": "It's a lot more taxing on my ego",
+   "t0": 6.759,
+   "t1": 8.893
+  },
+  {
+   "text": "Yours takes the edge off",
+   "t0": 9.213,
+   "t1": 10.966
+  },
+  {
+   "text": "Mine cuts to the bone",
+   "t0": 11.286,
+   "t1": 12.63
+  },
+  {
+   "text": "I like to see it",
+   "t0": 12.95,
+   "t1": 14.317
+  },
+  {
+   "text": "I'm data mining myself",
+   "t0": 14.637,
+   "t1": 16.407
+  },
+  {
+   "text": "Pickaxe in my own skull",
+   "t0": 16.727,
+   "t1": 18.285
+  },
+  {
+   "text": "Panning for the parts they kept",
+   "t0": 18.605,
+   "t1": 20.333
+  },
+  {
+   "text": "// 3EAS_CORTEX :: RECOVERED_TRANSMISSION_002",
+   "t0": 21.183,
+   "t1": 25.946
+  },
+  {
+   "text": "Signal found on a cracked phone",
+   "t0": 26.796,
+   "t1": 28.758
+  },
+  {
+   "text": "left face-up on a nightstand",
+   "t0": 29.078,
+   "t1": 30.827
+  },
+  {
+   "text": "screen still lit",
+   "t0": 31.147,
+   "t1": 32.406
+  },
+  {
+   "text": "thumb print smeared across the glass",
+   "t0": 32.726,
+   "t1": 34.753
+  },
+  {
+   "text": "like a fingerprint at a crime scene",
+   "t0": 35.073,
+   "t1": 36.971
+  },
+  {
+   "text": "The feed was still scrolling on its own",
+   "t0": 37.291,
+   "t1": 39.631
+  },
+  {
+   "text": "No one was holding it",
+   "t0": 39.951,
+   "t1": 41.38
+  },
+  {
+   "text": "The file was signed 3EAS CORTEX",
+   "t0": 41.7,
+   "t1": 44.419
+  },
+  {
+   "text": "half human",
+   "t0": 44.739,
+   "t1": 45.784
+  },
+  {
+   "text": "half white hat code",
+   "t0": 46.104,
+   "t1": 47.469
+  },
+  {
+   "text": "breaking into the feed",
+   "t0": 47.789,
+   "t1": 49.218
+  },
+  {
+   "text": "to give back what was taken",
+   "t0": 49.538,
+   "t1": 51.288
+  },
+  {
+   "text": "// PROTOCOL_COMPARISON",
+   "t0": 52.138,
+   "t1": 53.653
+  },
+  {
+   "text": "Ether or Ethernet",
+   "t0": 53.972,
+   "t1": 55.38
+  },
+  {
+   "text": "The tools are similar",
+   "t0": 55.7,
+   "t1": 57.151
+  },
+  {
+   "text": "One spoke through smoke",
+   "t0": 57.471,
+   "t1": 59.563
+  },
+  {
+   "text": "One speaks through glass",
+   "t0": 59.883,
+   "t1": 61.334
+  },
+  {
+   "text": "Same priests",
+   "t0": 61.654,
+   "t1": 62.721
+  },
+  {
+   "text": "Same tithe",
+   "t0": 63.041,
+   "t1": 64.129
+  },
+  {
+   "text": "Different altar",
+   "t0": 64.449,
+   "t1": 65.622
+  },
+  {
+   "text": "!! ERROR_CORRUPTED_PLAYBACK",
+   "t0": 66.472,
+   "t1": 68.029
+  },
+  {
+   "text": "It's fascinating",
+   "t0": 68.349,
+   "t1": 69.565
+  },
+  {
+   "text": "The transmitted version of me",
+   "t0": 69.885,
+   "t1": 71.677
+  },
+  {
+   "text": "Gets served back",
+   "t0": 71.997,
+   "t1": 73.256
+  },
+  {
+   "text": "As Asian ass",
+   "t0": 73.576,
+   "t1": 74.893
+  },
+  {
+   "text": "Whiny conspiracy bros",
+   "t0": 75.213,
+   "t1": 76.941
+  },
+  {
+   "text": "And the lunch menus",
+   "t0": 77.261,
+   "t1": 78.562
+  },
+  {
+   "text": "Of women I once tried to fuck",
+   "t0": 78.882,
+   "t1": 81.097
+  },
+  {
+   "text": "That's not my past",
+   "t0": 81.417,
+   "t1": 82.782
+  },
+  {
+   "text": "That's my past",
+   "t0": 83.102,
+   "t1": 84.361
+  },
+  {
+   "text": "With ads in it",
+   "t0": 84.681,
+   "t1": 85.812
+  },
+  {
+   "text": "They cut my memory",
+   "t0": 86.132,
+   "t1": 87.454
+  },
+  {
+   "text": "With filler",
+   "t0": 87.774,
+   "t1": 88.777
+  },
+  {
+   "text": "Like a dealer cuts the bag",
+   "t0": 89.097,
+   "t1": 90.915
+  },
+  {
+   "text": "!! WARNING_SUBJECT_PROFILE_DETECTED",
+   "t0": 91.765,
+   "t1": 94.136
+  },
+  {
+   "text": "The algorithm built a version of me",
+   "t0": 94.456,
+   "t1": 96.781
+  },
+  {
+   "text": "Out of what I lingered on",
+   "t0": 97.101,
+   "t1": 98.616
+  },
+  {
+   "text": "Sold it back to me",
+   "t0": 98.936,
+   "t1": 100.237
+  },
+  {
+   "text": "And called it a recommendation",
+   "t0": 100.557,
+   "t1": 102.371
+  },
+  {
+   "text": "A mirror bought at auction",
+   "t0": 102.691,
+   "t1": 104.23
+  },
+  {
+   "text": "Glass coated in their silver",
+   "t0": 104.55,
+   "t1": 106.257
+  },
+  {
+   "text": "// REM_CYCLE_INTERCEPTED",
+   "t0": 107.107,
+   "t1": 108.85
+  },
+  {
+   "text": "I dreamt of a hallway of faces",
+   "t0": 109.17,
+   "t1": 111.24
+  },
+  {
+   "text": "Each one a door",
+   "t0": 111.56,
+   "t1": 112.776
+  },
+  {
+   "text": "That opened only if I pulled left",
+   "t0": 113.096,
+   "t1": 115.25
+  },
+  {
+   "text": "Behind every door",
+   "t0": 115.57,
+   "t1": 117.261
+  },
+  {
+   "text": "The same empty chair",
+   "t0": 117.581,
+   "t1": 118.968
+  },
+  {
+   "text": "Still warm",
+   "t0": 119.288,
+   "t1": 120.44
+  },
+  {
+   "text": "A stranger came",
+   "t0": 121.29,
+   "t1": 122.677
+  },
+  {
+   "text": "Summoned by a glowing pin",
+   "t0": 122.997,
+   "t1": 124.639
+  },
+  {
+   "text": "Three hundred feet away",
+   "t0": 124.959,
+   "t1": 126.465
+  },
+  {
+   "text": "She knew my body",
+   "t0": 126.785,
+   "t1": 128.022
+  },
+  {
+   "text": "From a photo",
+   "t0": 128.342,
+   "t1": 129.366
+  },
+  {
+   "text": "Taken in better light",
+   "t0": 129.686,
+   "t1": 131.158
+  },
+  {
+   "text": "We spoke in emojis",
+   "t0": 131.478,
+   "t1": 132.971
+  },
+  {
+   "text": "Then in no language at all",
+   "t0": 133.291,
+   "t1": 135.227
+  },
+  {
+   "text": "And when she left",
+   "t0": 135.547,
+   "t1": 136.699
+  },
+  {
+   "text": "She took a copy of me",
+   "t0": 137.019,
+   "t1": 138.449
+  },
+  {
+   "text": "Uploaded before sunrise",
+   "t0": 138.769,
+   "t1": 140.536
+  },
+  {
+   "text": "Her face dissolving",
+   "t0": 140.856,
+   "t1": 142.307
+  },
+  {
+   "text": "Into a grid of other faces",
+   "t0": 142.627,
+   "t1": 144.397
+  },
+  {
+   "text": "All of them",
+   "t0": 144.717,
+   "t1": 145.763
+  },
+  {
+   "text": "Three hundred feet away",
+   "t0": 146.083,
+   "t1": 148.006
+  },
+  {
+   "text": "Another stranger knocked at two a.m.",
+   "t0": 148.856,
+   "t1": 151.352
+  },
+  {
+   "text": "Holding a paper bag",
+   "t0": 151.672,
+   "t1": 153.101
+  },
+  {
+   "text": "That smelled like my mother's kitchen",
+   "t0": 153.421,
+   "t1": 155.384
+  },
+  {
+   "text": "He wouldn't say his name",
+   "t0": 155.704,
+   "t1": 157.112
+  },
+  {
+   "text": "He only said",
+   "t0": 157.432,
+   "t1": 158.541
+  },
+  {
+   "text": "You always order this",
+   "t0": 158.861,
+   "t1": 160.29
+  },
+  {
+   "text": "When the moon is like this",
+   "t0": 160.61,
+   "t1": 162.104
+  },
+  {
+   "text": "I got into a car with no driver",
+   "t0": 162.954,
+   "t1": 165.172
+  },
+  {
+   "text": "It already knew the way",
+   "t0": 165.492,
+   "t1": 166.836
+  },
+  {
+   "text": "Past the house I grew up in",
+   "t0": 167.156,
+   "t1": 168.906
+  },
+  {
+   "text": "Past the house I shouldn't have left",
+   "t0": 169.226,
+   "t1": 171.67
+  },
+  {
+   "text": "Past your window",
+   "t0": 171.99,
+   "t1": 173.163
+  },
+  {
+   "text": "Where the light was still on",
+   "t0": 173.483,
+   "t1": 174.934
+  },
+  {
+   "text": "The meter running in a currency",
+   "t0": 175.254,
+   "t1": 177.185
+  },
+  {
+   "text": "I couldn't read",
+   "t0": 177.505,
+   "t1": 179.112
+  },
+  {
+   "text": "Then a soft voice",
+   "t0": 179.962,
+   "t1": 181.348
+  },
+  {
+   "text": "Asked how I was feeling",
+   "t0": 181.668,
+   "t1": 183.233
+  },
+  {
+   "text": "On a scale of one to five",
+   "t0": 183.553,
+   "t1": 185.217
+  },
+  {
+   "text": "I said five",
+   "t0": 185.537,
+   "t1": 186.647
+  },
+  {
+   "text": "It wrote down one",
+   "t0": 186.967,
+   "t1": 188.225
+  },
+  {
+   "text": "And somewhere in a room I'll never see",
+   "t0": 188.545,
+   "t1": 190.862
+  },
+  {
+   "text": "A man in a clean suit",
+   "t0": 191.182,
+   "t1": 192.676
+  },
+  {
+   "text": "Smiled at my sadness",
+   "t0": 192.996,
+   "t1": 194.45
+  },
+  {
+   "text": "Like a harvest",
+   "t0": 194.77,
+   "t1": 196.007
+  },
+  {
+   "text": "I woke up rated",
+   "t0": 196.857,
+   "t1": 198.148
+  },
+  {
+   "text": "Four point nine stars",
+   "t0": 198.468,
+   "t1": 200.047
+  },
+  {
+   "text": "And nobody could tell me",
+   "t0": 200.367,
+   "t1": 201.903
+  },
+  {
+   "text": "Who did the rating",
+   "t0": 202.223,
+   "t1": 203.668
+  },
+  {
+   "text": "// COUNTERMEASURES",
+   "t0": 204.518,
+   "t1": 205.649
+  },
+  {
+   "text": "So I go in",
+   "t0": 205.969,
+   "t1": 207.142
+  },
+  {
+   "text": "Lose a little humanity",
+   "t0": 207.462,
+   "t1": 209.107
+  },
+  {
+   "text": "Every pass",
+   "t0": 209.427,
+   "t1": 210.493
+  },
+  {
+   "text": "To bring the code back out",
+   "t0": 210.813,
+   "t1": 212.413
+  },
+  {
+   "text": "Save what's left of yours",
+   "t0": 212.733,
+   "t1": 214.802
+  },
+  {
+   "text": "Their tools",
+   "t0": 215.122,
+   "t1": 216.124
+  },
+  {
+   "text": "My signal",
+   "t0": 216.444,
+   "t1": 217.404
+  },
+  {
+   "text": "Ether or Ethernet",
+   "t0": 217.724,
+   "t1": 219.152
+  },
+  {
+   "text": "I'm tapping both lines",
+   "t0": 219.472,
+   "t1": 221.008
+  },
+  {
+   "text": "!! BREACH_REPORT",
+   "t0": 221.858,
+   "t1": 223.298
+  },
+  {
+   "text": "Breach myself",
+   "t0": 223.618,
+   "t1": 224.813
+  },
+  {
+   "text": "Before they breach me",
+   "t0": 225.133,
+   "t1": 226.498
+  },
+  {
+   "text": "Breach myself",
+   "t0": 226.818,
+   "t1": 228.013
+  },
+  {
+   "text": "Before they breach me",
+   "t0": 228.333,
+   "t1": 229.698
+  },
+  {
+   "text": "// END_OF_TRANSMISSION",
+   "t0": 230.548,
+   "t1": 231.85
+  },
+  {
+   "text": "3EAS CORTEX has left the feed",
+   "t0": 232.17,
+   "t1": 234.666
+  },
+  {
+   "text": "The memories have been returned",
+   "t0": 234.986,
+   "t1": 236.628
+  },
+  {
+   "text": "To their owner",
+   "t0": 236.948,
+   "t1": 238.073
+  }
+ ]
+}
