@@ -3291,13 +3291,15 @@ loadDispatch();
     const big=/temple|mask|collage-face/.test(src),reform=REFORM.test(src);
     // CALM (collage portrait): one copy, dead centre, fills the screen, slow breathing, no sway or jumps
     // the pyramid (temple-server) also sits still in the centre, holding ~15s before it dissipates
-    const pyr=/temple/.test(src),calm=/collage-face/.test(src)||pyr,SLOW=/collage-face/.test(src)?1.7:1,HOLD=pyr?15:3;
-    const S=/collage-face/.test(src)?Math.max(W,H):big?Math.min(W*1.3,H*1.05):Math.min(W*1.15,H*0.95);   // both bigger
+    // STILL (stele): dead centre, fills the screen, no motion at all, finer dot grid for detail
+    const still=/stele/.test(src);
+    const pyr=/temple/.test(src),calm=/collage-face/.test(src)||pyr||still,SLOW=/collage-face/.test(src)?1.7:1,HOLD=pyr?15:3;
+    const S=/collage-face/.test(src)||still?Math.max(W,H):big?Math.min(W*1.3,H*1.05):Math.min(W*1.15,H*0.95);   // both bigger
     const LOWV=matchMedia('(max-width:768px), (pointer:coarse)').matches;
     const ph=Math.random()*6.28,ph2=Math.random()*6.28,dir=Math.random()<.5?-1:1;
     let jumpX=0,jumpS=1,jumpUntil=0;
     // sample brightness into a dot grid (positions kept relative, 0..1)
-    const step=Math.max(5,Math.round(S/(LOWV?90:120)));   // fewer dots on phones: two copies are drawn
+    const step=still?Math.max(4,Math.round(S/(LOWV?150:230))):Math.max(5,Math.round(S/(LOWV?90:120)));   // fewer dots on phones: two copies are drawn
     const n=Math.ceil(S/step);
     const off=document.createElement('canvas');off.width=n;off.height=n;
     const oc=off.getContext('2d');oc.drawImage(img,0,0,n,n);
@@ -3332,7 +3334,7 @@ loadDispatch();
       if(!calm&&now>jumpUntil&&Math.random()<.06){jumpX=(Math.random()-.5)*W*.3;jumpS=.75+Math.random()*.55;jumpUntil=now+60+Math.random()*90}
       const jumping=now<jumpUntil;
       const dx=calm?0:dir*W*.2*Math.sin(t*1.7+ph)+(jumping?jumpX:0);
-      const sc=calm?1+.025*Math.sin(tr*1.1+ph2):(1+.2*Math.sin(t*2.6+ph2))*(jumping?jumpS:1);
+      const sc=still?1:calm?1+.025*Math.sin(tr*1.1+ph2):(1+.2*Math.sin(t*2.6+ph2))*(jumping?jumpS:1);
       const Sd=S*sc,oy=H/2-Sd/2;
       // two copies, mirror images of each other across the middle of the screen
       const spread=calm?0:Sd*.3;
@@ -3374,7 +3376,7 @@ loadDispatch();
           if(now>q.next){q.tx=(Math.random()-.5)*.3;q.ty=(Math.random()-.5)*.2;q.tr=(Math.random()-.5)*1.1;q.ts=(.7+Math.random()*.6)*(Math.random()<.3?-1:1);q.next=now+600+Math.random()*1400}
           q.x+=(q.tx-q.x)*.12;q.y+=(q.ty-q.y)*.12;q.r+=(q.tr-q.r)*.12;q.s+=(q.ts-q.s)*.12;q.c=Math.cos(q.r)*q.s;q.sn=Math.sin(q.r)*q.s}}
         for(const d of dots){
-          const jit=drift===0?(Math.random()-.5)*.8:0;
+          const jit=drift===0&&!still?(Math.random()-.5)*.8:0;
           let lx=d.u*Sd,ly=d.v*Sd;
           if(cub){const q=shards[d.k],ax=(d.u-q.cu)*Sd,ay=(d.v-q.cv)*Sd;lx=(q.cu+q.x)*Sd+ax*q.c-ay*q.sn;ly=(q.cv+q.y)*Sd+ax*q.sn+ay*q.c}
           const y=oy+ly+d.vy*drift*1.6+jit,rs=r*(1-drift*.5);
@@ -3383,7 +3385,7 @@ loadDispatch();
           if(!calm)ctx.fillRect(mox+Sd-lx-d.vx*drift*1.6-jit,y,rs,rs);   // mirror
         }
         // a torn scanline now and then while it holds
-        if(t>1.6&&(t<HOLD||(reform&&t>5.6&&t<6.6))&&Math.random()<(pyr?.04:.12)){const k=cv.width/W,yy=Math.max(0,oy+Math.random()*Sd),hh=4+Math.random()*14;if(yy<H){const g=ctx.getImageData(0,yy*k,cv.width,hh*k);ctx.putImageData(g,(Math.random()-.5)*40*k,yy*k)}}
+        if(!still&&t>1.6&&(t<HOLD||(reform&&t>5.6&&t<6.6))&&Math.random()<(pyr?.04:.12)){const k=cv.width/W,yy=Math.max(0,oy+Math.random()*Sd),hh=4+Math.random()*14;if(yy<H){const g=ctx.getImageData(0,yy*k,cv.width,hh*k);ctx.putImageData(g,(Math.random()-.5)*40*k,yy*k)}}
       }
       if(now-T0<DUR)requestAnimationFrame(frame);
       else{ctx.clearRect(0,0,W,H);busy=false}
