@@ -3357,7 +3357,7 @@ loadDispatch();
 .tui-p{border:1px solid #2b6b4a;position:relative;padding:22px 8px 6px;min-height:0;overflow:hidden}
 .tui-p>i{position:absolute;top:2px;left:6px;background:#030507;padding:0 4px;font-style:normal;color:${G}}
 .tui-p.v{border-color:#2a4f8a}.tui-p.v>i{color:#8cf}
-.tui-img{width:100%;height:calc(100% - 16px);object-fit:cover;filter:grayscale(1) sepia(1) hue-rotate(80deg) saturate(3) contrast(1.4) brightness(.85)}
+.tui-img{width:100%;height:calc(100% - 16px);object-fit:cover;object-position:50% 22%;filter:grayscale(1) sepia(1) hue-rotate(80deg) saturate(3) contrast(1.4) brightness(.85)}
 .tui-cap{font-size:13px;color:#9cb}
 .tui-log div,.tui-hex div,.tui-ch div{white-space:nowrap;overflow:hidden;text-overflow:clip}
 .tui-ch div.on{background:#1f3a2c;color:#fff}
@@ -3368,7 +3368,7 @@ loadDispatch();
 .tui-hdr{font-size:24px;letter-spacing:2px;color:#e8f0ff}.tui-hdr small{display:block;font-size:17px;color:#8cf}
 .tui-meta{position:absolute;right:6px;top:70px;color:#cde;font-size:14px;text-align:left}
 .tui-title{position:absolute;left:0;right:0;bottom:22px;font-size:clamp(36px,4.3vw,86px);letter-spacing:6px;color:${M};text-shadow:4px 4px 0 #5a0b55;white-space:nowrap}
-.tui-sub{position:absolute;left:4px;bottom:2px;font-size:26px;color:#fff;letter-spacing:2px}
+.tui-sub{position:absolute;left:4px;right:4px;bottom:2px;font-size:26px;color:#fff;letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tui-stand{position:absolute;left:4px;bottom:120px;font-size:14px;color:#cde}
 .tui-marq{position:absolute;left:0;right:0;bottom:46px;white-space:nowrap;overflow:hidden;font-size:17px;color:#cde}
 .tui-marq span{display:inline-block;padding-left:100%;animation:tuiMarq 14s linear infinite}
@@ -3385,7 +3385,9 @@ loadDispatch();
   const pick=a=>a[Math.random()*a.length|0];
   // Only the user's own images: panes and the turning head pick from these. Add new ones here.
   // No Guy Fawkes mask here: the center head is always the user's collage portrait.
-  const TUI_IMGS=['assets/visions/stele-cables.jpg','assets/visions/temple-server.jpg','assets/visions/collage-face.jpg','assets/visions/collage-color.jpg'];
+  const TUI_IMGS=['assets/visions/stele-cables.jpg','assets/visions/temple-server.jpg','assets/visions/collage-face.jpg','assets/visions/collage-color.jpg','assets/visions/archive-veil.jpg','assets/visions/archive-portrait.jpg'];
+  // family archive photos (user's own): archive_02 always shows one of these
+  const TUI_ARCHIVE=['assets/visions/archive-veil.jpg','assets/visions/archive-portrait.jpg'];
   const pad=(n,w)=>String(n).padStart(w,'0');
   const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   function tickerLines(){
@@ -3415,7 +3417,7 @@ loadDispatch();
     <div class="tui-title">3EAS CORTEX</div>
     <div class="tui-sub">${esc(track).toUpperCase().slice(0,48)}</div>
   </div>
-  <div class="tui-p v"><i>:mpv archive_02.mp4</i><img class="tui-img" src="${pick(TUI_IMGS)}" alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
+  <div class="tui-p v"><i>:mpv archive_02.mp4</i><img class="tui-img" src="${pick(TUI_ARCHIVE)}" alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
   <div class="tui-p v"><i>:ls links</i><div style="color:#8cf;font-size:15px">:e 3eascortex.com/feed<br>:e selexiones.com<br>:e instagram.com/3eas<br>:e 3eascortex.com/?shop=selexiones<br>:e mixcloud.com/selexiones</div></div>
   <div class="tui-p tui-keep"><i>:tail -f transcript.log</i><div class="tui-log">${log}</div></div>
   <div class="tui-p v"><i>:radar sweep</i><canvas class="tui-radar" style="width:100%;height:calc(100% - 4px)"></canvas></div>
