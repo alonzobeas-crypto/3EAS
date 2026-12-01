@@ -3805,8 +3805,16 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     pausedVids.forEach(v=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})});pausedVids=[];
     setTimeout(()=>de.classList.remove('tui-ret'),2000)}
 
+  function inStore(){
+    if(document.getElementById('shopPanel'))return true;
+    const s4=document.getElementById('s4');if(!s4||!s4.classList.contains('cx-open'))return false;
+    const r=s4.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;
+  }
   function takeover(){
-    if(busy||document.hidden||window.babelRunning||document.getElementById('shopPanel'))return;
+    if(busy||document.hidden||window.babelRunning)return;
+    // never over the merch store: not while a product / checkout panel is open, and not while the
+    // ACQUISITIONS (merch) section is open on screen; try again once they've moved on
+    if(inStore()){setTimeout(takeover,8000);return}
     if(!fxClaim('tui',25000)){setTimeout(takeover,5000);return}   // a vision / Babel / shake is up: wait for it
     busy=true;window.tuiRunning=true;
     const v=build();document.body.appendChild(v);
