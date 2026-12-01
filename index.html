@@ -3476,6 +3476,7 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
 @keyframes tuiGl{0%{transform:translate(-7px,1px);clip-path:inset(12% 0 40% 0);opacity:.75}50%{transform:translate(6px,-2px);clip-path:inset(55% 0 8% 0)}100%{transform:none}}
 .tui-grid.shk{transform:translateX(5px) skewX(-1.5deg);filter:brightness(1.25) hue-rotate(-12deg)}
 .tui-img{animation:tuiKen 15s ease-in-out infinite alternate;will-change:transform}
+.crt.x .tui-img{animation:none}
 @keyframes tuiKen{from{transform:scale(1)}to{transform:scale(1.14) translate(-2%,1%)}}
 .tui-p.im::after{content:'';position:absolute;left:0;right:0;height:18%;top:0;background:linear-gradient(transparent,rgba(255,240,200,.16),transparent);animation:tuiRoll 2.6s linear infinite;pointer-events:none;will-change:transform}
 @keyframes tuiRoll{from{transform:translateY(-110%)}to{transform:translateY(610%)}}
@@ -3488,7 +3489,23 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
 .tui-p{border:1px solid #6b5c36;position:relative;padding:22px 8px 6px;min-height:0;overflow:hidden}
 .tui-p>i{position:absolute;z-index:2;top:2px;left:6px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#030507;padding:0 4px;font-style:normal;color:${G}}
 .tui-p.v{border-color:#2a4f8a}.tui-p.v>i{color:#8cf}
-.tui-img{width:100%;height:calc(100% - 16px);object-fit:cover;object-position:50% 22%}
+.tui-img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+/* OLD MONITOR: each photo sits in a .crt screen: rounded tube corners, scanlines + vignette
+   over it, a slow flicker and occasional vertical-hold slips; every second or so one screen
+   bursts: RGB ghost offset, snow and a roll. All transforms/opacity (cheap to animate). */
+.crt{position:relative;height:calc(100% - 16px);overflow:hidden;border-radius:16px/24px;background:#020302;animation:tuiCrt 5.3s steps(1) infinite}
+.crt::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;will-change:transform;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.5) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.8) 100%);
+  box-shadow:inset 0 0 18px rgba(0,0,0,.9),inset 0 0 2px rgba(217,196,140,.4)}
+.tui-ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;mix-blend-mode:screen;pointer-events:none}
+.crt .snow{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;background-size:96px 96px;animation:tuiSnow .2s steps(4) infinite}
+.crt.x{animation:tuiVhold .24s steps(3)}
+.crt.x .tui-ghost{opacity:.6;transform:translateX(5px);filter:hue-rotate(260deg) saturate(3)}
+.crt.x .snow{opacity:.45}
+.crt.x .tui-img{transform:translateX(-3px) skewX(-3deg)}
+@keyframes tuiCrt{0%,100%{opacity:1;transform:none}11%{opacity:.78}12%{opacity:1}38%{transform:translateY(-7%)}39%{transform:none}63%{opacity:.86;transform:translateX(2%)}64%{opacity:1;transform:none}81%{transform:translateY(4%) scaleY(1.04)}82%{transform:none}}
+@keyframes tuiVhold{0%{transform:translateY(18%)}33%{transform:translateY(-12%)}66%{transform:translateY(6%) scaleX(1.03)}100%{transform:none}}
+@keyframes tuiSnow{0%{background-position:0 0}25%{background-position:-31px 17px}50%{background-position:23px -41px}75%{background-position:-11px 53px}}
 .tui-img.raw{filter:grayscale(1) sepia(1) saturate(1.7) contrast(1.35) brightness(.85)}
 .tui-cap{position:relative;z-index:2;background:#030507;font-size:13px;color:#b9ad88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tui-log div,.tui-hex div{white-space:nowrap;overflow:hidden;text-overflow:clip}
@@ -3546,9 +3563,12 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
   // photo panes swap through TUI_A1 (archive_02 keeps coming back to the veil photo). Add new ones here.
   // (collage, studio portrait, live/stage shots)
   const TUI_DOCS=['assets/visions/fbi-1.jpg','assets/visions/fbi-2.jpg','assets/visions/fbi-3.jpg'];   // the redacted memo, full page in its own block
-  const TUI_A1=['assets/visions/collage-color.jpg','assets/visions/archive-portrait.jpg','assets/visions/live-spotlight.jpg','assets/visions/live-smashed.jpg','assets/visions/live-stage.jpg'];
+  const TUI_A1=['assets/visions/collage-color.jpg','assets/visions/archive-portrait.jpg','assets/visions/live-spotlight.jpg','assets/visions/live-smashed.jpg','assets/visions/live-stage.jpg',
+    'assets/visions/portrait-purple.jpg','assets/visions/logo-glitch.jpg','assets/visions/logo-pink.jpg','assets/visions/archive-mask-x.jpg','assets/visions/archive-mask-collar.jpg',
+    'assets/visions/art-relief-gold.jpg','assets/visions/art-spine.jpg','assets/visions/art-paper-relief.jpg','assets/visions/art-blueprint.jpg','assets/visions/art-dna.jpg'];
   // per-image framing in the short, wide panes (default 50% 22% = faces near the top)
-  const TUI_POS={'live-smashed':'50% 64%','live-spotlight':'50% 52%'};
+  const TUI_POS={'live-smashed':'50% 64%','live-spotlight':'50% 52%','portrait-purple':'50% 42%','logo-glitch':'50% 50%','logo-pink':'50% 50%',
+    'archive-mask-x':'50% 30%','archive-mask-collar':'50% 28%','art-relief-gold':'50% 50%','art-spine':'50% 40%','art-paper-relief':'50% 45%','art-blueprint':'50% 50%','art-dna':'50% 50%'};
   const pad=(n,w)=>String(n).padStart(w,'0');
   // COINTELPRO memo on 3EAS CORTEX (the user's own artwork, three versions): every line holds the
   // variants from the three documents; while the takeover runs, lines keep rewriting themselves
@@ -3576,7 +3596,7 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
 <canvas class="tui-bg"></canvas>
 <div class="tui-tabs"><span class="on">1:3eas_cortex.sh</span><span>2:signal.obj</span><span>3:selexiones.md</span><span>4:transcript.log</span><span>5:linaje.md</span><span>6:ticker.cfg</span><b>3EAS CORTEX · ${pad(Date.now()%100000,6)}ms</b></div>
 <div class="tui-grid">
-  <div class="tui-p im"><i>:mpv archive_01.mp4</i><img class="tui-img" data-src="${a1}" alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
+  <div class="tui-p im"><i>:mpv archive_01.mp4</i><div class="crt"><img class="tui-img" data-src="${a1}" alt=""><img class="tui-ghost" alt=""><div class="snow"></div></div><div class="tui-cap">&gt; playing  [muted]</div></div>
   <div class="tui-p tui-center">
     <div class="tui-hdr">CORTEX SIGNAL SYSTEMS PRESENTS<small>&gt;&gt; 3eascortex.com</small></div>
     <div class="tui-meta">" signal.obj<br>verts <span class="tui-verts">37872</span><br>rot <span class="tui-rot">000</span>deg</div>
@@ -3585,7 +3605,7 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     <div class="tui-title">3EAS CORTEX</div>
     <div class="tui-sub">${esc(track).toUpperCase().slice(0,48)}</div>
   </div>
-  <div class="tui-p v im"><i>:mpv archive_02.mp4</i><img class="tui-img" data-src="assets/visions/archive-veil.jpg" alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
+  <div class="tui-p v im"><i>:mpv archive_02.mp4</i><div class="crt"><img class="tui-img" data-src="assets/visions/archive-veil.jpg" alt=""><img class="tui-ghost" alt=""><div class="snow"></div></div><div class="tui-cap">&gt; playing  [muted]</div></div>
   <div class="tui-p"><i>:tail -f transcript.log</i><div class="tui-log">${log}</div></div>
   <div class="tui-p tui-keep tui-vit"><i>:vitals --bed 07 --pt 3EAS_CORTEX</i><div class="vt">
     <div class="vt-hd">PT 3EAS CORTEX · MRN 2006-LA-1984 · ATTENDING DR ███████ · CODE STATUS: TRANSMIT</div>
@@ -3792,7 +3812,11 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
   setTimeout(()=>{let i=0;const nx=()=>{if(i<PREP.length){const [src,lut]=PREP[i++];tintOne(src,lut).then(()=>idle(nx))}};idle(nx)},2500);
   const setDoc=(im,k)=>{const src=TUI_DOCS[k],u=tintSrc(src,true);im.src=u||src;im.classList.toggle('raw',!u)};
   const setImg=(im,src)=>{const u=tintSrc(src);im.src=u||src;im.classList.toggle('raw',!u);
-    im.style.objectPosition=TUI_POS[(src.match(/([\w-]+)\.jpg$/)||[])[1]]||''};
+    im.style.objectPosition=TUI_POS[(src.match(/([\w-]+)\.jpg$/)||[])[1]]||'';
+    const gh=im.parentNode.querySelector('.tui-ghost');if(gh){gh.src=im.src;gh.style.objectPosition=im.style.objectPosition}};
+  // TV snow for the CRT bursts: one small noise tile, made once
+  let SNOW='';try{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),d=x.createImageData(96,96);
+    for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=Math.random()<.5?200:0}x.putImageData(d,0,0);SNOW='url('+c.toDataURL()+')'}catch(e){}
 
   // the page under the takeover: fades out, then stops being drawn at all (visibility:hidden) while
   // the terminal is up, and its videos pause. Keeping it painted at a low opacity was the single
@@ -3848,8 +3872,12 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     timers.push(setInterval(()=>{if(Math.random()<.75)tear(pick(live))},150));
     // the photo panes keep swapping through the user's images, each swap a glitch cut;
     // archive_02 comes back to the veil photo every other swap
+    // old-monitor bursts: one of the photo screens slips, ghosts and snows every ~0.6-1.6s
+    const crts=[...v.querySelectorAll('.crt')];crts.forEach(c=>c.querySelector('.snow').style.backgroundImage=SNOW);
+    const crtx=c=>{c.classList.add('x');setTimeout(()=>c.classList.remove('x'),240)};
+    const cb=()=>{if(!v.isConnected||closed)return;crtx(pick(crts));timers.push(setTimeout(cb,600+Math.random()*1000))};timers.push(setTimeout(cb,1500));
     const imgs=[...v.querySelectorAll('.tui-p.im .tui-img')],ALL=[...TUI_A1,'assets/visions/archive-veil.jpg'];let sw=0;
-    const show=(im,src)=>{tear(im.parentNode);setImg(im,src)};
+    const show=(im,src)=>{tear(im.closest('.tui-p'));crtx(im.parentNode);setImg(im,src)};
     timers.push(setInterval(()=>{sw++;
       if(imgs[0]){let u;do{u=pick(ALL)}while(imgs[0].dataset.src===u);imgs[0].dataset.src=u;show(imgs[0],u)}
       if(imgs[1])timers.push(setTimeout(()=>show(imgs[1],sw%2?pick(TUI_A1):'assets/visions/archive-veil.jpg'),600));
