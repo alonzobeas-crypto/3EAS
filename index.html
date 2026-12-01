@@ -1955,9 +1955,12 @@ function initHP(){
 }
 resizeHero();window.addEventListener('resize',resizeHero);
 const HERO_LOW=matchMedia('(max-width:768px), (pointer:coarse)').matches;
-let heroLast=0;
+let heroLast=0,heroStep=1;
 function heroLoop(now){
   if(HERO_LOW&&now&&now-heroLast<31){requestAnimationFrame(heroLoop);return}   // 30fps on phones
+  // movement scales with real elapsed time (1 = one 60fps frame), so a busy or throttled
+  // device doesn't make the field crawl; capped so a stalled tab doesn't teleport dots
+  heroStep=now&&heroLast?Math.min(3,Math.max(.5,(now-heroLast)/16.7)):(HERO_LOW?2:1);
   heroLast=now||0;
   ht+=HERO_LOW?.006:.003;hx.clearRect(0,0,hw,hh);
   if(hfx==='waves')drawHW();
@@ -1987,8 +1990,8 @@ function drawHP(){
   // particle — getByteFrequencyData is the expensive call, everything else
   // downstream is cheap math per particle.
   const band=spBands();
-  const wanderKick=.0045+band.bass*.0375;   // bass = more restless drift
-  const maxSp=.4+band.level*1.2;        // overall energy = faster ceiling
+  const wanderKick=.009+band.bass*.0375;   // bass = more restless drift
+  const maxSp=.75+band.level*1.2;        // overall energy = faster ceiling
   const rBoost=band.bass*2.6;            // bass = particle "kick" size pulse
   const op=.6+band.treble*.4;            // treble = sparkle/opacity
   const dotPath=new Path2D();
@@ -2017,7 +2020,7 @@ function drawHP(){
       const sp=Math.sqrt(p.vx*p.vx+p.vy*p.vy);
       const spCap=p.legacy?maxSp*1.6:maxSp;
       if(sp>spCap){p.vx=p.vx/sp*spCap;p.vy=p.vy/sp*spCap;}
-      const st=HERO_LOW?2:1;p.x+=p.vx*st;p.y+=p.vy*st;   // same speed at 30fps
+      const st=heroStep;p.x+=p.vx*st;p.y+=p.vy*st;   // same speed whatever the frame rate
       if(p.legacy){
         // Bounce off soft walls well inside the viewport instead of
         // wrapping edge-to-edge -- the full-bleed wrap let it drift under
@@ -3250,7 +3253,9 @@ loadDispatch();
     const W=innerWidth,H=innerHeight;
     // the pyramid comes in big; it sways left and right and pulses in size the whole time
     const big=/temple|mask|collage-face/.test(src),reform=REFORM.test(src);
-    const S=big?Math.min(W*1.3,H*1.05):Math.min(W*1.15,H*0.95);   // both bigger
+    // CALM (collage portrait): one copy, dead centre, fills the screen, slow breathing, no sway or jumps
+    const calm=/collage-face/.test(src),SLOW=calm?1.7:1;
+    const S=calm?Math.max(W,H):big?Math.min(W*1.3,H*1.05):Math.min(W*1.15,H*0.95);   // both bigger
     const LOWV=matchMedia('(max-width:768px), (pointer:coarse)').matches;
     const ph=Math.random()*6.28,ph2=Math.random()*6.28,dir=Math.random()<.5?-1:1;
     let jumpX=0,jumpS=1,jumpUntil=0;
@@ -3267,19 +3272,19 @@ loadDispatch();
       const a=Math.random()*Math.PI*2,sp=20+Math.random()*90;
       dots.push({u:x/n,v:y/n,b,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-15});
     }
-    const T0=performance.now(),DUR=reform?8200:4600,MAXA=.5;
+    const T0=performance.now(),DUR=(reform?8200:4600)*SLOW,MAXA=.5;
     const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
     function frame(now){
-      const t=(now-T0)/1000;
+      const t=(now-T0)/1000/SLOW;
       ctx.clearRect(0,0,W,H);
       // motion: smooth sway + size pulse, with sudden glitch jumps
-      if(now>jumpUntil&&Math.random()<.06){jumpX=(Math.random()-.5)*W*.3;jumpS=.75+Math.random()*.55;jumpUntil=now+60+Math.random()*90}
+      if(!calm&&now>jumpUntil&&Math.random()<.06){jumpX=(Math.random()-.5)*W*.3;jumpS=.75+Math.random()*.55;jumpUntil=now+60+Math.random()*90}
       const jumping=now<jumpUntil;
-      const dx=dir*W*.2*Math.sin(t*1.7+ph)+(jumping?jumpX:0);
-      const sc=(1+.2*Math.sin(t*2.6+ph2))*(jumping?jumpS:1);
+      const dx=calm?0:dir*W*.2*Math.sin(t*1.7+ph)+(jumping?jumpX:0);
+      const sc=calm?1+.025*Math.sin(t*1.1+ph2):(1+.2*Math.sin(t*2.6+ph2))*(jumping?jumpS:1);
       const Sd=S*sc,oy=H/2-Sd/2;
       // two copies, mirror images of each other across the middle of the screen
-      const spread=Sd*.3;
+      const spread=calm?0:Sd*.3;
       const ox=W/2+spread+dx-Sd/2;          // original, right of centre
       const mox=W/2-spread-dx-Sd/2;         // mirrored copy, left of centre, moving opposite
       // 1) glitch-in: the picture arrives in torn slices
@@ -3292,6 +3297,7 @@ loadDispatch();
           const sy=s*(img.height/slices),dy=oy+s*(Sd/slices);
           const jx=(Math.random()<.35?(Math.random()-.5)*Sd*.12*(1-ease(t/1.2)):0);
           ctx.drawImage(img,0,sy,img.width,img.height/slices,ox+jx,dy,Sd,Sd/slices+1);
+          if(calm)continue;
           // mirrored copy: flip horizontally around its own centre
           ctx.save();ctx.translate(mox+Sd/2,0);ctx.scale(-1,1);
           ctx.drawImage(img,0,sy,img.width,img.height/slices,-Sd/2-jx,dy,Sd,Sd/slices+1);
@@ -3315,7 +3321,7 @@ loadDispatch();
           const y=oy+d.v*Sd+d.vy*drift*1.6+jit,rs=r*(1-drift*.5);
           ctx.fillStyle='rgba(203,187,136,'+Math.min(1,(.25+d.b)*dotA*.7)+')';
           ctx.fillRect(ox+d.u*Sd+d.vx*drift*1.6+jit,y,rs,rs);
-          ctx.fillRect(mox+(1-d.u)*Sd-d.vx*drift*1.6-jit,y,rs,rs);   // mirror
+          if(!calm)ctx.fillRect(mox+(1-d.u)*Sd-d.vx*drift*1.6-jit,y,rs,rs);   // mirror
         }
         // a torn scanline now and then while it holds
         if(t>1.6&&(t<3||(reform&&t>5.6&&t<6.6))&&Math.random()<.12){const k=cv.width/W,yy=Math.max(0,oy+Math.random()*Sd),hh=4+Math.random()*14;if(yy<H){const g=ctx.getImageData(0,yy*k,cv.width,hh*k);ctx.putImageData(g,(Math.random()-.5)*40*k,yy*k)}}
