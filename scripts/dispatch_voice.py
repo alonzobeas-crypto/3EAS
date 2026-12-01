@@ -28,10 +28,13 @@ MODELS = Path(os.environ.get('KOKORO_DIR', ROOT / '.kokoro'))
 
 VOICE, SPEED = 'af_heart', 0.88
 LINE_GAP, PARA_GAP = 0.32, 0.85          # seconds of silence between lines / paragraphs
+SENT_GAP = 0.22                           # between sentences inside one long line
 GLITCH = 'g2'   # bump to re-voice everything after changing glitch()
 # How names read aloud. Edit to change pronunciation; posts re-voice automatically.
 # Commas make her space the letters ("Three E A S" ran together: the A was read as the word "a").
 SAY = {'3EAS': 'Three, E, A, S,'}
+# Kept in capitals so the voice spells them out letter by letter.
+ACRONYMS = {'TSCM', 'MAO', 'MK', 'FOIA', 'LED', 'CIA', 'FBI', 'NSA', 'DEA', 'ICE', 'USA', 'LA', 'AI', 'DJ', 'UFO', 'UAP', 'MKULTRA'}
 # Lo-fi, barely-there signal: thin AM-radio band, crushed bits, tape wow, the signal fading in and
 # out, under hiss, crackle and mains hum. The voice should feel like a struggle to hear.
 RADIO = ('[0:a]highpass=f=240,lowpass=f=4600,acompressor=threshold=-22dB:ratio=5:attack=4:release=80,'
@@ -51,7 +54,7 @@ def spoken(p):
     def clean(s):
         s = re.sub(r'(//|!!)\s*', '', s)                    # terminal markers
         s = re.sub(r'\s*::\s*', '. ', s).replace('_', ' ')
-        s = re.sub(r'\b[A-Z]{2,}\b', lambda m: m.group(0).title(), s)   # ALL-CAPS words would get spelled out
+        s = re.sub(r'\b[A-Z]{2,}\b', lambda m: m.group(0) if m.group(0) in ACRONYMS else m.group(0).title(), s)   # ALL-CAPS words would get spelled out (real acronyms stay, so they're spelled)
         W = 'zero one two three four five six seven eight nine'.split()
         s = re.sub(r'\b0\d+\b', lambda m: ' '.join(W[int(c)] for c in m.group(0)), s)   # 002 -> zero zero two
         for k, v in SAY.items(): s = s.replace(k, v).replace(k.title(), v)
@@ -111,12 +114,25 @@ def voice(paras, dest, seed=0):
     rng = np.random.default_rng(seed); state = {'nxt': int(sr * rng.uniform(1.5, 4))}
     for pi, lines in enumerate(paras):
         for li, (raw, line) in enumerate(lines):
-            a, sr = k.create(line, voice=VOICE, speed=SPEED, lang='en-us')
-            a = glitch(a, sr, rng, state)
-            cues.append({'text': raw, 't0': round(pos / sr, 3), 't1': round((pos + len(a)) / sr, 3)})
+            # long lines (prose paragraphs) are voiced sentence by sentence so the read-along can
+            # follow each sentence; raw and spoken are split at the same punctuation
+            cut = lambda x: [y for y in re.split(r'(?<=[.?!:])\s+', x) if y.strip()]
+            rs, ss = cut(raw), cut(line)
+            if len(rs) != len(ss): rs, ss = [raw], [line]
+            parts, t_line = [], pos
+            for si, (r_, s_) in enumerate(zip(rs, ss)):
+                b, sr = k.create(s_, voice=VOICE, speed=SPEED, lang='en-us')
+                b = glitch(b, sr, rng, state)
+                if si < len(ss) - 1:
+                    b = np.concatenate([b, np.zeros(int(sr * SENT_GAP), dtype=np.float32)]); state['nxt'] -= int(sr * SENT_GAP)
+                parts.append({'text': r_, 't0': round(pos / sr, 3), 't1': round((pos + len(b)) / sr, 3)})
+                out.append(b); pos += len(b)
+            cue = {'text': raw, 't0': round(t_line / sr, 3), 't1': round(pos / sr, 3)}
+            if len(parts) > 1: cue['parts'] = parts
+            cues.append(cue)
             gap = np.zeros(int(sr * (PARA_GAP if li == len(lines) - 1 else LINE_GAP)), dtype=np.float32)
             state['nxt'] -= len(gap)
-            out += [a, gap]; pos += len(a) + len(gap)
+            out.append(gap); pos += len(gap)
     with tempfile.TemporaryDirectory() as td:
         wav = Path(td) / 'v.wav'
         sf.write(wav, np.concatenate(out), sr)

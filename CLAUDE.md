@@ -51,7 +51,8 @@ Each DISPATCH (`posts.json`) gets a read-aloud MP3 in `dispatch-audio/<id>.mp3`:
 through a radio filter (no key, no cost). `.github/workflows/dispatch-voice.yml` runs `scripts/dispatch_voice.py` whenever
 `posts.json` changes: it voices new or edited posts (text hash in `dispatch-audio/manifest.json`) and sets the post's `"audio"`,
 which shows a ▶ PLAY TRANSMISSION button on the open card. `dispatch-audio/<id>.json` holds per-line timings; the site
-matches them to the card's text lines and lights each word red as it's read (read-along). Pronunciations: `SAY` in the script ("3EAS" -> "Three E A S").
+matches them to the card's text lines and lights each word red as it's read (read-along). Prose paragraphs are voiced
+sentence by sentence (cue `parts`). All-caps words are title-cased so they're read as words, except `ACRONYMS` in the script. Pronunciations: `SAY` in the script ("3EAS" -> "Three E A S").
 Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-made take can replace the MP3.
 
 ## Ticker names

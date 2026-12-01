@@ -3129,12 +3129,16 @@ async function dvPrepare(btn){
     }
     if(hit<0)continue;
     const n=nodes[hit];ni=hit+1;
+    // timing segments: the sentences of a long line when the cue has them, else the whole line
+    const segs=(c.parts||[c]).map(q=>({...q,n:q.text.split(/\s+/).filter(Boolean)}));
+    if(segs.reduce((a,q)=>a+q.n.length,0)!==c.text.split(/\s+/).filter(Boolean).length)segs.splice(0,segs.length,{...c,n:c.text.split(/\s+/).filter(Boolean)});
     const parts=c.text.split(/(\s+)/),line=document.createElement('span');line.className='vl';
-    const total=parts.filter(x=>x.trim()).reduce((a,x)=>a+x.length+1,0)||1;let acc=0;
+    let si=0,wi=0,acc=0,seg=segs[0],total=seg.n.reduce((a,x)=>a+x.length+1,0)||1;
     for(const x of parts){
       if(!x.trim()){line.appendChild(document.createTextNode(x));continue}
+      if(wi>=seg.n.length&&si<segs.length-1){seg=segs[++si];wi=0;acc=0;total=seg.n.reduce((a,y)=>a+y.length+1,0)||1}
       const w=document.createElement('span');w.className='vw';w.textContent=x;
-      w._t0=c.t0+(c.t1-c.t0)*acc/total;acc+=x.length+1;w._t1=c.t0+(c.t1-c.t0)*acc/total;w._line=line;
+      w._t0=seg.t0+(seg.t1-seg.t0)*acc/total;acc+=x.length+1;w._t1=seg.t0+(seg.t1-seg.t0)*acc/total;w._line=line;wi++;
       line.appendChild(w);words.push(w);
     }
     n.parentNode.replaceChild(line,n);
