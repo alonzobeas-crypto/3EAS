@@ -3458,6 +3458,8 @@ loadDispatch();
    particles mix with the terminal; it all comes back as the terminal sinks away */
 html.tui-dim body>*:not(#s1-canvas):not(#signal-glitch-canvas):not(#tuiVeil){opacity:.08!important;transition:opacity 4s ease-in-out!important}
 html.tui-ret body>*:not(#s1-canvas):not(#signal-glitch-canvas):not(#tuiVeil){transition:opacity 4s ease-in-out!important}
+/* the big hero 3EAS cuts out the instant the takeover hits (no fade), and comes back as it sinks away */
+html.tui-dim #hw1{visibility:hidden!important}
 #tuiVeil.on{display:block;animation:tuiIn 4.2s ease-in-out}
 #tuiVeil.off{animation:tuiOut 4.2s ease-in-out forwards}
 /* screen blend over a transparent background: dark areas vanish and the site's particles run
