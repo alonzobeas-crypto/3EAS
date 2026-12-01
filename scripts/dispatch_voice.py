@@ -55,7 +55,12 @@ ACRONYMS = {'TSCM', 'MAO', 'MK', 'FOIA', 'LED', 'CIA', 'FBI', 'NSA', 'DEA', 'ICE
 # Lo-fi, barely-there signal: thin AM-radio band, crushed bits, tape wow, the signal fading in and
 # out, under hiss, crackle and mains hum. The voice should feel like a struggle to hear.
 # asetrate+atempo: pitch down ~2 semitones (x0.89) without changing length, so read-along timings hold
-RADIO = ('[0:a]asetrate=21360,aresample=24000,atempo=1.1235955,highpass=f=320,lowpass=f=3400,acompressor=threshold=-22dB:ratio=5:attack=4:release=80,'
+# Computerized: part of the voice goes through an FFT "robotizer" (phases zeroed -> flat, buzzy machine
+# pitch) and a short metallic flanger, blended back over the natural voice.
+RADIO = ('[0:a]asetrate=21360,aresample=24000,atempo=1.1235955,asplit=2[nat][rob];'
+         "[rob]afftfilt=real='hypot(re,im)':imag='0':win_size=512:overlap=0.75,volume=0.9[robo];"
+         '[nat][robo]amix=inputs=2:weights=0.55 0.6:normalize=0,flanger=delay=1.5:depth=1.5:regen=45:speed=0.4:width=60,'
+         'highpass=f=320,lowpass=f=3400,acompressor=threshold=-22dB:ratio=5:attack=4:release=80,'
          'acrusher=bits=8:mode=log:aa=1:samples=2:mix=0.35,vibrato=f=0.7:d=0.12,tremolo=f=0.23:d=0.25,'
          'aecho=0.8:0.35:42|83:0.18|0.09,volume=1.3[v];'
          '[1:a]highpass=f=700,lowpass=f=6000,volume=0.9[n];'
