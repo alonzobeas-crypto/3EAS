@@ -3928,7 +3928,8 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
 })();
 
 // Babel glitch: every minute or two, the whole page (every line of text, nav,
-// ticker, buttons) turns into one of the world's five most spoken languages for
+// ticker, buttons) turns into another language (the five most spoken, plus Russian, Tagalog,
+// Nahuatl, Lakota and P'urhépecha) for
 // a moment. Headings carry the full line; everything else becomes words in that
 // language. Other text glitches pause while it runs so nothing gets stuck.
 (function(){
@@ -3943,7 +3944,21 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     {code:'es',line:'LA SEÑAL NO TIENE DUEÑO',sep:' ',cjk:false,
      words:['SEÑAL','MEMORIA','DATOS','ALMA','RED','VOZ','LIBERTAD','LUZ','FUEGO','ANCESTROS','FRECUENCIA','TRANSMISIÓN','NOSOTROS','CORAZÓN','SIN','DUEÑO']},
     {code:'ar',line:'الإشارة لا يملكها أحد',sep:' ',cjk:false,rtl:true,
-     words:['الإشارة','الذاكرة','البيانات','الروح','الشبكة','الصوت','الحرية','النور','النار','الأجداد','التردد','البث','نحن','القلب']}
+     words:['الإشارة','الذاكرة','البيانات','الروح','الشبكة','الصوت','الحرية','النور','النار','الأجداد','التردد','البث','نحن','القلب']},
+    // "the signal has no owner"
+    {code:'ru',line:'У СИГНАЛА НЕТ ХОЗЯИНА',sep:' ',cjk:false,
+     words:['СИГНАЛ','ПАМЯТЬ','ДАННЫЕ','ДУША','СЕТЬ','ГОЛОС','СВОБОДА','СВЕТ','ОГОНЬ','ПРЕДКИ','ЧАСТОТА','ПЕРЕДАЧА','МЫ','СЕРДЦЕ','НЕТ','ХОЗЯИН']},
+    {code:'tl',line:'WALANG MAY-ARI ANG SIGNAL',sep:' ',cjk:false,
+     words:['SIGNAL','ALAALA','DATOS','KALULUWA','TINIG','KALAYAAN','LIWANAG','APOY','NINUNO','DALAS','TAYO','PUSO','WALA','MAY-ARI']},
+    // Nahuatl: "no one keeps (owns) the sign" (machiyotl = sign/signal)
+    {code:'nah',line:'AYAC QUIPIA IN MACHIYOTL',sep:' ',cjk:false,
+     words:['MACHIYOTL','ILNAMIQUILIZTLI','TEYOLIA','TOZQUITL','TLANEXTLI','TLETL','TOCOLHUAN','TEHHUAN','YOLLOTL','AHMO','CUICATL','XOCHITL','TONATIUH','METZTLI']},
+    // Lakota: "it belongs to no one"
+    {code:'lkt',line:'TUWÉNI TȞÁWA ŠNI',sep:' ',cjk:false,
+     words:['ČHAŊTÉ','PȞÉTA','WÍ','HAŊWÍ','TUŊKÁŠILA','UŊČÍ','MITÁKUYE','OYÁTE','WAKȞÁŊ','ŠNI']},
+    // P'urhépecha (Michoacán): line is "our strength" until the motto is supplied in P'urhépecha
+    {code:'pua',line:'JUCHARI UINAPIKUA',sep:' ',cjk:false,
+     words:["P'URHÉPECHA",'UANDÁKUA','PIREKUA','MINTSITA','JURHÍATA','KUTSÏ','TSÏTSÏKI','ECHERI','TATA','NANA','JUCHARI']}
   ];
   const SKIP='script,style,noscript,textarea,input,select,.tk-perma,.tk-dyor,svg';
   const HEAD='.scene-title,.ac-name,.dpost-tt,.lab-cs-title,h1,h2,h3';
