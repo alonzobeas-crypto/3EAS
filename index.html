@@ -3273,6 +3273,15 @@ loadDispatch();
       const a=Math.random()*Math.PI*2,sp=20+Math.random()*90;
       dots.push({u:x/n,v:y/n,b,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-15});
     }
+    // TONED (mask, portrait): stay in the particle field's own color and opacity, never washed white
+    const toned=/mask|collage-face/.test(src);
+    // CUBIST (mask): the face is cut into shards (nearest of a few seed points); each shard is
+    // offset, turned and scaled on its own and keeps re-settling, so it reads broken up like Picasso
+    const cub=/mask/.test(src);let shards=null;   // a negative shard scale flips it, like an eye seen from the side
+    if(cub){
+      const K=10;shards=Array.from({length:K},(_,k)=>({cu:.15+Math.random()*.7,cv:.12+Math.random()*.76,x:0,y:0,r:0,s:1,tx:0,ty:0,tr:0,ts:1,next:0}));
+      for(const d of dots){let bi=0,bd=9;shards.forEach((q,k)=>{const e=(d.u-q.cu)**2+(d.v-q.cv)**2;if(e<bd){bd=e;bi=k}});d.k=bi}
+    }
     const T0=performance.now(),DUR=(reform?8200:(HOLD+1.6)*1000)*SLOW,MAXA=.5;
     const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
     function frame(now){
@@ -3292,7 +3301,8 @@ loadDispatch();
       const imgA=t<.5?ease(t/.5):t<1.6?1-ease((t-.5)/1.1):0;
       if(imgA>0){
         ctx.save();ctx.globalAlpha=imgA*MAXA;
-        try{ctx.filter='grayscale(1) sepia(.55) brightness(.95) contrast(1.1)'}catch(e){}
+        if(toned)ctx.globalAlpha=imgA*.3;
+        try{ctx.filter=toned?'grayscale(1) sepia(1) saturate(1.2) brightness(.55) contrast(1.25)':'grayscale(1) sepia(.55) brightness(.95) contrast(1.1)'}catch(e){}
         const slices=12;
         for(let s=0;s<slices;s++){
           const sy=s*(img.height/slices),dy=oy+s*(Sd/slices);
@@ -3317,12 +3327,17 @@ loadDispatch();
           ?(t<3?0:t<4.3?ease((t-3)/1.3):t<5.6?1-ease((t-4.3)/1.3):t<6.6?0:ease((t-6.6)/1.6))
           :(t>HOLD?ease((t-HOLD)/1.6):0);
         const r=Math.max(1.5,step*.45*sc);
+        if(cub){for(const q of shards){
+          if(now>q.next){q.tx=(Math.random()-.5)*.3;q.ty=(Math.random()-.5)*.2;q.tr=(Math.random()-.5)*1.1;q.ts=(.7+Math.random()*.6)*(Math.random()<.3?-1:1);q.next=now+600+Math.random()*1400}
+          q.x+=(q.tx-q.x)*.12;q.y+=(q.ty-q.y)*.12;q.r+=(q.tr-q.r)*.12;q.s+=(q.ts-q.s)*.12;q.c=Math.cos(q.r)*q.s;q.sn=Math.sin(q.r)*q.s}}
         for(const d of dots){
           const jit=drift===0?(Math.random()-.5)*.8:0;
-          const y=oy+d.v*Sd+d.vy*drift*1.6+jit,rs=r*(1-drift*.5);
-          ctx.fillStyle='rgba(203,187,136,'+Math.min(1,(.25+d.b)*dotA*.7)+')';
-          ctx.fillRect(ox+d.u*Sd+d.vx*drift*1.6+jit,y,rs,rs);
-          if(!calm)ctx.fillRect(mox+(1-d.u)*Sd-d.vx*drift*1.6-jit,y,rs,rs);   // mirror
+          let lx=d.u*Sd,ly=d.v*Sd;
+          if(cub){const q=shards[d.k],ax=(d.u-q.cu)*Sd,ay=(d.v-q.cv)*Sd;lx=(q.cu+q.x)*Sd+ax*q.c-ay*q.sn;ly=(q.cv+q.y)*Sd+ax*q.sn+ay*q.c}
+          const y=oy+ly+d.vy*drift*1.6+jit,rs=r*(1-drift*.5);
+          ctx.fillStyle=toned?'rgba(200,186,140,'+((.15+.45*d.b)*dotA)+')':'rgba(203,187,136,'+Math.min(1,(.25+d.b)*dotA*.7)+')';
+          ctx.fillRect(ox+lx+d.vx*drift*1.6+jit,y,rs,rs);
+          if(!calm)ctx.fillRect(mox+Sd-lx-d.vx*drift*1.6-jit,y,rs,rs);   // mirror
         }
         // a torn scanline now and then while it holds
         if(t>1.6&&(t<HOLD||(reform&&t>5.6&&t<6.6))&&Math.random()<(pyr?.04:.12)){const k=cv.width/W,yy=Math.max(0,oy+Math.random()*Sd),hh=4+Math.random()*14;if(yy<H){const g=ctx.getImageData(0,yy*k,cv.width,hh*k);ctx.putImageData(g,(Math.random()-.5)*40*k,yy*k)}}
