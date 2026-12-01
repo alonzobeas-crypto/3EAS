@@ -56,5 +56,18 @@ sentence by sentence (cue `parts`). All-caps words are title-cased so they're re
 are pronounced in Latin American Spanish (espeak es-419) within the same voice; add words to `SPANISH` as needed.
 Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-made take can replace the MP3.
 
+## Performance (big effects)
+- The full-screen effects (visions, terminal takeover, Babel, site shake, matrix rain, hacked screen, eye/face reveal)
+  take turns through the FX bus: call `fxClaim(name, ms)` before starting (false = something else is up: skip or retry)
+  and `fxRelease(name)` when done. A new big effect must do the same.
+- No `getImageData` on a canvas that's drawn every frame (GPU readback); copy canvas-to-canvas with `drawImage`.
+  Small offscreen canvases that are read get `{willReadFrequently:true}`.
+- In per-frame canvas loops, don't change `fillStyle` per dot: bucket dots by colour/alpha into a few `Path2D`s
+  of small non-overlapping shapes. (Batching long overlapping strokes into one huge path measured slower; the
+  signal-glitch network keeps per-line strokes for that reason.)
+- No `blur()`/`drop-shadow()` filters on full-screen or blended layers; animate `transform`/`opacity`, not `top`.
+- While the takeover is up the page under it is `visibility:hidden` (`html.tui-gone`) and its videos are paused.
+- Measure before/after with old and new served side by side (A/B in one browser session); single runs are noisy.
+
 ## Ticker names
 Adding a person to the ticker uses the `linaje` skill (`.claude/skills/linaje/`).
