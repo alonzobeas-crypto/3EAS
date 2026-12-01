@@ -3819,7 +3819,10 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
   // tint the whole set one photo per idle slot, starting a few seconds after load
   const idle=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:2000}):setTimeout(f,60));
   const PREP=[...TUI_DOCS.map(d=>[d,DOC]),...[...new Set([...TUI_A1,'assets/visions/archive-veil.jpg'])].map(d=>[d,TINT])];
-  const portrait=new Image();portrait.src='assets/visions/headdress-figure.png';   // centrepiece: the headdress painting, background knocked out
+  // centrepiece: the headdress painting (background knocked out) and the user's own portrait,
+  // glitch-cutting back and forth
+  const portrait=new Image();portrait.src='assets/visions/headdress-figure.png';
+  const face=new Image();face.src='assets/visions/portrait-3eas.jpg';
   setTimeout(()=>{let i=0;const nx=()=>{if(i<PREP.length){const [src,lut]=PREP[i++];tintOne(src,lut).then(()=>idle(nx))}};idle(nx)},2500);
   const setDoc=(im,k)=>{const src=TUI_DOCS[k],u=tintSrc(src,true);im.src=u||src;im.classList.toggle('raw',!u)};
   const setImg=(im,src)=>{const u=tintSrc(src);im.src=u||src;im.classList.toggle('raw',!u);
@@ -3867,8 +3870,17 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     // the redacted memo, full page: flips through its three versions with a glitch cut
     const doc=v.querySelector('.tui-doc'),pg=v.querySelector('.tui-scan .pg');let dk=Math.random()*3|0;setDoc(doc,dk);pg.textContent='PAGE '+(dk+1)+'/3';
     timers.push(setInterval(()=>{dk=(dk+1)%3;tear(doc.parentNode);setDoc(doc,dk);pg.textContent='PAGE '+(dk+1)+'/3'},3300));
-    const startHead=()=>{try{loops.push(head(v.querySelector('.tui-center canvas'),portrait,v.querySelector('.tui-rot')))}catch(e){}};
-    if(portrait.complete&&portrait.naturalWidth)startHead();else portrait.addEventListener('load',startHead,{once:true});
+    // centrepiece: headdress and face take turns (~3-5s each); each switch is a short glitch where
+    // the two flicker against each other before the next one holds
+    const hcv=v.querySelector('.tui-center canvas'),rot=v.querySelector('.tui-rot');
+    const ready=im=>new Promise(ok=>{if(im.complete&&im.naturalWidth)ok();else{im.addEventListener('load',ok,{once:true});im.addEventListener('error',ok,{once:true})}});
+    Promise.all([ready(portrait),ready(face)]).then(()=>{if(!v.isConnected)return;
+      const R=[];try{if(portrait.naturalWidth)R.push(head(hcv,portrait,rot))}catch(e){}try{if(face.naturalWidth)R.push(head(hcv,face,rot))}catch(e){}
+      if(!R.length)return;let cur=0,next=performance.now()+3500,swapEnd=0;
+      loops.push(now=>{
+        if(R.length>1&&now>next){swapEnd=now+420;next=now+3000+Math.random()*2200;cur=1-cur}
+        const f=now<swapEnd&&R.length>1?R[Math.random()<.5?0:1]:R[cur];f(now)});
+    });
     (function drive(now){if(!v.isConnected)return;for(const f of loops)f(now);requestAnimationFrame(drive)})(performance.now());
     // memo lines rewrite themselves: scramble through random glyphs, then settle on another version.
     // All rewrites in flight share one 45ms ticker.
