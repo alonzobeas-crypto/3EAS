@@ -3384,7 +3384,8 @@ loadDispatch();
 
   const pick=a=>a[Math.random()*a.length|0];
   // Only the user's own images: panes and the turning head pick from these. Add new ones here.
-  const TUI_IMGS=['assets/visions/stele-cables.jpg','assets/visions/temple-server.jpg','assets/visions/mask.jpg','assets/visions/collage-face.jpg','assets/visions/collage-color.jpg'];
+  // No Guy Fawkes mask here: the center head is always the user's collage portrait.
+  const TUI_IMGS=['assets/visions/stele-cables.jpg','assets/visions/temple-server.jpg','assets/visions/collage-face.jpg','assets/visions/collage-color.jpg'];
   const pad=(n,w)=>String(n).padStart(w,'0');
   const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   function tickerLines(){
@@ -3479,7 +3480,7 @@ loadDispatch();
       v.querySelector('.tui-grid').style.gridTemplateRows='26% 1fr 22%';v.querySelector('.tui-center').style.gridRow='1/4';ps[6].style.gridRow='2/4';}
     v.classList.add('on');   // visible now, so the canvases below can measure themselves
     const img=new Image();img.onload=()=>head(v.querySelector('.tui-center canvas'),img,v.querySelector('.tui-rot'));
-    img.src=pick(TUI_IMGS);
+    img.src='assets/visions/collage-face.jpg';
     radar(v.querySelector('.tui-radar'));
     const log=v.querySelector('.tui-log'),bars=[...v.querySelectorAll('.tui-bar')],ch=[...v.querySelectorAll('.tui-ch div')],cmd=v.querySelector('.tui-cmd'),verts=v.querySelector('.tui-verts');
     let ci=0;
