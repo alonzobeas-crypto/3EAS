@@ -26,7 +26,7 @@ OUT = ROOT / 'dispatch-audio'
 MANIFEST = OUT / 'manifest.json'
 MODELS = Path(os.environ.get('KOKORO_DIR', ROOT / '.kokoro'))
 
-VOICE, SPEED = 'af_heart', 0.88
+VOICE, SPEED = 'af_heart', 0.8
 LINE_GAP, PARA_GAP = 0.32, 0.85          # seconds of silence between lines / paragraphs
 SENT_GAP = 0.22                           # between sentences inside one long line
 GLITCH = 'g2'   # bump to re-voice everything after changing glitch()
@@ -54,12 +54,12 @@ def spanish_hits(text):
 ACRONYMS = {'TSCM', 'MAO', 'MK', 'FOIA', 'LED', 'CIA', 'FBI', 'NSA', 'DEA', 'ICE', 'USA', 'LA', 'AI', 'DJ', 'UFO', 'UAP', 'MKULTRA'}
 # Lo-fi, barely-there signal: thin AM-radio band, crushed bits, tape wow, the signal fading in and
 # out, under hiss, crackle and mains hum. The voice should feel like a struggle to hear.
-# asetrate+atempo: pitch down ~1 semitone (x0.94) without changing length, so read-along timings hold
-RADIO = ('[0:a]asetrate=22560,aresample=24000,atempo=1.0638298,highpass=f=240,lowpass=f=4600,acompressor=threshold=-22dB:ratio=5:attack=4:release=80,'
-         'acrusher=bits=9:mode=log:aa=1:samples=2:mix=0.18,vibrato=f=0.7:d=0.07,tremolo=f=0.23:d=0.15,'
+# asetrate+atempo: pitch down ~2 semitones (x0.89) without changing length, so read-along timings hold
+RADIO = ('[0:a]asetrate=21360,aresample=24000,atempo=1.1235955,highpass=f=320,lowpass=f=3400,acompressor=threshold=-22dB:ratio=5:attack=4:release=80,'
+         'acrusher=bits=8:mode=log:aa=1:samples=2:mix=0.35,vibrato=f=0.7:d=0.12,tremolo=f=0.23:d=0.25,'
          'aecho=0.8:0.35:42|83:0.18|0.09,volume=1.3[v];'
-         '[1:a]highpass=f=700,lowpass=f=6000,volume=0.6[n];'
-         '[2:a]volume=0.35[c];[3:a]volume=0.015[h];'
+         '[1:a]highpass=f=700,lowpass=f=6000,volume=0.9[n];'
+         '[2:a]volume=0.5[c];[3:a]volume=0.022[h];'
          '[v][n][c][h]amix=inputs=4:duration=first:normalize=0,apad=pad_dur=0.6,loudnorm=I=-19:TP=-1.5')
 
 

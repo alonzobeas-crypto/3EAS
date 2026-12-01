@@ -3,614 +3,614 @@
   {
    "text": "DOOM SCROLL // RECOVERED TRANSMISSION 002",
    "t0": 0.0,
-   "t1": 3.584
+   "t1": 3.968
   },
   {
    "text": "I'd rather doom scroll my memories",
-   "t0": 4.434,
-   "t1": 6.439
+   "t0": 4.818,
+   "t1": 7.058
   },
   {
    "text": "It's a lot more taxing on my ego",
-   "t0": 6.759,
-   "t1": 8.893
+   "t0": 7.378,
+   "t1": 9.985
   },
   {
    "text": "Yours takes the edge off",
-   "t0": 9.213,
-   "t1": 10.966
+   "t0": 10.305,
+   "t1": 12.139
   },
   {
    "text": "Mine cuts to the bone",
-   "t0": 11.286,
-   "t1": 12.63
+   "t0": 12.46,
+   "t1": 14.104
   },
   {
    "text": "I like to see it",
-   "t0": 12.95,
-   "t1": 14.317
+   "t0": 14.424,
+   "t1": 15.832
   },
   {
    "text": "I'm data mining myself",
-   "t0": 14.637,
-   "t1": 16.407
+   "t0": 16.151,
+   "t1": 18.136
   },
   {
    "text": "Pickaxe in my own skull",
-   "t0": 16.727,
-   "t1": 18.285
+   "t0": 18.456,
+   "t1": 20.29
   },
   {
    "text": "Panning for the parts they kept",
-   "t0": 18.605,
-   "t1": 20.333
+   "t0": 20.61,
+   "t1": 22.552
   },
   {
    "text": "// 3EAS_CORTEX :: RECOVERED_TRANSMISSION_002",
-   "t0": 21.183,
-   "t1": 26.188,
+   "t0": 23.401,
+   "t1": 28.943,
    "parts": [
     {
      "text": "// 3EAS_CORTEX ::",
-     "t0": 21.183,
-     "t1": 23.28
+     "t0": 23.401,
+     "t1": 25.797
     },
     {
      "text": "RECOVERED_TRANSMISSION_002",
-     "t0": 23.28,
-     "t1": 26.188
+     "t0": 25.797,
+     "t1": 28.943
     }
    ]
   },
   {
    "text": "Signal found on a cracked phone",
-   "t0": 27.038,
-   "t1": 28.999
+   "t0": 29.793,
+   "t1": 32.012
   },
   {
    "text": "left face-up on a nightstand",
-   "t0": 29.319,
-   "t1": 31.069
+   "t0": 32.332,
+   "t1": 34.608
   },
   {
    "text": "screen still lit",
-   "t0": 31.389,
-   "t1": 32.647
+   "t0": 34.928,
+   "t1": 36.357
   },
   {
    "text": "thumb print smeared across the glass",
-   "t0": 32.967,
-   "t1": 34.994
+   "t0": 36.677,
+   "t1": 39.161
   },
   {
    "text": "like a fingerprint at a crime scene",
-   "t0": 35.314,
-   "t1": 37.213
+   "t0": 39.481,
+   "t1": 42.0
   },
   {
    "text": "The feed was still scrolling on its own",
-   "t0": 37.533,
-   "t1": 39.872
+   "t0": 42.32,
+   "t1": 44.667
   },
   {
    "text": "No one was holding it",
-   "t0": 40.192,
-   "t1": 41.622
+   "t0": 44.987,
+   "t1": 46.565
   },
   {
    "text": "The file was signed 3EAS CORTEX",
-   "t0": 41.942,
-   "t1": 45.044
+   "t0": 46.885,
+   "t1": 50.213
   },
   {
    "text": "half human",
-   "t0": 45.364,
-   "t1": 46.86
+   "t0": 50.533,
+   "t1": 52.113
   },
   {
    "text": "half white hat code",
-   "t0": 47.18,
-   "t1": 48.545
+   "t0": 52.433,
+   "t1": 54.054
   },
   {
    "text": "breaking into the feed",
-   "t0": 48.865,
-   "t1": 50.294
+   "t0": 54.374,
+   "t1": 56.012
   },
   {
    "text": "to give back what was taken",
-   "t0": 50.614,
-   "t1": 52.364
+   "t0": 56.332,
+   "t1": 58.188
   },
   {
    "text": "// PROTOCOL_COMPARISON",
-   "t0": 53.214,
-   "t1": 54.728
+   "t0": 59.038,
+   "t1": 60.83
   },
   {
    "text": "Ether or Ethernet",
-   "t0": 55.048,
-   "t1": 56.756
+   "t0": 61.15,
+   "t1": 63.25
   },
   {
    "text": "The tools are similar",
-   "t0": 57.076,
-   "t1": 58.526
+   "t0": 63.57,
+   "t1": 65.17
   },
   {
    "text": "One spoke through smoke",
-   "t0": 58.846,
-   "t1": 60.907
+   "t0": 65.49,
+   "t1": 67.176
   },
   {
    "text": "One speaks through glass",
-   "t0": 61.227,
-   "t1": 62.678
+   "t0": 67.496,
+   "t1": 69.245
   },
   {
    "text": "Same priests",
-   "t0": 62.998,
-   "t1": 64.064
+   "t0": 69.565,
+   "t1": 71.459
   },
   {
    "text": "Same tithe",
-   "t0": 64.384,
-   "t1": 65.618
+   "t0": 71.779,
+   "t1": 72.995
   },
   {
    "text": "Different altar",
-   "t0": 65.938,
-   "t1": 67.111
+   "t0": 73.315,
+   "t1": 74.659
   },
   {
    "text": "!! ERROR_CORRUPTED_PLAYBACK",
-   "t0": 67.961,
-   "t1": 69.518
+   "t0": 75.509,
+   "t1": 77.386
   },
   {
    "text": "It's fascinating",
-   "t0": 69.838,
-   "t1": 71.054
+   "t0": 77.706,
+   "t1": 79.136
   },
   {
    "text": "The transmitted version of me",
-   "t0": 71.374,
-   "t1": 73.78
+   "t0": 79.456,
+   "t1": 81.594
   },
   {
    "text": "Gets served back",
-   "t0": 74.1,
-   "t1": 75.359
+   "t0": 81.914,
+   "t1": 83.322
   },
   {
    "text": "As Asian ass",
-   "t0": 75.679,
-   "t1": 76.916
+   "t0": 83.642,
+   "t1": 85.095
   },
   {
    "text": "Whiny conspiracy bros",
-   "t0": 77.236,
-   "t1": 78.997
+   "t0": 85.415,
+   "t1": 87.335
   },
   {
    "text": "And the lunch menus",
-   "t0": 79.317,
-   "t1": 80.618
+   "t0": 87.655,
+   "t1": 89.149
   },
   {
    "text": "Of women I once tried to fuck",
-   "t0": 80.938,
-   "t1": 82.991
+   "t0": 89.469,
+   "t1": 91.538
   },
   {
    "text": "That's not my past",
-   "t0": 83.311,
-   "t1": 84.676
+   "t0": 91.858,
+   "t1": 93.415
   },
   {
    "text": "That's my past",
-   "t0": 84.996,
-   "t1": 86.343
+   "t0": 93.735,
+   "t1": 95.141
   },
   {
    "text": "With ads in it",
-   "t0": 86.663,
-   "t1": 87.794
+   "t0": 95.461,
+   "t1": 96.762
   },
   {
    "text": "They cut my memory",
-   "t0": 88.114,
-   "t1": 89.436
+   "t0": 97.082,
+   "t1": 98.511
   },
   {
    "text": "With filler",
-   "t0": 89.756,
-   "t1": 90.759
+   "t0": 98.832,
+   "t1": 99.919
   },
   {
    "text": "Like a dealer cuts the bag",
-   "t0": 91.079,
-   "t1": 92.743
+   "t0": 100.24,
+   "t1": 102.074
   },
   {
    "text": "!! WARNING_SUBJECT_PROFILE_DETECTED",
-   "t0": 93.593,
-   "t1": 95.879
+   "t0": 102.924,
+   "t1": 105.463
   },
   {
    "text": "The algorithm built a version of me",
-   "t0": 96.2,
-   "t1": 98.525
+   "t0": 105.783,
+   "t1": 108.45
   },
   {
    "text": "Out of what I lingered on",
-   "t0": 98.845,
-   "t1": 100.375
+   "t0": 108.769,
+   "t1": 110.391
   },
   {
    "text": "Sold it back to me",
-   "t0": 100.695,
-   "t1": 101.996
+   "t0": 110.711,
+   "t1": 112.247
   },
   {
    "text": "And called it a recommendation",
-   "t0": 102.316,
-   "t1": 104.207
+   "t0": 112.567,
+   "t1": 114.562
   },
   {
    "text": "A mirror bought at auction",
-   "t0": 104.527,
-   "t1": 106.063
+   "t0": 114.882,
+   "t1": 116.653
   },
   {
    "text": "Glass coated in their silver",
-   "t0": 106.383,
-   "t1": 108.09
+   "t0": 116.973,
+   "t1": 119.383
   },
   {
    "text": "// REM_CYCLE_INTERCEPTED",
-   "t0": 108.94,
-   "t1": 110.668
+   "t0": 120.233,
+   "t1": 122.217
   },
   {
    "text": "I dreamt of a hallway of faces",
-   "t0": 110.988,
-   "t1": 113.057
+   "t0": 122.537,
+   "t1": 124.862
   },
   {
    "text": "Each one a door",
-   "t0": 113.377,
-   "t1": 114.593
+   "t0": 125.182,
+   "t1": 126.59
   },
   {
    "text": "That opened only if I pulled left",
-   "t0": 114.913,
-   "t1": 117.068
+   "t0": 126.91,
+   "t1": 129.886
   },
   {
    "text": "Behind every door",
-   "t0": 117.388,
-   "t1": 119.046
+   "t0": 130.206,
+   "t1": 131.678
   },
   {
    "text": "The same empty chair",
-   "t0": 119.366,
-   "t1": 120.753
+   "t0": 131.998,
+   "t1": 133.828
   },
   {
    "text": "Still warm",
-   "t0": 121.073,
-   "t1": 122.225
+   "t0": 134.148,
+   "t1": 135.449
   },
   {
    "text": "A stranger came",
-   "t0": 123.075,
-   "t1": 124.461
+   "t0": 136.299,
+   "t1": 138.207
   },
   {
    "text": "Summoned by a glowing pin",
-   "t0": 124.781,
-   "t1": 126.424
+   "t0": 138.527,
+   "t1": 140.341
   },
   {
    "text": "Three hundred feet away",
-   "t0": 126.744,
-   "t1": 128.269
+   "t0": 140.661,
+   "t1": 142.397
   },
   {
    "text": "She knew my body",
-   "t0": 128.589,
-   "t1": 129.826
+   "t0": 142.717,
+   "t1": 144.104
   },
   {
    "text": "From a photo",
-   "t0": 130.146,
-   "t1": 131.17
+   "t0": 144.424,
+   "t1": 145.984
   },
   {
    "text": "Taken in better light",
-   "t0": 131.49,
-   "t1": 132.962
+   "t0": 146.304,
+   "t1": 147.968
   },
   {
    "text": "We spoke in emojis",
-   "t0": 133.282,
-   "t1": 134.879
+   "t0": 148.288,
+   "t1": 149.93
   },
   {
    "text": "Then in no language at all",
-   "t0": 135.199,
-   "t1": 136.927
+   "t0": 150.25,
+   "t1": 152.213
   },
   {
    "text": "And when she left",
-   "t0": 137.247,
-   "t1": 138.548
+   "t0": 152.533,
+   "t1": 153.813
   },
   {
    "text": "She took a copy of me",
-   "t0": 138.868,
-   "t1": 140.297
+   "t0": 154.133,
+   "t1": 155.84
   },
   {
    "text": "Uploaded before sunrise",
-   "t0": 140.617,
-   "t1": 142.42
+   "t0": 156.16,
+   "t1": 158.08
   },
   {
    "text": "Her face dissolving",
-   "t0": 142.74,
-   "t1": 144.191
+   "t0": 158.4,
+   "t1": 160.0
   },
   {
    "text": "Into a grid of other faces",
-   "t0": 144.511,
-   "t1": 146.282
+   "t0": 160.32,
+   "t1": 162.574
   },
   {
    "text": "All of them",
-   "t0": 146.602,
-   "t1": 147.647
+   "t0": 162.894,
+   "t1": 163.982
   },
   {
    "text": "Three hundred feet away",
-   "t0": 147.967,
-   "t1": 149.46
+   "t0": 164.302,
+   "t1": 166.008
   },
   {
    "text": "Another stranger knocked at two a.m.",
-   "t0": 150.31,
-   "t1": 152.806
+   "t0": 166.858,
+   "t1": 169.674
   },
   {
    "text": "Holding a paper bag",
-   "t0": 153.126,
-   "t1": 154.556
+   "t0": 169.994,
+   "t1": 171.658
   },
   {
    "text": "That smelled like my mother's kitchen",
-   "t0": 154.876,
-   "t1": 156.842
+   "t0": 171.978,
+   "t1": 174.204
   },
   {
    "text": "He wouldn't say his name",
-   "t0": 157.162,
-   "t1": 158.57
+   "t0": 174.524,
+   "t1": 176.103
   },
   {
    "text": "He only said",
-   "t0": 158.89,
-   "t1": 160.543
+   "t0": 176.423,
+   "t1": 177.724
   },
   {
    "text": "You always order this",
-   "t0": 160.863,
-   "t1": 162.292
+   "t0": 178.044,
+   "t1": 179.7
   },
   {
    "text": "When the moon is like this",
-   "t0": 162.612,
-   "t1": 164.105
+   "t0": 180.02,
+   "t1": 181.62
   },
   {
    "text": "I got into a car with no driver",
-   "t0": 164.955,
-   "t1": 167.174
+   "t0": 182.47,
+   "t1": 184.945
   },
   {
    "text": "It already knew the way",
-   "t0": 167.494,
-   "t1": 168.838
+   "t0": 185.265,
+   "t1": 186.844
   },
   {
    "text": "Past the house I grew up in",
-   "t0": 169.158,
-   "t1": 170.914
+   "t0": 187.164,
+   "t1": 189.151
   },
   {
    "text": "Past the house I shouldn't have left",
-   "t0": 171.234,
-   "t1": 173.325
+   "t0": 189.471,
+   "t1": 191.86
   },
   {
    "text": "Past your window",
-   "t0": 173.645,
-   "t1": 174.818
+   "t0": 192.18,
+   "t1": 193.429
   },
   {
    "text": "Where the light was still on",
-   "t0": 175.138,
-   "t1": 176.589
+   "t0": 193.749,
+   "t1": 195.37
   },
   {
    "text": "The meter running in a currency",
-   "t0": 176.909,
-   "t1": 179.013
+   "t0": 195.69,
+   "t1": 198.274
   },
   {
    "text": "I couldn't read",
-   "t0": 179.333,
-   "t1": 180.571
+   "t0": 198.594,
+   "t1": 199.981
   },
   {
    "text": "Then a soft voice",
-   "t0": 181.421,
-   "t1": 182.807
+   "t0": 200.831,
+   "t1": 202.388
   },
   {
    "text": "Asked how I was feeling",
-   "t0": 183.127,
-   "t1": 184.599
+   "t0": 202.708,
+   "t1": 204.372
   },
   {
    "text": "On a scale of one to five",
-   "t0": 184.919,
-   "t1": 186.583
+   "t0": 204.692,
+   "t1": 206.569
   },
   {
    "text": "I said five",
-   "t0": 186.903,
-   "t1": 188.303
+   "t0": 206.889,
+   "t1": 208.37
   },
   {
    "text": "It wrote down one",
-   "t0": 188.623,
-   "t1": 189.882
+   "t0": 208.69,
+   "t1": 210.14
   },
   {
    "text": "And somewhere in a room I'll never see",
-   "t0": 190.202,
-   "t1": 192.442
+   "t0": 210.46,
+   "t1": 212.956
   },
   {
    "text": "A man in a clean suit",
-   "t0": 192.762,
-   "t1": 194.258
+   "t0": 213.276,
+   "t1": 214.962
   },
   {
    "text": "Smiled at my sadness",
-   "t0": 194.578,
-   "t1": 196.05
+   "t0": 215.282,
+   "t1": 216.967
   },
   {
    "text": "Like a harvest",
-   "t0": 196.37,
-   "t1": 197.755
+   "t0": 217.287,
+   "t1": 218.652
   },
   {
    "text": "I woke up rated",
-   "t0": 198.605,
-   "t1": 199.885
+   "t0": 219.502,
+   "t1": 220.953
   },
   {
    "text": "Four point nine stars",
-   "t0": 200.205,
-   "t1": 201.784
+   "t0": 221.273,
+   "t1": 222.98
   },
   {
    "text": "And nobody could tell me",
-   "t0": 202.104,
-   "t1": 203.64
+   "t0": 223.3,
+   "t1": 225.584
   },
   {
    "text": "Who did the rating",
-   "t0": 203.96,
-   "t1": 205.133
+   "t0": 225.904,
+   "t1": 227.248
   },
   {
    "text": "// COUNTERMEASURES",
-   "t0": 205.983,
-   "t1": 207.114
+   "t0": 228.098,
+   "t1": 229.378
   },
   {
    "text": "So I go in",
-   "t0": 207.434,
-   "t1": 208.607
+   "t0": 229.698,
+   "t1": 230.978
   },
   {
    "text": "Lose a little humanity",
-   "t0": 208.927,
-   "t1": 210.406
+   "t0": 231.298,
+   "t1": 233.069
   },
   {
    "text": "Every pass",
-   "t0": 210.726,
-   "t1": 211.792
+   "t0": 233.389,
+   "t1": 234.455
   },
   {
    "text": "To bring the code back out",
-   "t0": 212.112,
-   "t1": 213.712
+   "t0": 234.775,
+   "t1": 236.542
   },
   {
    "text": "Save what's left of yours",
-   "t0": 214.032,
-   "t1": 215.696
+   "t0": 236.862,
+   "t1": 238.941
   },
   {
    "text": "Their tools",
-   "t0": 216.016,
-   "t1": 217.019
+   "t0": 239.261,
+   "t1": 240.392
   },
   {
    "text": "My signal",
-   "t0": 217.339,
-   "t1": 218.299
+   "t0": 240.712,
+   "t1": 242.319
   },
   {
    "text": "Ether or Ethernet",
-   "t0": 218.619,
-   "t1": 220.027
+   "t0": 242.639,
+   "t1": 244.261
   },
   {
    "text": "I'm tapping both lines",
-   "t0": 220.347,
-   "t1": 221.883
+   "t0": 244.581,
+   "t1": 246.394
   },
   {
    "text": "!! BREACH_REPORT",
-   "t0": 222.733,
-   "t1": 223.906
+   "t0": 247.244,
+   "t1": 248.928
   },
   {
    "text": "Breach myself",
-   "t0": 224.226,
-   "t1": 225.851
+   "t0": 249.248,
+   "t1": 250.592
   },
   {
    "text": "Before they breach me",
-   "t0": 226.171,
-   "t1": 227.536
+   "t0": 250.912,
+   "t1": 252.469
   },
   {
    "text": "Breach myself",
-   "t0": 227.856,
-   "t1": 229.051
+   "t0": 252.789,
+   "t1": 254.565
   },
   {
    "text": "Before they breach me",
-   "t0": 229.371,
-   "t1": 230.72
+   "t0": 254.885,
+   "t1": 256.442
   },
   {
    "text": "// END_OF_TRANSMISSION",
-   "t0": 231.57,
-   "t1": 232.872
+   "t0": 257.292,
+   "t1": 258.785
   },
   {
    "text": "3EAS CORTEX has left the feed",
-   "t0": 233.192,
-   "t1": 236.136
+   "t0": 259.105,
+   "t1": 262.487
   },
   {
    "text": "The memories have been returned",
-   "t0": 236.456,
-   "t1": 238.098
+   "t0": 262.807,
+   "t1": 264.641
   },
   {
    "text": "To their owner",
-   "t0": 238.418,
-   "t1": 239.549
+   "t0": 264.961,
+   "t1": 266.648
   }
  ]
 }

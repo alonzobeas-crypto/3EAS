@@ -3,46 +3,46 @@
   {
    "text": "YOU HAVE RECEIVED THE SIGNAL",
    "t0": 0.0,
-   "t1": 1.621
+   "t1": 1.792
   },
   {
    "text": "You have received the signal. If you have subscribed and supported, I just want to send my gratitude.",
-   "t0": 2.471,
-   "t1": 9.316,
+   "t0": 2.642,
+   "t1": 10.233,
    "parts": [
     {
      "text": "You have received the signal.",
-     "t0": 2.471,
-     "t1": 4.921
+     "t0": 2.642,
+     "t1": 5.369
     },
     {
      "text": "If you have subscribed and supported, I just want to send my gratitude.",
-     "t0": 4.921,
-     "t1": 9.316
+     "t0": 5.369,
+     "t1": 10.233
     }
    ]
   },
   {
    "text": "New music, merch, digital assets, music videos, live and online concerts will be coming very soon. I've been holding a stockpile of musical content for 20 years and it is beginning to trickle out into the simulation.",
-   "t0": 10.166,
-   "t1": 24.311,
+   "t0": 11.083,
+   "t1": 26.917,
    "parts": [
     {
      "text": "New music, merch, digital assets, music videos, live and online concerts will be coming very soon.",
-     "t0": 10.166,
-     "t1": 17.232
+     "t0": 11.083,
+     "t1": 19.003
     },
     {
      "text": "I've been holding a stockpile of musical content for 20 years and it is beginning to trickle out into the simulation.",
-     "t0": 17.232,
-     "t1": 24.311
+     "t0": 19.003,
+     "t1": 26.917
     }
    ]
   },
   {
    "text": "Have a beautiful day.",
-   "t0": 25.161,
-   "t1": 26.505
+   "t0": 27.767,
+   "t1": 29.487
   }
  ]
 }
