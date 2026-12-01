@@ -3321,16 +3321,18 @@ loadDispatch();
       const K=10;shards=Array.from({length:K},(_,k)=>({cu:.15+Math.random()*.7,cv:.12+Math.random()*.76,x:0,y:0,r:0,s:1,tx:0,ty:0,tr:0,ts:1,next:0}));
       for(const d of dots){let bi=0,bd=9;shards.forEach((q,k)=>{const e=(d.u-q.cu)**2+(d.v-q.cv)**2;if(e<bd){bd=e;bi=k}});d.k=bi}
     }
-    const T0=performance.now(),DUR=(reform?8200:(HOLD+1.6)*1000)*SLOW,MAXA=.5;
+    // the collage portrait holds an extra 5s (real seconds) at its first full hold, before it starts to dissolve
+    const EXTRA=part?5/SLOW:0;
+    const T0=performance.now(),DUR=(reform?8200:(HOLD+1.6)*1000)*SLOW+EXTRA*SLOW*1000,MAXA=.5;
     const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
     function frame(now){
-      const t=(now-T0)/1000/SLOW;
+      const tr=(now-T0)/1000/SLOW,t=EXTRA&&tr>3?(tr<3+EXTRA?2.999:tr-EXTRA):tr;   // t freezes during the extra hold
       ctx.clearRect(0,0,W,H);
       // motion: smooth sway + size pulse, with sudden glitch jumps
       if(!calm&&now>jumpUntil&&Math.random()<.06){jumpX=(Math.random()-.5)*W*.3;jumpS=.75+Math.random()*.55;jumpUntil=now+60+Math.random()*90}
       const jumping=now<jumpUntil;
       const dx=calm?0:dir*W*.2*Math.sin(t*1.7+ph)+(jumping?jumpX:0);
-      const sc=calm?1+.025*Math.sin(t*1.1+ph2):(1+.2*Math.sin(t*2.6+ph2))*(jumping?jumpS:1);
+      const sc=calm?1+.025*Math.sin(tr*1.1+ph2):(1+.2*Math.sin(t*2.6+ph2))*(jumping?jumpS:1);
       const Sd=S*sc,oy=H/2-Sd/2;
       // two copies, mirror images of each other across the middle of the screen
       const spread=calm?0:Sd*.3;
@@ -3376,7 +3378,7 @@ loadDispatch();
           let lx=d.u*Sd,ly=d.v*Sd;
           if(cub){const q=shards[d.k],ax=(d.u-q.cu)*Sd,ay=(d.v-q.cv)*Sd;lx=(q.cu+q.x)*Sd+ax*q.c-ay*q.sn;ly=(q.cv+q.y)*Sd+ax*q.sn+ay*q.c}
           const y=oy+ly+d.vy*drift*1.6+jit,rs=r*(1-drift*.5);
-          ctx.fillStyle=toned?'rgba(200,186,140,'+(((part?.28:.15)+(part?.55:.45)*d.b)*dotA)+')':'rgba(203,187,136,'+Math.min(1,(.25+d.b)*dotA*.7)+')';
+          ctx.fillStyle=toned?'rgba(200,186,140,'+(((part?.3:.15)+(part?.62:.45)*d.b)*dotA)+')':'rgba(203,187,136,'+Math.min(1,(.25+d.b)*dotA*.7)+')';
           ctx.fillRect(ox+lx+d.vx*drift*1.6+jit,y,rs,rs);
           if(!calm)ctx.fillRect(mox+Sd-lx-d.vx*drift*1.6-jit,y,rs,rs);   // mirror
         }
