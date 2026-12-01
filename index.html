@@ -3345,20 +3345,32 @@ loadDispatch();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const G='#d9c48c',M='#a8559f',B='#2a7bff';   // G = the site's own aged gold (--accent family), not phosphor green
   const css=`#tuiVeil{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;--sb:env(safe-area-inset-bottom,0px);z-index:99985;background:#030507;color:${G};font-family:'VT323',monospace;font-size:15px;line-height:1.05;display:none;cursor:pointer;overflow:hidden}
-#tuiVeil.on{display:block;animation:tuiIn .45s steps(6)}
-#tuiVeil.off{animation:tuiOut .4s steps(5) forwards}
-@keyframes tuiIn{0%{clip-path:inset(48% 0 48% 0);filter:brightness(3)}50%{clip-path:inset(10% 0 30% 0)}100%{clip-path:inset(0);filter:none}}
-@keyframes tuiOut{0%{clip-path:inset(0)}60%{clip-path:inset(30% 0 50% 0);filter:brightness(2.5)}100%{clip-path:inset(50% 0 50% 0);opacity:0}}
+#tuiVeil.on{display:block;animation:tuiIn 2.4s ease-out}
+#tuiVeil.off{animation:tuiOut 2.4s ease-in forwards}
+@keyframes tuiIn{0%{opacity:0}18%{opacity:.25}22%{opacity:.05}40%{opacity:.5}44%{opacity:.3}70%{opacity:.85}100%{opacity:1}}
+@keyframes tuiOut{0%{opacity:1}30%{opacity:.7}34%{opacity:.9}62%{opacity:.35}66%{opacity:.55}100%{opacity:0}}
 #tuiVeil::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+.tui-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tui-tabs,.tui-grid{position:relative}
+.tui-p{background:rgba(3,5,7,.74)}
+.tui-p.gl{animation:tuiGl .18s steps(2)}
+@keyframes tuiGl{0%{transform:translate(-7px,1px);filter:contrast(1.6) brightness(1.4);clip-path:inset(12% 0 40% 0)}50%{transform:translate(6px,-2px);filter:hue-rotate(40deg) saturate(2);clip-path:inset(55% 0 8% 0)}100%{transform:none}}
+.tui-grid.shk{transform:translateX(5px) skewX(-1.5deg);filter:contrast(1.3) brightness(1.25) drop-shadow(-3px 0 0 rgba(168,85,159,.5)) drop-shadow(3px 0 0 rgba(42,123,255,.35))}
+.tui-img{animation:tuiKen 15s ease-in-out infinite alternate}
+@keyframes tuiKen{from{transform:scale(1)}to{transform:scale(1.14) translate(-2%,1%)}}
+.tui-p.im::after{content:'';position:absolute;left:0;right:0;height:18%;top:-20%;background:linear-gradient(transparent,rgba(255,240,200,.16),transparent);animation:tuiRoll 2.6s linear infinite;pointer-events:none}
+@keyframes tuiRoll{to{top:110%}}
+.tui-hex{animation:tuiUp 9s linear infinite}
+@keyframes tuiUp{to{transform:translateY(-50%)}}
 .tui-tabs{display:flex;gap:0;background:#0b0f12;border-bottom:1px solid #123;white-space:nowrap;overflow:hidden}
 .tui-tabs span{padding:3px 12px;color:#9ab}.tui-tabs span.on{background:#2a2416;color:${G}}
 .tui-tabs b{margin-left:auto;padding:3px 12px;color:${M};font-weight:400}
 .tui-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,.9fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px;padding:10px 14px;height:calc(100% - 89px - var(--sb))}
 .tui-p{border:1px solid #6b5c36;position:relative;padding:22px 8px 6px;min-height:0;overflow:hidden}
-.tui-p>i{position:absolute;top:2px;left:6px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#030507;padding:0 4px;font-style:normal;color:${G}}
+.tui-p>i{position:absolute;z-index:2;top:2px;left:6px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#030507;padding:0 4px;font-style:normal;color:${G}}
 .tui-p.v{border-color:#2a4f8a}.tui-p.v>i{color:#8cf}
 .tui-img{width:100%;height:calc(100% - 16px);object-fit:cover;object-position:50% 22%;filter:grayscale(1) sepia(1) saturate(1.7) contrast(1.35) brightness(.85)}
-.tui-cap{font-size:13px;color:#b9ad88}
+.tui-cap{position:relative;z-index:2;background:#030507;font-size:13px;color:#b9ad88}
 .tui-log div,.tui-hex div,.tui-ch div{white-space:nowrap;overflow:hidden;text-overflow:clip}
 .tui-ch div.on{background:#3a3220;color:#fff}
 .tui-doi{position:absolute;inset:22px 8px 6px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
@@ -3367,7 +3379,7 @@ loadDispatch();
 @keyframes tuiDoi{to{transform:translateY(-100%)}}
 .tui-bar{height:9px;background:${G};margin:3px 0 0 26px;box-shadow:0 0 6px rgba(217,196,140,.45);transition:width .25s}
 .tui-bar-l{position:absolute;margin-top:-1px;font-size:13px}
-.tui-center{grid-row:1/3;grid-column:2;position:relative;border:0;padding:0}
+.tui-center{grid-row:1/3;grid-column:2;position:relative;border:0;padding:0;background:none}
 .tui-center canvas{position:absolute;inset:34px 0 120px 0;width:100%;height:calc(100% - 154px)}
 .tui-hdr{font-size:24px;letter-spacing:2px;color:#e8f0ff}.tui-hdr small{display:block;font-size:17px;color:#8cf}
 .tui-meta{position:absolute;right:6px;top:70px;color:#cde;font-size:14px;text-align:left}
@@ -3391,7 +3403,7 @@ loadDispatch();
   // Only the user's own images: panes and the turning head pick from these. Add new ones here.
   // No Guy Fawkes mask here: the center head is always the user's collage portrait.
   const TUI_IMGS=['assets/visions/stele-cables.jpg','assets/visions/temple-server.jpg','assets/visions/collage-face.jpg','assets/visions/collage-color.jpg','assets/visions/archive-veil.jpg','assets/visions/archive-portrait.jpg'];
-  // family archive photos (user's own): archive_02 always shows one of these
+  // family archive photos (user's own). archive_02 is always the veil photo.
   const TUI_ARCHIVE=['assets/visions/archive-veil.jpg','assets/visions/archive-portrait.jpg'];
   const pad=(n,w)=>String(n).padStart(w,'0');
   // Declaration of Independence (1776, public domain): scrolls up through its own pane, fading in and out
@@ -3410,12 +3422,13 @@ loadDispatch();
     const chapters=['COLD OPEN','TRANSMISSIONS','VISUALS','ACQUISITIONS','DISPATCH','BEAT LAB','SIGNAL','ACCESS','SIGNAL FEED','LINAJE // RESISTENCIA'];
     let t0=Math.random()*40|0;
     const log=lines.slice(0,40).map((l,i)=>{t0+=3+(Math.random()*9|0);return '<div>['+pad(t0/60|0,2)+':'+pad(t0%60,2)+'] '+esc(l)+'</div>'}).join('');
-    const hexSrc=pick(lines)+' '+pick(lines);
-    let hex='';for(let r=0;r<18;r++){const c=hexSrc.slice(r*8,r*8+8).padEnd(8,' ');hex+='<div>'+pad((0x180+r*8).toString(16),6)+': '+[...c].map(ch=>pad(ch.charCodeAt(0).toString(16),2)).join(' ')+'</div>'}
+    const hexSrc=[0,1,2,3,4,5].map(()=>pick(lines)).join(' // ');
+    let hex='';for(let r=0;r<36;r++){const c=hexSrc.slice(r*8,r*8+8).padEnd(8,' ');hex+='<div>'+pad((0x180+r*8).toString(16),6)+': '+[...c].map(ch=>pad(ch.charCodeAt(0).toString(16),2)).join(' ')+'</div>'}
     v.innerHTML=`
+<canvas class="tui-bg"></canvas>
 <div class="tui-tabs"><span class="on">1:3eas_cortex.sh</span><span>2:signal.obj</span><span>3:selexiones.md</span><span>4:transcript.log</span><span>5:linaje.md</span><span>6:ticker.cfg</span><b>3EAS CORTEX · ${pad(Date.now()%100000,6)}ms</b></div>
 <div class="tui-grid">
-  <div class="tui-p"><i>:mpv archive_01.mp4</i><img class="tui-img" src="assets/visions/collage-color.jpg" alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
+  <div class="tui-p im"><i>:mpv archive_01.mp4</i><img class="tui-img" src="${pick(['assets/visions/collage-color.jpg','assets/visions/archive-portrait.jpg'])}" alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
   <div class="tui-p tui-center">
     <div class="tui-hdr">CORTEX SIGNAL SYSTEMS PRESENTS<small>&gt;&gt; 3eascortex.com</small></div>
     <div class="tui-meta">" signal.obj<br>verts <span class="tui-verts">37872</span><br>rot <span class="tui-rot">000</span>deg</div>
@@ -3424,7 +3437,7 @@ loadDispatch();
     <div class="tui-title">3EAS CORTEX</div>
     <div class="tui-sub">${esc(track).toUpperCase().slice(0,48)}</div>
   </div>
-  <div class="tui-p v"><i>:mpv archive_02.mp4</i><img class="tui-img" src="${pick(TUI_ARCHIVE)}" alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
+  <div class="tui-p v im"><i>:mpv archive_02.mp4</i><img class="tui-img" src="assets/visions/archive-veil.jpg" alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
   <div class="tui-p v"><i>:ls links</i><div style="color:#8cf;font-size:15px">:e 3eascortex.com/feed<br>:e selexiones.com<br>:e instagram.com/3eas<br>:e 3eascortex.com/?shop=selexiones<br>:e mixcloud.com/selexiones</div></div>
   <div class="tui-p tui-keep"><i>:tail -f transcript.log</i><div class="tui-log">${log}</div></div>
   <div class="tui-p v"><i>:radar sweep</i><canvas class="tui-radar" style="width:100%;height:calc(100% - 4px)"></canvas></div>
@@ -3464,6 +3477,25 @@ loadDispatch();
       raf=requestAnimationFrame(f);
     })(T0);
   }
+  // HACKERS-style data center behind the panes: a perspective floor rushing toward you and
+  // falling columns of hex glyphs (gold, a few magenta), redrawn every frame
+  function bg(cv){
+    const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
+    const c=cv.getContext('2d');c.scale(dpr,dpr);const HEX='0123456789ABCDEF';const T0=performance.now();let last=T0;
+    const gap=W<820?18:22,cols=Array.from({length:Math.ceil(W/gap)},(_,i)=>({x:i*gap+3,y:Math.random()*H*1.4-200,sp:50+Math.random()*160,m:Math.random()<.12}));
+    (function f(now){
+      if(!document.getElementById('tuiVeil'))return;
+      const dt=Math.min(.05,(now-last)/1000),t=(now-T0)/1000;last=now;c.clearRect(0,0,W,H);
+      const hz=H*.5;c.strokeStyle='rgba(217,196,140,.13)';c.lineWidth=1;c.beginPath();
+      for(let i=-14;i<=14;i++){c.moveTo(W/2+i*W*.015,hz);c.lineTo(W/2+i*W*.22,H)}
+      for(let k=0;k<16;k++){const z=(k+(t*1.2)%1)/16,y=hz+(H-hz)*z*z;c.moveTo(0,y);c.lineTo(W,y)}
+      c.stroke();
+      c.font='14px VT323, monospace';
+      for(const s of cols){s.y+=s.sp*dt;if(s.y>H+160)s.y=-Math.random()*240;
+        for(let j=0;j<9;j++){c.fillStyle=s.m?'rgba(168,85,159,'+(.3-j*.03)+')':'rgba(217,196,140,'+(.24-j*.025)+')';c.fillText(HEX[Math.random()*16|0],s.x,s.y-j*15)}}
+      requestAnimationFrame(f);
+    })(T0);
+  }
   function radar(cv){
     const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;
     const cx=cv.getContext('2d');cx.scale(dpr,dpr);const W=r.width,H=r.height,R=Math.min(W,H)*.42,X=W/2,Y=H/2,T0=performance.now();
@@ -3492,6 +3524,10 @@ loadDispatch();
     const img=new Image();img.onload=()=>head(v.querySelector('.tui-center canvas'),img,v.querySelector('.tui-rot'));
     img.src='assets/visions/collage-face.jpg';
     radar(v.querySelector('.tui-radar'));
+    bg(v.querySelector('.tui-bg'));
+    const live=ps.filter(e=>e.offsetParent),grid=v.querySelector('.tui-grid');
+    timers.push(setInterval(()=>{const p=pick(live);p.classList.add('gl');setTimeout(()=>p.classList.remove('gl'),180)},230));
+    timers.push(setInterval(()=>{if(Math.random()<.45){grid.classList.add('shk');setTimeout(()=>grid.classList.remove('shk'),90+Math.random()*80)}},700));
     const log=v.querySelector('.tui-log'),bars=[...v.querySelectorAll('.tui-bar')],ch=[...v.querySelectorAll('.tui-ch div')],cmd=v.querySelector('.tui-cmd'),verts=v.querySelector('.tui-verts');
     let ci=0;
     timers.push(setInterval(()=>{
@@ -3504,9 +3540,9 @@ loadDispatch();
     const full=':set episode='+word;let k=0;
     timers.push(setInterval(()=>{if(k<=full.length)cmd.textContent=full.slice(0,k++)},90));
     const close=()=>{if(!document.getElementById('tuiVeil'))return;timers.forEach(clearInterval);timers=[];
-      v.classList.add('off');setTimeout(()=>{v.remove();busy=false;window.tuiRunning=false},420)};
+      v.classList.add('off');setTimeout(()=>{v.remove();busy=false;window.tuiRunning=false},2400)};
     v.addEventListener('click',close);document.addEventListener('keydown',close,{once:true});
-    setTimeout(close,10500);
+    setTimeout(close,2400+15000);   // slow fade in, 15s on screen, slow fade out
   }
   window.tuiTakeover=takeover;
   let force=false;try{force=new URLSearchParams(location.search).has('tui')}catch(e){}
