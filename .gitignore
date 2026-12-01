@@ -52,3 +52,4 @@ coverage/
 *.bak
 *.backup
 .kokoro/
+__pycache__/

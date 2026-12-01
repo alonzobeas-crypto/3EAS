@@ -34,6 +34,23 @@ GLITCH = 'g2'   # bump to re-voice everything after changing glitch()
 # Commas make her space the letters ("Three E A S" ran together: the A was read as the word "a").
 SAY = {'3EAS': 'Three, E, A, S,'}
 # Kept in capitals so the voice spells them out letter by letter.
+# Spanish words and phrases get Latin American Spanish pronunciation (espeak es-419) inside the same
+# voice. Any word with an accent (á é í ó ú ñ ü) is treated as Spanish automatically. Add more here.
+SPANISH = {'veladora', 'veladoras', 'curandera', 'curandero', 'maseca', 'pacificos', 'ayahuasquero', 'icaros',
+           'san marcos', 'san pedro', 'tortilla', 'tortillas', 'barrio', 'carnal', 'vato', 'ese', 'chola', 'cholo',
+           'abuela', 'abuelo', 'mija', 'mijo', 'bruja', 'brujo', 'ofrenda', 'ofrendas', 'tepito', 'aztlan',
+           'selexiones', 'mexica', 'chicano', 'chicana', 'pocho', 'pocha', 'nopal', 'nopales', 'menudo', 'pozole',
+           'cempasuchil', 'calavera', 'calaveras', 'santa muerte', 'virgen', 'guadalupe', 'pan dulce', 'paleta',
+           'paletas', 'raza', 'la raza', 'que', 'mi vida', 'corazon', 'cumbia', 'sonidero', 'lowrider', 'firme'}
+SPANISH -= {'lowrider', 'que', 'ese'}   # too ambiguous in English text
+_ES = re.compile(r"(?i)\b(" + '|'.join(sorted((re.escape(w) for w in SPANISH), key=len, reverse=True)) +
+                 r")\b|\b\w*[áéíóúñü]\w*\b")
+
+
+def spanish_hits(text):
+    return sorted({m.group(0).lower() for m in _ES.finditer(text)})
+
+
 ACRONYMS = {'TSCM', 'MAO', 'MK', 'FOIA', 'LED', 'CIA', 'FBI', 'NSA', 'DEA', 'ICE', 'USA', 'LA', 'AI', 'DJ', 'UFO', 'UAP', 'MKULTRA'}
 # Lo-fi, barely-there signal: thin AM-radio band, crushed bits, tape wow, the signal fading in and
 # out, under hiss, crackle and mains hum. The voice should feel like a struggle to hear.
@@ -122,7 +139,15 @@ def voice(paras, dest, seed=0):
             if len(rs) != len(ss): rs, ss = [raw], [line]
             parts, t_line = [], pos
             for si, (r_, s_) in enumerate(zip(rs, ss)):
-                b, sr = k.create(s_, voice=VOICE, speed=SPEED, lang='en-us')
+                if spanish_hits(s_):   # mixed sentence: English and Spanish pieces phonemized apart, one voice
+                    ph, last = [], 0
+                    for m in _ES.finditer(s_):
+                        if s_[last:m.start()].strip(): ph.append(k.tokenizer.phonemize(s_[last:m.start()], 'en-us'))
+                        ph.append(k.tokenizer.phonemize(m.group(0), 'es-419')); last = m.end()
+                    if s_[last:].strip(): ph.append(k.tokenizer.phonemize(s_[last:], 'en-us'))
+                    b, sr = k.create(' '.join(x.strip() for x in ph if x.strip()), voice=VOICE, speed=SPEED, is_phonemes=True)
+                else:
+                    b, sr = k.create(s_, voice=VOICE, speed=SPEED, lang='en-us')
                 b = glitch(b, sr, rng, state)
                 if si < len(ss) - 1:
                     b = np.concatenate([b, np.zeros(int(sr * SENT_GAP), dtype=np.float32)]); state['nxt'] -= int(sr * SENT_GAP)
@@ -154,7 +179,8 @@ def main():
     changed = False
     for p in data.get('posts', []):
         paras = spoken(p)
-        h = hashlib.sha1((VOICE + str(SPEED) + GLITCH + RADIO + as_text(paras)).encode()).hexdigest()[:10]
+        es = spanish_hits(as_text(paras))   # only posts with Spanish in them re-voice when this changes
+        h = hashlib.sha1((VOICE + str(SPEED) + GLITCH + RADIO + as_text(paras) + ('es419:' + ','.join(es) if es else '')).encode()).hexdigest()[:10]
         f = OUT / f"{p['id']}.mp3"
         want = f"dispatch-audio/{p['id']}.mp3?v={h}"
         if man.get(p['id']) == h and f.exists() and f.with_suffix('.json').exists() and force != str(p['id']):
