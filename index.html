@@ -3377,6 +3377,8 @@ loadDispatch();
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
   const pick=a=>a[Math.random()*a.length|0];
+  // Only the user's own images: panes and the turning head pick from these. Add new ones here.
+  const TUI_IMGS=['assets/visions/stele-cables.jpg','assets/visions/temple-server.jpg','assets/visions/mask.jpg','assets/visions/collage-face.jpg'];
   const pad=(n,w)=>String(n).padStart(w,'0');
   const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   function tickerLines(){
@@ -3397,7 +3399,7 @@ loadDispatch();
     v.innerHTML=`
 <div class="tui-tabs"><span class="on">1:3eas_cortex.sh</span><span>2:signal.obj</span><span>3:selexiones.md</span><span>4:transcript.log</span><span>5:linaje.md</span><span>6:ticker.cfg</span><b>3EAS CORTEX · ${pad(Date.now()%100000,6)}ms</b></div>
 <div class="tui-grid">
-  <div class="tui-p"><i>:mpv archive_01.mp4</i><img class="tui-img" src="assets/visions/stele-cables.jpg" alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
+  <div class="tui-p"><i>:mpv archive_01.mp4</i><img class="tui-img" src="${pick(TUI_IMGS)}" alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
   <div class="tui-p tui-center">
     <div class="tui-hdr">CORTEX SIGNAL SYSTEMS PRESENTS<small>&gt;&gt; 3eascortex.com</small></div>
     <div class="tui-meta">" signal.obj<br>verts <span class="tui-verts">37872</span><br>rot <span class="tui-rot">000</span>deg</div>
@@ -3406,7 +3408,7 @@ loadDispatch();
     <div class="tui-title">3EAS CORTEX</div>
     <div class="tui-sub">${esc(track).toUpperCase().slice(0,48)}</div>
   </div>
-  <div class="tui-p v"><i>:mpv archive_02.mp4</i><video class="tui-img" src="uploads/hero-overlay.mp4" muted autoplay loop playsinline></video><div class="tui-cap">&gt; playing  [muted]</div></div>
+  <div class="tui-p v"><i>:mpv archive_02.mp4</i><img class="tui-img" src="${pick(TUI_IMGS)}" alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
   <div class="tui-p v"><i>:ls links</i><div style="color:#8cf;font-size:15px">:e 3eascortex.com/feed<br>:e selexiones.com<br>:e instagram.com/3eas<br>:e 3eascortex.com/?shop=selexiones<br>:e mixcloud.com/selexiones</div></div>
   <div class="tui-p tui-keep"><i>:tail -f transcript.log</i><div class="tui-log">${log}</div></div>
   <div class="tui-p v"><i>:radar sweep</i><canvas class="tui-radar" style="width:100%;height:calc(100% - 4px)"></canvas></div>
@@ -3471,7 +3473,7 @@ loadDispatch();
       v.querySelector('.tui-grid').style.gridTemplateRows='26% 1fr 22%';v.querySelector('.tui-center').style.gridRow='1/4';ps[6].style.gridRow='2/4';}
     v.classList.add('on');   // visible now, so the canvases below can measure themselves
     const img=new Image();img.onload=()=>head(v.querySelector('.tui-center canvas'),img,v.querySelector('.tui-rot'));
-    img.src=pick(['assets/visions/collage-face.jpg','assets/visions/mask.jpg','assets/visions/temple-server.jpg']);
+    img.src=pick(TUI_IMGS);
     radar(v.querySelector('.tui-radar'));
     const log=v.querySelector('.tui-log'),bars=[...v.querySelectorAll('.tui-bar')],ch=[...v.querySelectorAll('.tui-ch div')],cmd=v.querySelector('.tui-cmd'),verts=v.querySelector('.tui-verts');
     let ci=0;
