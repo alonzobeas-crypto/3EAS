@@ -3343,7 +3343,7 @@ loadDispatch();
 // glitches in and out; any click / key closes it early. ?tui=1 shows it right away.
 (function(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const G='#7cf5a0',M='#ff3df0',B='#2a7bff';
+  const G='#d9c48c',M='#ff3df0',B='#2a7bff';   // G = the site's own aged gold (--accent family), not phosphor green
   const css=`#tuiVeil{position:fixed;inset:0;z-index:99985;background:#030507;color:${G};font-family:'VT323',monospace;font-size:15px;line-height:1.05;display:none;cursor:pointer;overflow:hidden}
 #tuiVeil.on{display:block;animation:tuiIn .45s steps(6)}
 #tuiVeil.off{animation:tuiOut .4s steps(5) forwards}
@@ -3351,17 +3351,21 @@ loadDispatch();
 @keyframes tuiOut{0%{clip-path:inset(0)}60%{clip-path:inset(30% 0 50% 0);filter:brightness(2.5)}100%{clip-path:inset(50% 0 50% 0);opacity:0}}
 #tuiVeil::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
 .tui-tabs{display:flex;gap:0;background:#0b0f12;border-bottom:1px solid #123;white-space:nowrap;overflow:hidden}
-.tui-tabs span{padding:3px 12px;color:#9ab}.tui-tabs span.on{background:#1d2a22;color:${G}}
+.tui-tabs span{padding:3px 12px;color:#9ab}.tui-tabs span.on{background:#2a2416;color:${G}}
 .tui-tabs b{margin-left:auto;padding:3px 12px;color:${M};font-weight:400}
 .tui-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,.9fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px;padding:10px 14px;height:calc(100% - 118px)}
-.tui-p{border:1px solid #2b6b4a;position:relative;padding:22px 8px 6px;min-height:0;overflow:hidden}
-.tui-p>i{position:absolute;top:2px;left:6px;background:#030507;padding:0 4px;font-style:normal;color:${G}}
+.tui-p{border:1px solid #6b5c36;position:relative;padding:22px 8px 6px;min-height:0;overflow:hidden}
+.tui-p>i{position:absolute;top:2px;left:6px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#030507;padding:0 4px;font-style:normal;color:${G}}
 .tui-p.v{border-color:#2a4f8a}.tui-p.v>i{color:#8cf}
-.tui-img{width:100%;height:calc(100% - 16px);object-fit:cover;object-position:50% 22%;filter:grayscale(1) sepia(1) hue-rotate(80deg) saturate(3) contrast(1.4) brightness(.85)}
-.tui-cap{font-size:13px;color:#9cb}
+.tui-img{width:100%;height:calc(100% - 16px);object-fit:cover;object-position:50% 22%;filter:grayscale(1) sepia(1) saturate(1.7) contrast(1.35) brightness(.85)}
+.tui-cap{font-size:13px;color:#b9ad88}
 .tui-log div,.tui-hex div,.tui-ch div{white-space:nowrap;overflow:hidden;text-overflow:clip}
-.tui-ch div.on{background:#1f3a2c;color:#fff}
-.tui-bar{height:9px;background:${G};margin:3px 0 0 26px;box-shadow:0 0 6px rgba(124,245,160,.5);transition:width .25s}
+.tui-ch div.on{background:#3a3220;color:#fff}
+.tui-doi{position:absolute;inset:22px 8px 6px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.tui-doi div{font-size:16px;line-height:1.15;color:#e6dcb8;padding-top:100%;animation:tuiDoi 70s linear infinite}
+.tui-doi b{font-weight:400;color:${M};text-shadow:2px 2px 0 #5a0b55}
+@keyframes tuiDoi{to{transform:translateY(-100%)}}
+.tui-bar{height:9px;background:${G};margin:3px 0 0 26px;box-shadow:0 0 6px rgba(217,196,140,.45);transition:width .25s}
 .tui-bar-l{position:absolute;margin-top:-1px;font-size:13px}
 .tui-center{grid-row:1/3;grid-column:2;position:relative;border:0;padding:0}
 .tui-center canvas{position:absolute;inset:34px 0 120px 0;width:100%;height:calc(100% - 154px)}
@@ -3379,7 +3383,7 @@ loadDispatch();
 .tui-cmd{position:absolute;left:8px;bottom:2px;font-size:18px;color:#e8f0ff}
 .tui-cmd::after{content:'\\2588';animation:tuiBlink 1s steps(1) infinite}
 @keyframes tuiBlink{50%{opacity:0}}
-@media(max-width:820px){.tui-grid{grid-template-columns:1fr;grid-template-rows:58% 1fr}.tui-grid>.tui-p:not(.tui-center):not(.tui-keep){display:none}.tui-center{grid-row:1;grid-column:1}.tui-hdr{font-size:17px}.tui-hdr small{font-size:14px}.tui-stand{display:none}.tui-center canvas{inset:44px 0 96px 0;height:calc(100% - 140px)}.tui-title{font-size:clamp(34px,10.5vw,60px);bottom:26px;letter-spacing:3px}.tui-sub{font-size:20px}.tui-meta{display:none}.tui-keep{grid-row:2}}`;
+@media(max-width:820px){.tui-grid{grid-template-columns:1fr 1fr;grid-template-rows:58% 1fr}.tui-grid>.tui-p:not(.tui-center):not(.tui-keep){display:none}.tui-center{grid-row:1;grid-column:1/3}.tui-hdr{font-size:17px}.tui-hdr small{font-size:14px}.tui-stand{display:none}.tui-center canvas{inset:44px 0 96px 0;height:calc(100% - 140px)}.tui-title{font-size:clamp(34px,10.5vw,60px);bottom:26px;letter-spacing:3px}.tui-sub{font-size:20px}.tui-meta{display:none}.tui-keep{grid-row:2}}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
   const pick=a=>a[Math.random()*a.length|0];
@@ -3389,6 +3393,8 @@ loadDispatch();
   // family archive photos (user's own): archive_02 always shows one of these
   const TUI_ARCHIVE=['assets/visions/archive-veil.jpg','assets/visions/archive-portrait.jpg'];
   const pad=(n,w)=>String(n).padStart(w,'0');
+  // Declaration of Independence (1776, public domain): scrolls up through its own pane, fading in and out
+  const DOI="IN CONGRESS, July 4, 1776. The unanimous Declaration of the thirteen united States of America. When in the Course of human events, it becomes necessary for one people to dissolve the political bands which have connected them with another, and to assume among the powers of the earth, the separate and equal station to which the Laws of Nature and of Nature's God entitle them, a decent respect to the opinions of mankind requires that they should declare the causes which impel them to the separation. <b>We hold these truths to be self-evident,</b> that all men are created equal, that they are endowed by their Creator with certain <b>unalienable Rights,</b> that among these are <b>Life, Liberty and the pursuit of Happiness.</b> That to secure these rights, Governments are instituted among Men, deriving their just powers from the <b>consent of the governed,</b> That whenever any Form of Government becomes destructive of these ends, <b>it is the Right of the People to alter or to abolish it,</b> and to institute new Government, laying its foundation on such principles and organizing its powers in such form, as to them shall seem most likely to effect their Safety and Happiness. Prudence, indeed, will dictate that Governments long established should not be changed for light and transient causes; and accordingly all experience hath shewn, that mankind are more disposed to suffer, while evils are sufferable, than to right themselves by abolishing the forms to which they are accustomed. But when a long train of abuses and usurpations, pursuing invariably the same Object evinces a design to reduce them under absolute Despotism, <b>it is their right, it is their duty, to throw off such Government,</b> and to provide new Guards for their future security. He has refused his Assent to Laws, the most wholesome and necessary for the public good. He has erected a multitude of New Offices, and sent hither swarms of Officers to harrass our people, and eat out their substance. He has kept among us, in times of peace, Standing Armies without the Consent of our legislatures. He has affected to render the Military independent of and superior to the Civil power. For cutting off our Trade with all parts of the world: For imposing Taxes on us without our Consent: For depriving us in many cases, of the benefits of Trial by Jury: He has excited domestic insurrections amongst us, and has endeavoured to bring on the inhabitants of our frontiers, the merciless Indian Savages, whose known rule of warfare, is an undistinguished destruction of all ages, sexes and conditions. A Prince whose character is thus marked by every act which may define a Tyrant, is unfit to be the ruler of a free people. And for the support of this Declaration, with a firm reliance on the protection of divine Providence, <b>we mutually pledge to each other our Lives, our Fortunes and our sacred Honor.</b>";
   const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   function tickerLines(){
     const out=[...document.querySelectorAll('#ti1>span,#ti2>span')].map(e=>e.textContent.trim()).filter(t=>t&&!/^DISCLAIMER/.test(t)&&t.length>6);
@@ -3424,6 +3430,7 @@ loadDispatch();
   <div class="tui-p v"><i>:chapters</i><div class="tui-ch">${chapters.map(c=>'<div>'+c+'</div>').join('')}</div></div>
   <div class="tui-p"><i>:checkhealth levels</i><div class="tui-lv">${[0,1,2,3,4,5,6,7].map(k=>'<div class="tui-bar-l">ch'+k+'</div><div class="tui-bar" style="width:40%"></div>').join('')}</div></div>
   <div class="tui-p v"><i>:%!xxd transcript</i><div class="tui-hex" style="font-size:14px">${hex}</div></div>
+  <div class="tui-p tui-keep"><i>:read declaration_1776.txt</i><div class="tui-doi"><div style="animation-delay:-${(Math.random()*55).toFixed(1)}s">${DOI}</div></div></div>
 </div>
 <div class="tui-marq"><span>3eascortex.com    TRANSMITTING FROM LINCOLN HEIGHTS    SELEXIONES // FIND THE SIGNAL    ON/NOTICE    ${esc(pick(lines))}    THE SIGNAL CANNOT BE OWNED</span></div>
 <div class="tui-status"><span class="mode">NORMAL</span><span>3eas_cortex.sh</span><span>·</span><span>origin=lincoln_heights</span><span>·</span><span>signal=open</span><span class="r">nela · 34.0590N · 3EAS</span></div>
@@ -3432,7 +3439,7 @@ loadDispatch();
     return v;
   }
 
-  // dithered head: brightness of a vision image → green dots, slowly "rotating" (horizontal squash)
+  // dithered head: brightness of a vision image → gold dots, slowly "rotating" (horizontal squash)
   function head(cv,img,meta){
     const dpr=Math.min(2,devicePixelRatio||1),r=cv.getBoundingClientRect();
     cv.width=r.width*dpr;cv.height=r.height*dpr;const cx=cv.getContext('2d');cx.scale(dpr,dpr);
@@ -3449,7 +3456,7 @@ loadDispatch();
         if(b<.16)continue;
         if(((x*7+y*13)%9)/9>b*1.25)continue;           // ordered-dither feel
         const u=(x/n-.5)*S*sq;
-        cx.fillStyle=b>.75?'#d8ffe6':b>.45?'#7cf5a0':'#2f8a5a';
+        cx.fillStyle=b>.75?'#f6eed4':b>.45?'#d9c48c':'#7d6c40';
         cx.fillRect(ox+u,oy+y*step+(Math.random()<.004?(Math.random()-.5)*12:0),step*.8,step*.8);
       }
       if(meta)meta.textContent=pad((Math.round(ang*57.3)+360)%360,3);
@@ -3478,8 +3485,8 @@ loadDispatch();
     // grid placement: col1 = archive_01, transcript, levels; col3/col4 = the rest
     const ps=[...v.querySelectorAll('.tui-grid>.tui-p')];
     const place=(el,c,r)=>{el.style.gridColumn=c;el.style.gridRow=r};
-    if(innerWidth>820){place(ps[0],1,1);place(ps[4],1,2);place(ps[7],1,3);place(ps[2],3,1);place(ps[3],4,1);place(ps[5],3,2);place(ps[6],4,2);place(ps[8],3,3);
-      v.querySelector('.tui-grid').style.gridTemplateRows='26% 1fr 22%';v.querySelector('.tui-center').style.gridRow='1/4';ps[6].style.gridRow='2/4';}
+    if(innerWidth>820){place(ps[0],1,1);place(ps[4],1,2);place(ps[7],1,3);place(ps[2],3,1);place(ps[3],4,1);place(ps[5],3,2);place(ps[6],4,2);place(ps[8],3,3);place(ps[9],4,3);
+      v.querySelector('.tui-grid').style.gridTemplateRows='26% 1fr 22%';v.querySelector('.tui-center').style.gridRow='1/4';}
     v.classList.add('on');   // visible now, so the canvases below can measure themselves
     const img=new Image();img.onload=()=>head(v.querySelector('.tui-center canvas'),img,v.querySelector('.tui-rot'));
     img.src='assets/visions/collage-face.jpg';
