@@ -1006,18 +1006,6 @@ html.cx #s6{margin-bottom:var(--cx-tail,240px)} /* keep the last row clear of th
 @media(max-width:768px){.cx-row{padding:15px 22px;gap:14px;flex-wrap:wrap}.cx-sub{margin-left:50px;width:100%}html.cx .scene.cx-open>.cx-close{top:8px;right:12px}}
 
 @keyframes langJit{0%,100%{transform:none}30%{transform:translateX(3px)}60%{transform:translateX(-2px)}}
-#phishVeil{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);pointer-events:none;opacity:0;transition:opacity .15s}
-#phishVeil.on{opacity:1}
-#phishVeil .pbox{width:min(360px,86vw);background:rgba(0,0,0,.94);color:var(--fg);border:1px solid var(--accent);padding:22px 22px 18px;font-family:var(--mono);box-shadow:0 0 40px rgba(184,168,120,.12)}
-#phishVeil .pt{font-size:12px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:10px}
-#phishVeil .ps{font-family:var(--body);font-size:15px;color:var(--fg);margin-bottom:16px;line-height:1.5}
-#phishVeil .pf{height:36px;border:1px solid var(--dimmer);background:rgba(0,0,0,.6);margin-bottom:14px;padding:0 12px;display:flex;align-items:center;font-size:16px;letter-spacing:4px;color:var(--dim2)}
-#phishVeil .pb{height:36px;border:1px solid var(--accent);color:var(--accent);font-size:11px;letter-spacing:4px;text-transform:uppercase;display:flex;align-items:center;justify-content:center}
-#phishVeil.burn .pbox{animation:phBurn .6s steps(5) forwards}
-@keyframes phBurn{0%{transform:none;text-shadow:none}30%{transform:translateX(8px) skewX(8deg);text-shadow:3px 0 var(--hot),-3px 0 #0ff;border-color:var(--hot)}60%{transform:translateX(-10px);text-shadow:-4px 0 var(--accent),4px 0 #0ff}100%{transform:none;opacity:.2}}
-#phishVeil .pnice{display:none;font-family:var(--vt);font-size:clamp(48px,12vw,96px);letter-spacing:6px;color:var(--hot);text-shadow:3px 0 var(--accent),-3px 0 #0ff}
-#phishVeil.nice .pbox{display:none}
-#phishVeil.nice .pnice{display:block}
 .dview-body.unsealing{animation:dUnseal .5s steps(6)}
 @keyframes dUnseal{0%{opacity:.2;filter:blur(2px);text-shadow:4px 0 var(--accent),-4px 0 #0ff}100%{opacity:1;filter:none;text-shadow:none}}
 .dview-tags{display:flex;gap:6px;margin-top:32px;flex-wrap:wrap}
@@ -3297,26 +3285,6 @@ loadDispatch();
     const nodes=dpTextNodesIn(body).filter(n=>!dpBusy.has(n)&&n.textContent.trim().length>8);
     if(nodes.length)dpHashNode(nodes[Math.floor(Math.random()*nodes.length)]);
   },5200+Math.random()*2400);
-
-  // Phishing flash: once per visit, the first time DISPATCH is on screen.
-  // Purely visual: no input, no form, pointer-events off; nothing is collected.
-  function dpPhish(){
-    let seen=false;try{seen=sessionStorage.getItem('dpPhish')==='1';sessionStorage.setItem('dpPhish','1')}catch(e){}
-    if(seen||dpReduced)return;
-    const v=document.createElement('div');v.id='phishVeil';v.setAttribute('aria-hidden','true');
-    v.innerHTML='<div class="pbox"><div class="pt">Session expired</div><div class="ps">Re-enter your password to keep reading this transmission.</div><div class="pf">••••••••</div><div class="pb">Continue</div></div><div class="pnice">NICE TRY.</div>';
-    document.body.appendChild(v);
-    requestAnimationFrame(()=>v.classList.add('on'));
-    setTimeout(()=>v.classList.add('burn'),1100);
-    setTimeout(()=>v.classList.add('nice'),1700);
-    setTimeout(()=>v.classList.remove('on'),2700);
-    setTimeout(()=>v.remove(),3000);
-  }
-  const s7=document.getElementById('s7');
-  if(s7&&'IntersectionObserver' in window){
-    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting&&e.intersectionRatio>.5)){io.disconnect();setTimeout(dpPhish,900)}},{threshold:[.5]});
-    io.observe(s7);
-  }
 })();
 
 // FX BUS: the big full-screen effects (visions, the terminal takeover, Babel, the site shake,
@@ -3522,9 +3490,25 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
 .tui-p.v{border-color:#2a4f8a}.tui-p.v>i{color:#8cf}
 .tui-img{width:100%;height:calc(100% - 16px);object-fit:cover;object-position:50% 22%}
 .tui-img.raw{filter:grayscale(1) sepia(1) saturate(1.7) contrast(1.35) brightness(.85)}
-.tui-cap{position:relative;z-index:2;background:#030507;font-size:13px;color:#b9ad88}
-.tui-log div,.tui-hex div,.tui-ch div{white-space:nowrap;overflow:hidden;text-overflow:clip}
-.tui-ch div.on{background:#3a3220;color:#fff}
+.tui-cap{position:relative;z-index:2;background:#030507;font-size:13px;color:#b9ad88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tui-log div,.tui-hex div{white-space:nowrap;overflow:hidden;text-overflow:clip}
+/* the COINTELPRO scans, full page, in their own block: gold ink on dark paper (see DOC LUT) */
+.tui-doc{display:block;width:100%;height:calc(100% - 16px);object-fit:contain}
+.tui-doc.raw{filter:invert(1) sepia(1) saturate(1.6) brightness(.9)}
+.tui-scan .tui-cap .pg{color:#fff}
+/* vitals monitor: ECG / pleth / EEG traces on one canvas, numbers under it, alarms flashing */
+.vt{position:absolute;inset:22px 8px 6px;display:flex;flex-direction:column;gap:3px}
+.vt-hd{font-size:12px;color:#b9ad88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-cv{flex:1;min-height:0;width:100%}
+.vt-num{display:grid;grid-template-columns:repeat(5,auto);gap:2px 10px;font-size:12px;color:#b9ad88;align-items:end}
+.vt-num b{display:block;font-weight:400;font-size:11px;letter-spacing:1px;color:#8c7f56}
+.vt-num span{font-size:26px;line-height:1;color:${G}}
+.vt-num .sp span{color:#8cf}.vt-num .hr span{font-size:34px;color:#f6eed4}
+.vt-heart{font-style:normal;color:${M};margin-left:3px;display:inline-block;font-size:18px;transition:transform .12s}
+.vt-heart.beat{transform:scale(1.45);text-shadow:0 0 8px rgba(168,85,159,.9)}
+.vt-al{font-size:13px;letter-spacing:1px;color:${M};min-height:15px;white-space:nowrap;overflow:hidden}
+.vt-al.on{animation:tuiBlink .5s steps(1) infinite}
+
 .tui-memo{position:absolute;inset:22px 8px 6px;overflow:hidden;font-size:13.5px;line-height:1.22;color:#e6dcb8;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
 .tui-memo .mh{color:${G};letter-spacing:2px;margin-top:5px}
 .tui-memo .mt{font-size:22px;letter-spacing:3px;color:#f6eed4;margin:2px 0 4px}
@@ -3537,8 +3521,6 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
 .tui-doi div{font-size:16px;line-height:1.15;color:#e6dcb8;padding-top:100%;animation:tuiDoi 70s linear infinite}
 .tui-doi b{font-weight:400;color:#c070b6}
 @keyframes tuiDoi{to{transform:translateY(-100%)}}
-.tui-bar{height:9px;background:${G};margin:3px 0 0 26px;box-shadow:0 0 6px rgba(217,196,140,.45);transition:width .25s}
-.tui-bar-l{position:absolute;margin-top:-1px;font-size:13px}
 .tui-center{grid-row:1/3;grid-column:2;position:relative;border:0;padding:0;background:none}
 .tui-center canvas{position:absolute;inset:34px 0 120px 0;width:100%;height:calc(100% - 154px)}
 .tui-hdr{font-size:24px;letter-spacing:2px;color:#e8f0ff}.tui-hdr small{display:block;font-size:17px;color:#8cf}
@@ -3556,14 +3538,15 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
 .tui-cmd{position:absolute;left:8px;bottom:calc(2px + var(--sb));font-size:18px;color:#e8f0ff}
 .tui-cmd::after{content:'\\2588';animation:tuiBlink 1s steps(1) infinite}
 @keyframes tuiBlink{50%{opacity:0}}
-@media(max-width:820px){.tui-grid{grid-template-columns:1fr 1fr;grid-template-rows:58% 1fr}.tui-grid>.tui-p:not(.tui-center):not(.tui-keep){display:none}.tui-center{grid-row:1;grid-column:1/3}.tui-hdr{font-size:17px}.tui-hdr small{font-size:14px}.tui-stand{display:none}.tui-center canvas{inset:44px 0 96px 0;height:calc(100% - 140px)}.tui-title{font-size:clamp(26px,8vw,44px);bottom:26px;letter-spacing:3px}.tui-sub{font-size:20px}.tui-meta{display:none}.tui-keep{grid-row:2}}`;
+@media(max-width:820px){.tui-grid{grid-template-columns:1fr 1fr;grid-template-rows:38% 1fr 24%}.tui-scan{grid-row:2;grid-column:1}.tui-vit{grid-row:2;grid-column:2}.tui-dec{grid-row:3;grid-column:1}.tui-fbi{grid-row:3;grid-column:2}.vt-num span{font-size:18px}.vt-num .hr span{font-size:22px}.vt-num{grid-template-columns:repeat(3,auto)}.vt-hd{display:none}.tui-grid>.tui-p:not(.tui-center):not(.tui-keep){display:none}.tui-center{grid-row:1;grid-column:1/3}.tui-hdr{font-size:17px}.tui-hdr small{font-size:14px}.tui-stand{display:none}.tui-center canvas{inset:44px 0 96px 0;height:calc(100% - 140px)}.tui-title{font-size:clamp(26px,8vw,44px);bottom:26px;letter-spacing:3px}.tui-sub{font-size:20px}.tui-meta{display:none}}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
   const pick=a=>a[Math.random()*a.length|0];
   // Only the user's own images. The centre head is always portrait-3eas.jpg (see head()); the
   // photo panes swap through TUI_A1 (archive_02 keeps coming back to the veil photo). Add new ones here.
-  // (memo scans, collage, studio portrait, live/stage shots)
-  const TUI_A1=['assets/visions/fbi-1.jpg','assets/visions/fbi-2.jpg','assets/visions/fbi-3.jpg','assets/visions/collage-color.jpg','assets/visions/archive-portrait.jpg','assets/visions/live-spotlight.jpg','assets/visions/live-smashed.jpg','assets/visions/live-stage.jpg'];
+  // (collage, studio portrait, live/stage shots)
+  const TUI_DOCS=['assets/visions/fbi-1.jpg','assets/visions/fbi-2.jpg','assets/visions/fbi-3.jpg'];   // the redacted memo, full page in its own block
+  const TUI_A1=['assets/visions/collage-color.jpg','assets/visions/archive-portrait.jpg','assets/visions/live-spotlight.jpg','assets/visions/live-smashed.jpg','assets/visions/live-stage.jpg'];
   // per-image framing in the short, wide panes (default 50% 22% = faces near the top)
   const TUI_POS={'live-smashed':'50% 64%','live-spotlight':'50% 52%'};
   const pad=(n,w)=>String(n).padStart(w,'0');
@@ -3585,7 +3568,6 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     const lines=tickerLines();
     const a1=pick(TUI_A1);
     const track=(document.getElementById('sp-title')||{}).textContent||'STANDBY';
-    const chapters=['COLD OPEN','TRANSMISSIONS','VISUALS','ACQUISITIONS','DISPATCH','BEAT LAB','SIGNAL','ACCESS','SIGNAL FEED','LINAJE // RESISTENCIA'];
     let t0=Math.random()*40|0;
     const log=lines.slice(0,40).map((l,i)=>{t0+=3+(Math.random()*9|0);return '<div>['+pad(t0/60|0,2)+':'+pad(t0%60,2)+'] '+esc(l)+'</div>'}).join('');
     const hexSrc=[0,1,2,3,4,5].map(()=>pick(lines)).join(' // ');
@@ -3604,17 +3586,21 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     <div class="tui-sub">${esc(track).toUpperCase().slice(0,48)}</div>
   </div>
   <div class="tui-p v im"><i>:mpv archive_02.mp4</i><img class="tui-img" data-src="assets/visions/archive-veil.jpg" alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
-  <div class="tui-p v"><i>:ls links</i><div style="color:#8cf;font-size:15px">:e 3eascortex.com/feed<br>:e selexiones.com<br>:e instagram.com/3eas<br>:e 3eascortex.com/?shop=selexiones<br>:e mixcloud.com/selexiones</div></div>
   <div class="tui-p"><i>:tail -f transcript.log</i><div class="tui-log">${log}</div></div>
-  <div class="tui-p v"><i>:chapters</i><div class="tui-ch">${chapters.map(c=>'<div>'+c+'</div>').join('')}</div></div>
-  <div class="tui-p"><i>:checkhealth levels</i><div class="tui-lv">${[0,1,2,3,4,5,6,7].map(k=>'<div class="tui-bar-l">ch'+k+'</div><div class="tui-bar" style="width:40%"></div>').join('')}</div></div>
+  <div class="tui-p tui-keep tui-vit"><i>:vitals --bed 07 --pt 3EAS_CORTEX</i><div class="vt">
+    <div class="vt-hd">PT 3EAS CORTEX · MRN 2006-LA-1984 · ATTENDING DR ███████ · CODE STATUS: TRANSMIT</div>
+    <canvas class="vt-cv"></canvas>
+    <div class="vt-num"><div class="hr"><b>HR</b><span class="vt-hr">72</span><em class="vt-heart">♥</em></div><div class="sp"><b>SpO₂</b><span class="vt-sp">97</span>%</div><div><b>NIBP</b><span class="vt-bp">128/84</span></div><div><b>RESP</b><span class="vt-rr">18</span></div><div><b>TEMP</b><span class="vt-t">98.9</span>°</div></div>
+    <div class="vt-al"></div>
+  </div></div>
   <div class="tui-p v"><i>:%!xxd transcript</i><div class="tui-hex" style="font-size:14px">${hex}</div></div>
-  <div class="tui-p tui-keep"><i>:read declaration_1776.txt</i><div class="tui-doi"><div style="animation-delay:-${(Math.random()*55).toFixed(1)}s">${DOI}</div></div></div>
+  <div class="tui-p tui-keep tui-dec"><i>:read declaration_1776.txt</i><div class="tui-doi"><div style="animation-delay:-${(Math.random()*55).toFixed(1)}s">${DOI}</div></div></div>
   <div class="tui-p tui-keep tui-fbi"><i>:less cointelpro_2006-LA-1984.txt</i><div class="tui-memo"><div class="scr">
     <div class="mh">COINTELPRO (CONTINUED) &nbsp;&nbsp;<span class="mx">SECRET</span></div>
     <div>DATE: 5 MAY 2006 // TO: DIRECTOR, FBI // FROM: ████████</div>
     ${MEMO.map((v,k)=>`<div class="ml${v.length===1?' mh':''}${k===0?' mt':''}" data-k="${k}">${esc(v[Math.random()*v.length|0])}</div>`).join('')}
   </div><div class="mn">he never stopped.</div></div></div>
+  <div class="tui-p v tui-keep tui-scan"><i>:open cointelpro_2006-LA-1984.pdf</i><img class="tui-doc" alt=""><div class="tui-cap"><span class="pg">PAGE 1/3</span> · FOIA 11-23-08</div></div>
 </div>
 <div class="tui-marq"><span>3eascortex.com    TRANSMITTING FROM LINCOLN HEIGHTS    SELEXIONES // FIND THE SIGNAL    ON/NOTICE    ${esc(pick(lines))}    THE SIGNAL CANNOT BE OWNED</span></div>
 <div class="tui-status"><span class="mode">NORMAL</span><span>3eas_cortex.sh</span><span>·</span><span>origin=lincoln_heights</span><span>·</span><span>signal=open</span><span class="r">nela · 34.0590N · 3EAS</span></div>
@@ -3695,6 +3681,79 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     };
   }
 
+  // VITALS: a bedside monitor for the patient 3EAS CORTEX. Three sweeping traces on one canvas
+  // (ECG lead II in gold, SpO2 pleth in blue, three EEG "cortex" channels in dim magenta) drawn
+  // left to right with an erase gap ahead of the pen, like a real monitor. The heart rate drifts,
+  // runs away (tachy), throws extra beats, and the leads drop off now and then; every beat pulses
+  // the heart and the numbers follow. Alarms and doctor's notes flash underneath.
+  function vitals(root){
+    const cv=root.querySelector('.vt-cv'),r=cv.getBoundingClientRect();
+    if(r.width<10||r.height<10)return()=>{};
+    const dpr=Math.min(1.5,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;
+    const c=cv.getContext('2d');c.scale(dpr,dpr);const W=r.width,H=r.height;
+    const $=s=>root.querySelector(s),hrEl=$('.vt-hr'),spEl=$('.vt-sp'),bpEl=$('.vt-bp'),rrEl=$('.vt-rr'),tEl=$('.vt-t'),heart=$('.vt-heart'),al=$('.vt-al');
+    const g=(x,m,s)=>Math.exp(-((x-m)/s)*((x-m)/s));
+    // lanes: [top, height] as fractions of the canvas
+    const L={ecg:[.02,.42],pl:[.47,.2],eeg:[.7,.3]};
+    const lab=(t,y,col)=>{c.font='11px VT323, monospace';c.fillStyle=col;c.fillText(t,3,y)};
+    const SPEED=W/3.2;                                   // px per second: one sweep ~3.2s
+    let x=0,ph=0,hr=72,hrTo=72,mode='sinus',modeUntil=0,last=performance.now(),pvc=false,beats=0;
+    const prev={ecg:null,pl:null,e0:null,e1:null,e2:null};
+    const ALERTS=['▲ ST ELEVATION // LEAD II','▲ SIGNAL OVERLOAD','▲ CORTEX: DELTA SPIKE C3','Dx: CHRONIC TRANSMISSION','Rx: 104.3 FM PRN // NO SUBSTITUTIONS',
+      'DNR: NEVER','▲ PVC x3','NOTE: PT REFUSES SEDATION','▲ BP HIGH // DISTRUST OF AUTHORITY','Dx: HE NEVER STOPPED','▲ SpO₂ PROBE // CHECK SIGNAL','NURSE: PT TALKING TO THE RADIO AGAIN'];
+    let alUntil=0;
+    const setAl=(t,ms,flash)=>{al.textContent=t;al.classList.toggle('on',!!flash);alUntil=performance.now()+ms};
+    // one sample of each trace at the current beat phase / time (0 = baseline, + = up)
+    const ecgAt=(p,t)=>{
+      if(mode==='leads')return (Math.random()-.5)*.08;   // leads off: noise on a flat line
+      let v=.12*g(p,.12,.035)-.14*g(p,.27,.012)+1*g(p,.3,.012)-.28*g(p,.33,.013)+.3*g(p,.56,.06);
+      if(pvc)v=-.55*g(p,.28,.05)+.85*g(p,.34,.045)-.3*g(p,.6,.08);   // wide ugly extra beat
+      return v+(Math.random()-.5)*.025+.02*Math.sin(t*.7);
+    };
+    const plAt=p=>mode==='leads'?0:g(p,.46,.1)+.32*g(p,.68,.06)-.15;
+    const eegAt=(k,t)=>{const a=[.5,.35,.6][k];return a*(Math.sin(t*(9+k)*6.283)*.35+Math.sin(t*(4+k*2)*6.283)*.25+(Math.random()-.5)*.5)
+      +(mode==='seize'?Math.sin(t*3*6.283)*.8:0)};
+    function laneY(lane,v,amp){const [t0,h]=L[lane];return (t0+h*.55)*H-v*h*H*amp}
+    function seg(col,x0,y0,x1,y1,w){if(y0===null)return;c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()}
+    function beat(now){
+      beats++;heart.classList.add('beat');setTimeout(()=>heart.classList.remove('beat'),140);
+      pvc=mode==='sinus'&&Math.random()<.07;
+      if(beats%2===0){hrEl.textContent=mode==='leads'?'---':Math.round(hr);
+        spEl.textContent=mode==='leads'?'--':Math.round(94+Math.random()*5);
+        rrEl.textContent=Math.round(14+Math.random()*9);}
+      if(beats%7===0){bpEl.textContent=(118+Math.random()*44|0)+'/'+(72+Math.random()*26|0);tEl.textContent=(98.2+Math.random()*2.6).toFixed(1)}
+      if(pvc&&now>alUntil)setAl('▲ PVC',900,true);
+    }
+    return now=>{
+      const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+      // rhythm: drift toward a target, sometimes run away, sometimes lose the leads or seize
+      if(now>modeUntil){const r=Math.random();
+        if(mode!=='sinus'){mode='sinus';modeUntil=now+3000+Math.random()*4000}
+        else if(r<.22){mode='tachy';modeUntil=now+2500+Math.random()*2500;setAl('▲ TACHYCARDIA // V-RATE '+(140+Math.random()*30|0),2600,true)}
+        else if(r<.32){mode='leads';modeUntil=now+900+Math.random()*900;setAl('▲ LEADS OFF // CHECK PATIENT',1600,true)}
+        else if(r<.4){mode='seize';modeUntil=now+1600;setAl('▲ CORTEX: SEIZURE ACTIVITY',1800,true)}
+        else modeUntil=now+2000+Math.random()*3000;
+        hrTo=mode==='tachy'?148+Math.random()*22:58+Math.random()*44}
+      hr+=(hrTo-hr)*Math.min(1,dt*1.5);
+      if(now>alUntil){setAl(pick(ALERTS),2200,false)}
+      const n=Math.max(1,Math.round(SPEED*dt));
+      for(let i=0;i<n;i++){
+        const tt=t-dt+(i+1)*dt/n;ph+=dt/n*hr/60;if(ph>=1){ph-=1;beat(now)}
+        const x0=x,x1=x+1;
+        c.clearRect(x1,0,12,H);                            // erase gap ahead of the pen
+        const ye=laneY('ecg',ecgAt(ph,tt),.62),yp=laneY('pl',plAt(ph),.7);
+        seg('#d9c48c',x0,prev.ecg,x1,ye,1.4);prev.ecg=ye;
+        seg('#8cf',x0,prev.pl,x1,yp,1.1);prev.pl=yp;
+        for(let k=0;k<3;k++){const base=L.eeg[0]+L.eeg[1]*(k+.5)/3,ye2=base*H-eegAt(k,tt)*L.eeg[1]/3*H*.45,key='e'+k;
+          seg('rgba(168,85,159,.85)',x0,prev[key],x1,ye2,1);prev[key]=ye2}
+        x=x1;if(x>=W){x=0;prev.ecg=prev.pl=prev.e0=prev.e1=prev.e2=null}
+      }
+      // lane labels (redrawn over the trace so the pen doesn't wipe them)
+      c.clearRect(0,0,46,12);c.clearRect(0,L.pl[0]*H,40,12);c.clearRect(0,L.eeg[0]*H,60,12);
+      lab('II  ×1',10,'#8c7f56');lab('PLETH',L.pl[0]*H+10,'#5a8fb0');lab('EEG Fp1 C3 O1',L.eeg[0]*H+10,'#7a4a76');
+    };
+  }
+
   // Photos are tinted gold once, ahead of time (a 256-step lookup on brightness: the same
   // grayscale > sepia > saturate > contrast > brightness chain the CSS filter applied), and kept
   // as blob URLs, so the panes show plain images instead of running a CSS filter every frame
@@ -3705,26 +3764,33 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
       [r,gg,b]=[cl(1.5509*r-.5005*gg-.0504*b),cl(-.1491*r+1.1995*gg-.0504*b),cl(-.1491*r-.5005*gg+1.6496*b)];   // saturate(1.7)
       [r,gg,b]=[r,gg,b].map(v=>cl(v*1.35-.175)*.85);                                           // contrast(1.35) brightness(.85)
       L[i*3]=r*255;L[i*3+1]=gg*255;L[i*3+2]=b*255}return L})();
+  // DOC: the memo scans as gold ink (#d9c48c) on near-black paper, so they sit in the terminal's own
+  // yellow and the paper drops out under the screen blend
+  const DOC=(()=>{const L=new Uint8ClampedArray(768),ink=[217,196,140],pap=[8,7,4];
+    for(let i=0;i<256;i++){const l=i/255,t=Math.min(1,Math.max(0,(l-.22)/.5)),a=1-t*t*(3-2*t);
+      for(let c=0;c<3;c++)L[i*3+c]=pap[c]+(ink[c]-pap[c])*a}return L})();
   const tinted=new Map();
-  function tintOne(src){
-    if(tinted.has(src))return tinted.get(src);
+  function tintOne(src,lut=TINT){
+    const key=(lut===DOC?'doc|':'')+src;
+    if(tinted.has(key))return tinted.get(key);
     const pr=new Promise(ok=>{const im=new Image();im.onload=()=>{
-      try{const sc=Math.min(1,720/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+      try{const sc=Math.min(1,(lut===DOC?1000:720)/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
         c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);
         const d=x.getImageData(0,0,c.width,c.height),a=d.data;
-        for(let i=0;i<a.length;i+=4){const k=((a[i]*.2126+a[i+1]*.7152+a[i+2]*.0722)|0)*3;a[i]=TINT[k];a[i+1]=TINT[k+1];a[i+2]=TINT[k+2]}
+        for(let i=0;i<a.length;i+=4){const k=((a[i]*.2126+a[i+1]*.7152+a[i+2]*.0722)|0)*3;a[i]=lut[k];a[i+1]=lut[k+1];a[i+2]=lut[k+2]}
         x.putImageData(d,0,0);
         c.toBlob(bl=>{if(!bl)return ok(null);const u=URL.createObjectURL(bl),pre=new Image();pre.src=u;
-          (pre.decode?pre.decode():Promise.resolve()).catch(()=>{}).then(()=>{tinted.set(src,u);ok(u)})},'image/jpeg',.86);
+          (pre.decode?pre.decode():Promise.resolve()).catch(()=>{}).then(()=>{tinted.set(key,u);ok(u)})},'image/jpeg',.86);
       }catch(e){ok(null)}};im.onerror=()=>ok(null);im.src=src});
-    tinted.set(src,pr);return pr;
+    tinted.set(key,pr);return pr;
   }
-  const tintSrc=src=>{const u=tinted.get(src);return typeof u==='string'?u:null};
+  const tintSrc=(src,doc)=>{const u=tinted.get((doc?'doc|':'')+src);return typeof u==='string'?u:null};
   // tint the whole set one photo per idle slot, starting a few seconds after load
   const idle=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:2000}):setTimeout(f,60));
-  const PREP=[...new Set([...TUI_A1,'assets/visions/archive-veil.jpg'])];
+  const PREP=[...TUI_DOCS.map(d=>[d,DOC]),...[...new Set([...TUI_A1,'assets/visions/archive-veil.jpg'])].map(d=>[d,TINT])];
   const portrait=new Image();portrait.src='assets/visions/portrait-3eas.jpg';
-  setTimeout(()=>{let i=0;const nx=()=>{if(i<PREP.length)tintOne(PREP[i++]).then(()=>idle(nx))};idle(nx)},2500);
+  setTimeout(()=>{let i=0;const nx=()=>{if(i<PREP.length){const [src,lut]=PREP[i++];tintOne(src,lut).then(()=>idle(nx))}};idle(nx)},2500);
+  const setDoc=(im,k)=>{const src=TUI_DOCS[k],u=tintSrc(src,true);im.src=u||src;im.classList.toggle('raw',!u)};
   const setImg=(im,src)=>{const u=tintSrc(src);im.src=u||src;im.classList.toggle('raw',!u);
     im.style.objectPosition=TUI_POS[(src.match(/([\w-]+)\.jpg$/)||[])[1]]||''};
 
@@ -3747,12 +3813,17 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     // grid placement (desktop): col1 = archive_01, transcript, levels; col3/col4 = the rest
     const ps=[...v.querySelectorAll('.tui-grid>.tui-p')];
     const place=(el,c,r)=>{el.style.gridColumn=c;el.style.gridRow=r};
-    if(innerWidth>820){place(ps[0],1,1);place(ps[4],1,2);place(ps[6],1,3);place(ps[2],3,1);place(ps[3],4,1);place(ps[9],3,2);place(ps[5],4,2);place(ps[7],3,3);place(ps[8],4,3);
-      v.querySelector('.tui-grid').style.gridTemplateRows='26% 1fr 22%';v.querySelector('.tui-center').style.gridRow='1/4';}
+    // panes: 0 archive_01, 1 centre, 2 archive_02, 3 transcript, 4 vitals, 5 hex, 6 declaration, 7 memo, 8 scans
+    if(innerWidth>820){place(ps[0],1,1);place(ps[4],1,2);place(ps[3],1,3);place(ps[2],3,1);place(ps[7],3,2);place(ps[5],3,3);place(ps[8],4,'1/3');place(ps[6],4,3);
+      v.querySelector('.tui-grid').style.gridTemplateRows='24% 1fr 26%';v.querySelector('.tui-center').style.gridRow='1/4';}
     v.classList.add('on');   // visible now, so the canvases below can measure themselves
     pageAway();
+    const tear=p=>{p.classList.add('gl');setTimeout(()=>p.classList.remove('gl'),170)};
     // one animation loop drives every canvas in the takeover
-    const loops=[bg(v.querySelector('.tui-bg'))];
+    const loops=[bg(v.querySelector('.tui-bg')),vitals(v.querySelector('.vt'))];
+    // the redacted memo, full page: flips through its three versions with a glitch cut
+    const doc=v.querySelector('.tui-doc'),pg=v.querySelector('.tui-scan .pg');let dk=Math.random()*3|0;setDoc(doc,dk);pg.textContent='PAGE '+(dk+1)+'/3';
+    timers.push(setInterval(()=>{dk=(dk+1)%3;tear(doc.parentNode);setDoc(doc,dk);pg.textContent='PAGE '+(dk+1)+'/3'},3300));
     const startHead=()=>{try{loops.push(head(v.querySelector('.tui-center canvas'),portrait,v.querySelector('.tui-rot')))}catch(e){}};
     if(portrait.complete&&portrait.naturalWidth)startHead();else portrait.addEventListener('load',startHead,{once:true});
     (function drive(now){if(!v.isConnected)return;for(const f of loops)f(now);requestAnimationFrame(drive)})(performance.now());
@@ -3766,7 +3837,6 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
       if(k>=1){el.textContent=w.nx;el.classList.remove('sw');el._rw=null;active.delete(el)}}},45));
     // panes tear (one stream, ~5 a second)
     const live=ps.filter(e=>e.offsetParent),grid=v.querySelector('.tui-grid');
-    const tear=p=>{p.classList.add('gl');setTimeout(()=>p.classList.remove('gl'),170)};
     timers.push(setInterval(()=>{if(Math.random()<.75)tear(pick(live))},150));
     // the photo panes keep swapping through the user's images, each swap a glitch cut;
     // archive_02 comes back to the veil photo every other swap
@@ -3790,16 +3860,13 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     timers.push(setTimeout(vb,4400));   // after the slow fade-in
     // short text anywhere on the terminal scrambles for a moment (node list worked out once;
     // the memo rewrites itself, the Declaration and log are left to scroll)
-    const tnodes=window.dpTextNodesIn?window.dpTextNodesIn(v).filter(n=>n.textContent.length<60&&!n.parentElement.closest('.tui-memo,.tui-doi,.tui-log,.tui-hex')):[];
+    const tnodes=window.dpTextNodesIn?window.dpTextNodesIn(v).filter(n=>n.textContent.length<60&&!n.parentElement.closest('.tui-memo,.tui-doi,.tui-log,.tui-hex,.vt-num,.vt-al,.pg')):[];
     timers.push(setInterval(()=>{const n=pick(tnodes);if(n&&n.isConnected&&!(window.dpIsBusy&&dpIsBusy(n)))dpCorruptNode(n)},380));
-    const log=v.querySelector('.tui-log'),bars=[...v.querySelectorAll('.tui-bar')],ch=[...v.querySelectorAll('.tui-ch div')],cmd=v.querySelector('.tui-cmd'),verts=v.querySelector('.tui-verts');
-    let ci=0;
+    const log=v.querySelector('.tui-log'),cmd=v.querySelector('.tui-cmd'),verts=v.querySelector('.tui-verts');
     timers.push(setInterval(()=>{
-      bars.forEach(b=>b.style.width=(8+Math.random()*82)+'%');
       if(log&&log.firstChild){log.appendChild(log.firstChild)}
       if(verts)verts.textContent=37000+(Math.random()*1800|0);
     },280));
-    timers.push(setInterval(()=>{ch.forEach((d,k)=>d.classList.toggle('on',k===ci));ci=(ci+1)%ch.length},1100));
     const word=pick(['lincoln_heights','find_the_signal','linaje','selexiones','capture_dont_kill','aztlan','cortex']);
     const full=':set episode='+word;let k=0;
     timers.push(setInterval(()=>{if(k<=full.length)cmd.textContent=full.slice(0,k++)},90));
@@ -3837,7 +3904,7 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     {code:'ar',line:'الإشارة لا يملكها أحد',sep:' ',cjk:false,rtl:true,
      words:['الإشارة','الذاكرة','البيانات','الروح','الشبكة','الصوت','الحرية','النور','النار','الأجداد','التردد','البث','نحن','القلب']}
   ];
-  const SKIP='script,style,noscript,textarea,input,select,#phishVeil,.tk-perma,.tk-dyor,svg';
+  const SKIP='script,style,noscript,textarea,input,select,.tk-perma,.tk-dyor,svg';
   const HEAD='.scene-title,.ac-name,.dpost-tt,.lab-cs-title,h1,h2,h3';
   function visibleTextNodes(){
     const out=[],vh=window.innerHeight;
