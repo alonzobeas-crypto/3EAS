@@ -3463,6 +3463,9 @@ loadDispatch();
 .tui-tabs,.tui-grid{position:relative}
 .tui-p{background:rgba(3,5,7,.74)}
 .tui-p.gl{animation:tuiGl .18s steps(2)}
+/* whole-screen bursts: the entire takeover tears, splits and flashes for a beat */
+.tui-roll{position:absolute;left:0;right:0;height:14vh;top:-15vh;pointer-events:none;z-index:5;background:linear-gradient(transparent,rgba(255,240,200,.07) 40%,rgba(255,240,200,.13) 50%,rgba(255,240,200,.07) 60%,transparent);animation:tuiRollV 3.4s linear infinite;mix-blend-mode:screen}
+@keyframes tuiRollV{to{top:105vh}}
 @keyframes tuiGl{0%{transform:translate(-7px,1px);filter:contrast(1.6) brightness(1.4);clip-path:inset(12% 0 40% 0)}50%{transform:translate(6px,-2px);filter:hue-rotate(40deg) saturate(2);clip-path:inset(55% 0 8% 0)}100%{transform:none}}
 .tui-grid.shk{transform:translateX(5px) skewX(-1.5deg);filter:contrast(1.3) brightness(1.25) drop-shadow(-3px 0 0 rgba(168,85,159,.5)) drop-shadow(3px 0 0 rgba(42,123,255,.35))}
 .tui-img{animation:tuiKen 15s ease-in-out infinite alternate}
@@ -3673,7 +3676,24 @@ loadDispatch();
       if(imgs[0]){const cur=imgs[0].getAttribute('src');let u;do{u=pick(ALL)}while(u===cur);show(imgs[0],u)}
       if(imgs[1])setTimeout(()=>show(imgs[1],sw%2?pick(TUI_A1):'assets/visions/archive-veil.jpg'),600);
     },1400));
-    timers.push(setInterval(()=>{if(Math.random()<.45){grid.classList.add('shk');setTimeout(()=>grid.classList.remove('shk'),90+Math.random()*80)}},700));
+    timers.push(setInterval(()=>{if(Math.random()<.6){grid.classList.add('shk');setTimeout(()=>grid.classList.remove('shk'),90+Math.random()*80)}},500));
+    // glitch out the whole thing: a second pane tears on its own beat, the entire screen bursts,
+    // and random text anywhere on it scrambles for a moment; a bright roll bar crawls down
+    timers.push(setInterval(()=>{const p=pick(live);p.classList.add('gl');setTimeout(()=>p.classList.remove('gl'),160)},170));
+    // (inline styles, not a CSS animation, so the veil's own fade-in/out animation isn't restarted)
+    const BURSTS=[
+      [['translateX(-14px) skewX(4deg)','','inset(0 0 58% 0)'],['translateX(18px)','hue-rotate(70deg) contrast(1.6)','inset(30% 0 0 0)']],
+      [['','drop-shadow(-6px 0 0 rgba(168,85,159,.8)) drop-shadow(6px 0 0 rgba(42,123,255,.6)) contrast(1.4)',''],['translate(9px,-3px) scaleY(1.03)','','inset(8% 0 22% 0)'],['translate(-11px,2px)','invert(1) hue-rotate(180deg)','']],
+      [['scaleX(1.04)','brightness(2.2) saturate(0)',''],['','','inset(46% 0 44% 0)']]];
+    const vb=()=>{if(!document.getElementById('tuiVeil')||v.classList.contains('off'))return;
+      const steps=pick(BURSTS);steps.forEach(([tr,fi,cl],k)=>setTimeout(()=>{v.style.transform=tr;v.style.filter=fi;v.style.clipPath=cl},k*55));
+      setTimeout(()=>{v.style.transform=v.style.filter=v.style.clipPath=''},steps.length*55);
+      timers.push(setTimeout(vb,500+Math.random()*1300))};
+    timers.push(setTimeout(vb,2600));   // after the slow fade-in
+    const roll=document.createElement('div');roll.className='tui-roll';v.appendChild(roll);
+    timers.push(setInterval(()=>{if(!window.dpCorruptNode)return;
+      const ns=window.dpTextNodesIn(v).filter(n=>n.textContent.length<60&&!(window.dpIsBusy&&dpIsBusy(n)));
+      if(ns.length)dpCorruptNode(pick(ns))},380));
     const log=v.querySelector('.tui-log'),bars=[...v.querySelectorAll('.tui-bar')],ch=[...v.querySelectorAll('.tui-ch div')],cmd=v.querySelector('.tui-cmd'),verts=v.querySelector('.tui-verts');
     let ci=0;
     timers.push(setInterval(()=>{
