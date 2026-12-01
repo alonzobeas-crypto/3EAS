@@ -11,7 +11,8 @@
         "TRANSMISSION",
         "CORTEX",
         "SIGNAL"
-      ]
+      ],
+      "audio": "dispatch-audio/2.mp3?v=40400bd6fa"
     },
     {
       "id": "1",
@@ -21,7 +22,8 @@
       "body": "<p>You have received the signal. If you have subscribed and supported, I just want to send my gratitude.</p><p>New music, merch, digital assets, music videos, live and online concerts will be coming very soon. I've been holding a stockpile of musical content for 20 years and it is beginning to trickle out into the simulation.</p><p>Have a beautiful day.</p>",
       "tags": [
         "UPDATE"
-      ]
+      ],
+      "audio": "dispatch-audio/1.mp3?v=d143b8f30b"
     }
   ]
 }

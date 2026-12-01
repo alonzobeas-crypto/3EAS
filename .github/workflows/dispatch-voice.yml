@@ -1,7 +1,6 @@
-# Read-aloud for DISPATCH: when posts.json changes, voice any new or edited post
-# (scripts/dispatch-voice.mjs) and commit the MP3 + the post's "audio" link.
-# Needs one repo secret: OPENAI_API_KEY or ELEVENLABS_API_KEY (Settings → Secrets → Actions).
-# Without one it logs a note and does nothing. Also runnable by hand from the Actions tab.
+# Read-aloud for DISPATCH: when posts.json changes, voice any new or edited post with the free
+# open-source Kokoro voice "af_heart" + radio filter (scripts/dispatch_voice.py), then commit the
+# MP3 + the post's "audio" link. No API key or account needed. Also runnable by hand.
 name: Dispatch voice
 
 on:
@@ -20,18 +19,29 @@ concurrency:
 jobs:
   voice:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: '20'
+          python-version: '3.12'
+      - name: Install voice + ffmpeg
+        run: |
+          pip install -q kokoro-onnx soundfile
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Cache voice model
+        uses: actions/cache@v4
+        with:
+          path: .kokoro
+          key: kokoro-v1.0-int8
+      - name: Fetch voice model (first run only)
+        run: |
+          mkdir -p .kokoro
+          B=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          [ -f .kokoro/kokoro-v1.0.int8.onnx ] || curl -sSfL -o .kokoro/kokoro-v1.0.int8.onnx $B/kokoro-v1.0.int8.onnx
+          [ -f .kokoro/voices-v1.0.bin ] || curl -sSfL -o .kokoro/voices-v1.0.bin $B/voices-v1.0.bin
       - name: Voice new or edited dispatches
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVEN_VOICE_ID: ${{ vars.ELEVEN_VOICE_ID }}
-        run: node scripts/dispatch-voice.mjs
+        run: python scripts/dispatch_voice.py
       - name: Publish if changed
         run: |
           git add -A dispatch-audio posts.json

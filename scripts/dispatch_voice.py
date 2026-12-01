@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Give every DISPATCH a read-aloud: one free, open-source female voice (Kokoro "af_heart"),
+put through a pirate-radio filter. No account, no key, no cost.
+
+For each post in posts.json whose spoken text has no matching MP3 yet (new post, or the
+text changed), this voices it line by line (pauses at line and paragraph breaks), runs it
+through ffmpeg (thin midrange, compression, slapback, faint hiss), saves
+dispatch-audio/<id>.mp3, and sets the post's "audio" to "dispatch-audio/<id>.mp3?v=<hash>"
+so the site shows a play button.
+
+Needs: pip install kokoro-onnx soundfile; ffmpeg on PATH; the two model files
+(kokoro-v1.0.int8.onnx + voices-v1.0.bin from github.com/thewh1teagle/kokoro-onnx releases)
+in $KOKORO_DIR (default: .kokoro/). Run by .github/workflows/dispatch-voice.yml whenever
+posts.json changes, or by hand:
+  python3 scripts/dispatch_voice.py --dry-run     print the text each post would be read as
+  python3 scripts/dispatch_voice.py --force 2     re-voice post 2 even if unchanged
+To use your own take (Ableton etc.), overwrite dispatch-audio/<id>.mp3 and commit; it is only
+regenerated when the post's text changes.
+"""
+import hashlib, html, json, os, re, subprocess, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+POSTS = ROOT / 'posts.json'
+OUT = ROOT / 'dispatch-audio'
+MANIFEST = OUT / 'manifest.json'
+MODELS = Path(os.environ.get('KOKORO_DIR', ROOT / '.kokoro'))
+
+VOICE, SPEED = 'af_heart', 0.88
+LINE_GAP, PARA_GAP = 0.32, 0.85          # seconds of silence between lines / paragraphs
+# How names read aloud. Edit to change pronunciation; posts re-voice automatically.
+SAY = {'3EAS': 'Three E A S'}
+RADIO = ('[0:a]highpass=f=200,lowpass=f=4300,acompressor=threshold=-20dB:ratio=4:attack=5:release=90,'
+         'aecho=0.8:0.4:38|71:0.16|0.08,volume=1.5[v];[1:a]highpass=f=1000,volume=0.9[n];'
+         '[v][n]amix=inputs=2:duration=first:normalize=0,apad=pad_dur=0.6,loudnorm=I=-18:TP=-1.5')
+
+
+def spoken(p):
+    t = p.get('body') or ''
+    t = re.sub(r'<br\s*/?>', '\n', t, flags=re.I)
+    t = re.sub(r'</(p|div|h\d|li)>', '\n\n', t, flags=re.I)
+    t = html.unescape(re.sub(r'<[^>]+>', '', t))
+    title = p.get('title') or ''
+    def clean(s):
+        s = re.sub(r'(//|!!)\s*', '', s)                    # terminal markers
+        s = re.sub(r'\s*::\s*', '. ', s).replace('_', ' ')
+        s = re.sub(r'\b[A-Z]{2,}\b', lambda m: m.group(0).title(), s)   # ALL-CAPS words would get spelled out
+        W = 'zero one two three four five six seven eight nine'.split()
+        s = re.sub(r'\b0\d+\b', lambda m: ' '.join(W[int(c)] for c in m.group(0)), s)   # 002 -> zero zero two
+        for k, v in SAY.items(): s = s.replace(k, v).replace(k.title(), v)
+        return s.strip()
+    paras = [[clean(l) for l in para.split('\n') if clean(l)] for para in re.split(r'\n\s*\n', t)]
+    paras = [ls for ls in paras if ls]
+    return [[clean(title.replace('//', '.')).replace(' .', '.')]] + paras
+
+
+def as_text(paras):
+    return '\n\n'.join('\n'.join(ls) for ls in paras)
+
+
+def voice(paras, dest):
+    import numpy as np, soundfile as sf
+    from kokoro_onnx import Kokoro
+    k = voice.k = getattr(voice, 'k', None) or Kokoro(str(MODELS / 'kokoro-v1.0.int8.onnx'), str(MODELS / 'voices-v1.0.bin'))
+    out, sr = [], 24000
+    for pi, lines in enumerate(paras):
+        for li, line in enumerate(lines):
+            a, sr = k.create(line, voice=VOICE, speed=SPEED, lang='en-us')
+            out.append(a)
+            out.append(np.zeros(int(sr * (PARA_GAP if li == len(lines) - 1 else LINE_GAP)), dtype=a.dtype))
+    with tempfile.TemporaryDirectory() as td:
+        wav = Path(td) / 'v.wav'
+        sf.write(wav, np.concatenate(out), sr)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(wav),
+                        '-f', 'lavfi', '-i', f'anoisesrc=color=pink:amplitude=0.012:sample_rate={sr}',
+                        '-filter_complex', RADIO, '-ar', '44100', '-b:a', '128k', str(dest)], check=True)
+
+
+def main():
+    dry = '--dry-run' in sys.argv
+    force = sys.argv[sys.argv.index('--force') + 1] if '--force' in sys.argv else None
+    data = json.loads(POSTS.read_text())
+    man = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
+    changed = False
+    for p in data.get('posts', []):
+        paras = spoken(p)
+        h = hashlib.sha1((VOICE + str(SPEED) + as_text(paras)).encode()).hexdigest()[:10]
+        f = OUT / f"{p['id']}.mp3"
+        want = f"dispatch-audio/{p['id']}.mp3?v={h}"
+        if man.get(p['id']) == h and f.exists() and force != str(p['id']):
+            if p.get('audio') != want: p['audio'] = want; changed = True
+            continue
+        if dry:
+            print(f"--- DISP-{p['id']}\n{as_text(paras)}\n"); continue
+        print(f"DISP-{p['id']}: voicing {sum(len(l) for l in paras)} lines…", flush=True)
+        OUT.mkdir(exist_ok=True)
+        voice(paras, f)
+        man[p['id']] = h; p['audio'] = want; changed = True
+        print(f"  wrote {f.relative_to(ROOT)} ({f.stat().st_size // 1024} KB)")
+    if changed and not dry:
+        OUT.mkdir(exist_ok=True)
+        MANIFEST.write_text(json.dumps(man, indent=2) + '\n')
+        POSTS.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n')
+        print('posts.json updated')
+    elif not dry:
+        print('nothing to do')
+
+
+if __name__ == '__main__':
+    main()
