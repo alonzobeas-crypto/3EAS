@@ -3646,13 +3646,17 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     const W=r.width,H=r.height,asp=(img.naturalWidth||1)/(img.naturalHeight||1);
     let SH=H*.98,SW=SH*asp;if(SW>W*.98){SW=W*.98;SH=SW/asp}
     if(SH<8)return()=>{};   // pane not laid out (hidden / tiny window): nothing to draw
-    const step=Math.max(2.6,SH/230),ny=Math.ceil(SH/step),nx=Math.ceil(SW/step);
+    const step=Math.max(2.2,SH/300),ny=Math.ceil(SH/step),nx=Math.ceil(SW/step);
     const o=document.createElement('canvas');o.width=nx;o.height=ny;const oc=o.getContext('2d',{willReadFrequently:true});oc.drawImage(img,0,0,nx,ny);
     const px=oc.getImageData(0,0,nx,ny).data,T0=performance.now();
+    // solid shaded dither like a bust on an old monitor: a 4x4 Bayer matrix decides which dots
+    // are on (dense in the light, sparse in the shadows), one ink with two darker shades
+    const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
     const rows=Array.from({length:ny},()=>[]);   // per row: [x, colourIndex, bright]
     for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const i=(y*nx+x)*4,b=(px[i]*.3+px[i+1]*.59+px[i+2]*.11)/255;
-      if(b<.14||((x*7+y*13)%9)/9>b*1.4)continue;rows[y].push(x,b>.72?0:b>.42?1:2,b>.42?1:0)}
-    const COL=['#f6eed4','#d9c48c','#8c7a48'],d1=step*.82,d2=step*.86;
+      if(b<.08)continue;const lv=Math.min(1,b*1.25);if((BY[(y&3)*4+(x&3)]+.5)/16>lv)continue;
+      rows[y].push(x,lv>.7?0:lv>.38?1:2,lv>.38?1:0)}
+    const COL=['#ecdcaa','#c9b37a','#7d6a3e'],d1=step*.92,d2=step*.92;
     let gNext=0,gBlocks=[],gLoss=0,gSplit=0;
     return now=>{
       const t=(now-T0)/1000,ang=Math.sin(t*.3)*.32,sq=Math.cos(ang);
@@ -3670,7 +3674,6 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
         if(lost&&Math.sin(y*.5+t*20)>.2)continue;           // brief signal loss
         const tear=band>1.0?(Math.sin(t*9+y*1.7)*SW*.05):0,R=rows[y];
         for(let j=0;j<R.length;j+=3){
-          if(Math.random()<.1)continue;                      // a little dot shimmer
           const x=R[j];let u=(x/nx-.5)*SW*sq+tear,v=oy+y*step;
           for(const g of gBlocks)if(y>=g.y0&&y<g.y0+g.h&&x>=g.x0&&x<g.x0+g.w){u+=g.dx;break}
           P[R[j+1]].rect(ox+u,v,d1,d1);
