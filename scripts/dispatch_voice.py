@@ -32,9 +32,14 @@ GLITCH = 'g2'   # bump to re-voice everything after changing glitch()
 # How names read aloud. Edit to change pronunciation; posts re-voice automatically.
 # Commas make her space the letters ("Three E A S" ran together: the A was read as the word "a").
 SAY = {'3EAS': 'Three, E, A, S,'}
-RADIO = ('[0:a]highpass=f=200,lowpass=f=4300,acompressor=threshold=-20dB:ratio=4:attack=5:release=90,'
-         'aecho=0.8:0.4:38|71:0.16|0.08,volume=1.5[v];[1:a]highpass=f=1000,volume=0.9[n];'
-         '[v][n]amix=inputs=2:duration=first:normalize=0,apad=pad_dur=0.6,loudnorm=I=-18:TP=-1.5')
+# Lo-fi, barely-there signal: thin AM-radio band, crushed bits, tape wow, the signal fading in and
+# out, under hiss, crackle and mains hum. The voice should feel like a struggle to hear.
+RADIO = ('[0:a]highpass=f=380,lowpass=f=2700,acompressor=threshold=-22dB:ratio=5:attack=4:release=80,'
+         'acrusher=bits=7:mode=log:aa=1:samples=2:mix=0.55,vibrato=f=0.7:d=0.18,tremolo=f=0.23:d=0.45,'
+         'aecho=0.8:0.35:42|83:0.18|0.09,volume=1.3[v];'
+         '[1:a]highpass=f=700,lowpass=f=6000,volume=1.5[n];'
+         '[2:a]volume=0.9[c];[3:a]volume=0.035[h];'
+         '[v][n][c][h]amix=inputs=4:duration=first:normalize=0,apad=pad_dur=0.6,loudnorm=I=-19:TP=-1.5')
 
 
 def spoken(p):
@@ -116,7 +121,9 @@ def voice(paras, dest, seed=0):
         wav = Path(td) / 'v.wav'
         sf.write(wav, np.concatenate(out), sr)
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(wav),
-                        '-f', 'lavfi', '-i', f'anoisesrc=color=pink:amplitude=0.012:sample_rate={sr}',
+                        '-f', 'lavfi', '-i', f'anoisesrc=color=pink:amplitude=0.03:sample_rate={sr}',
+                        '-f', 'lavfi', '-i', f"aevalsrc='if(lt(random(0),0.0006),(random(1)-0.5)*1.2,0)':s={sr}",
+                        '-f', 'lavfi', '-i', f'sine=frequency=60:sample_rate={sr}',
                         '-filter_complex', RADIO, '-ar', '44100', '-b:a', '128k', str(dest)], check=True)
     # line timings for the read-along highlight on the site
     dest.with_suffix('.json').write_text(json.dumps({'cues': cues}, ensure_ascii=False, indent=1) + '\n')
@@ -130,7 +137,7 @@ def main():
     changed = False
     for p in data.get('posts', []):
         paras = spoken(p)
-        h = hashlib.sha1((VOICE + str(SPEED) + GLITCH + as_text(paras)).encode()).hexdigest()[:10]
+        h = hashlib.sha1((VOICE + str(SPEED) + GLITCH + RADIO + as_text(paras)).encode()).hexdigest()[:10]
         f = OUT / f"{p['id']}.mp3"
         want = f"dispatch-audio/{p['id']}.mp3?v={h}"
         if man.get(p['id']) == h and f.exists() and f.with_suffix('.json').exists() and force != str(p['id']):
