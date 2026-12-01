@@ -34,11 +34,11 @@ GLITCH = 'g2'   # bump to re-voice everything after changing glitch()
 SAY = {'3EAS': 'Three, E, A, S,'}
 # Lo-fi, barely-there signal: thin AM-radio band, crushed bits, tape wow, the signal fading in and
 # out, under hiss, crackle and mains hum. The voice should feel like a struggle to hear.
-RADIO = ('[0:a]highpass=f=380,lowpass=f=2700,acompressor=threshold=-22dB:ratio=5:attack=4:release=80,'
-         'acrusher=bits=7:mode=log:aa=1:samples=2:mix=0.55,vibrato=f=0.7:d=0.18,tremolo=f=0.23:d=0.45,'
+RADIO = ('[0:a]highpass=f=300,lowpass=f=3400,acompressor=threshold=-22dB:ratio=5:attack=4:release=80,'
+         'acrusher=bits=8:mode=log:aa=1:samples=2:mix=0.35,vibrato=f=0.7:d=0.12,tremolo=f=0.23:d=0.28,'
          'aecho=0.8:0.35:42|83:0.18|0.09,volume=1.3[v];'
-         '[1:a]highpass=f=700,lowpass=f=6000,volume=1.5[n];'
-         '[2:a]volume=0.9[c];[3:a]volume=0.035[h];'
+         '[1:a]highpass=f=700,lowpass=f=6000,volume=1.0[n];'
+         '[2:a]volume=0.6[c];[3:a]volume=0.025[h];'
          '[v][n][c][h]amix=inputs=4:duration=first:normalize=0,apad=pad_dur=0.6,loudnorm=I=-19:TP=-1.5')
 
 
