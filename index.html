@@ -3274,9 +3274,10 @@ loadDispatch();
       dots.push({u:x/n,v:y/n,b,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-15});
     }
     // TONED (mask, portrait): stay in the particle field's own color and opacity, never washed white
-    const toned=/mask|collage-face|stele/.test(src);
-    // PART (the stele figure): almost no photo at all; it arrives as scattered particles that pull together
-    const part=/stele/.test(src);
+    const toned=/mask|collage-face/.test(src);
+    // PART (the collage portrait, the figure in the headdress): almost no photo at all; it arrives
+    // as scattered particles that pull together
+    const part=/collage-face/.test(src);
     // CUBIST (mask): the face is cut into shards (nearest of a few seed points); each shard is
     // offset, turned and scaled on its own and keeps re-settling, so it reads broken up like Picasso
     const cub=/mask/.test(src);let shards=null;   // a negative shard scale flips it, like an eye seen from the side
@@ -3321,10 +3322,10 @@ loadDispatch();
       }
       // 2) the picture becomes dots, 3) the dots drift apart into the field
       // REFORM timeline: hold → dissolve (3–4.3s) → restructure (4.3–5.6s) → hold → dissolve for good (6.6–8.2s)
-      const dotA=reform
+      let dotA=reform
         ?(t<.5?0:t<1.6?ease((t-.5)/1.1):t<6.6?1:1-ease((t-6.6)/1.6))
-        :part?(t<HOLD?ease(t/.8):1-ease((t-HOLD)/1.6))
         :(t<.5?0:t<1.6?ease((t-.5)/1.1):t<HOLD?1:1-ease((t-HOLD)/1.6));
+      if(part&&t<1.6)dotA=ease(t/.8);
       if(dotA>0){
         let drift=reform
           ?(t<3?0:t<4.3?ease((t-3)/1.3):t<5.6?1-ease((t-4.3)/1.3):t<6.6?0:ease((t-6.6)/1.6))
