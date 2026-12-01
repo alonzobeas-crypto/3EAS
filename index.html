@@ -3493,6 +3493,14 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
 .tui-cap{position:relative;z-index:2;background:#030507;font-size:13px;color:#b9ad88}
 .tui-log div,.tui-hex div,.tui-ch div{white-space:nowrap;overflow:hidden;text-overflow:clip}
 .tui-ch div.on{background:#3a3220;color:#fff}
+.tui-memo{position:absolute;inset:22px 8px 6px;overflow:hidden;font-size:13.5px;line-height:1.22;color:#e6dcb8;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.tui-memo .mh{color:${G};letter-spacing:2px;margin-top:5px}
+.tui-memo .mt{font-size:22px;letter-spacing:3px;color:#f6eed4;margin:2px 0 4px}
+.tui-memo .mx{text-decoration:line-through;color:#9c8f68}
+.tui-memo .ml.sw{color:#fff;text-shadow:0 0 6px rgba(217,196,140,.6)}
+.tui-memo .mn{position:absolute;right:6px;top:34%;transform:rotate(-8deg);font-style:italic;font-size:19px;color:#c070b6;font-family:'Caveat','Segoe Script','Bradley Hand',cursive}
+.tui-memo .scr{animation:tuiMemo 46s linear infinite}
+@keyframes tuiMemo{0%,12%{transform:translateY(0)}88%,100%{transform:translateY(calc(-100% + 240px))}}
 .tui-doi{position:absolute;inset:22px 8px 6px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
 .tui-doi div{font-size:16px;line-height:1.15;color:#e6dcb8;padding-top:100%;animation:tuiDoi 70s linear infinite}
 .tui-doi b{font-weight:400;color:#c070b6}
@@ -3524,12 +3532,16 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
   // No Guy Fawkes mask here: the center head is always the user's collage portrait.
   const TUI_IMGS=['assets/visions/stele-cables.jpg','assets/visions/temple-server.jpg','assets/visions/collage-face.jpg','assets/visions/collage-color.jpg','assets/visions/archive-veil.jpg','assets/visions/archive-portrait.jpg','assets/visions/live-spotlight.jpg','assets/visions/live-smashed.jpg','assets/visions/live-stage.jpg'];
   // archive_01 rotates through these (user's own: collage, studio portrait, live/stage shots)
-  const TUI_A1=['assets/visions/collage-color.jpg','assets/visions/archive-portrait.jpg','assets/visions/live-spotlight.jpg','assets/visions/live-smashed.jpg','assets/visions/live-stage.jpg'];
+  const TUI_A1=['assets/visions/fbi-1.jpg','assets/visions/fbi-2.jpg','assets/visions/fbi-3.jpg','assets/visions/collage-color.jpg','assets/visions/archive-portrait.jpg','assets/visions/live-spotlight.jpg','assets/visions/live-smashed.jpg','assets/visions/live-stage.jpg'];
   // per-image framing in the short, wide panes (default 50% 22% = faces near the top)
   const TUI_POS={'live-smashed':'50% 64%','live-spotlight':'50% 52%'};
   // family archive photos (user's own). archive_02 is always the veil photo.
   const TUI_ARCHIVE=['assets/visions/archive-veil.jpg','assets/visions/archive-portrait.jpg'];
   const pad=(n,w)=>String(n).padStart(w,'0');
+  // COINTELPRO memo on 3EAS CORTEX (the user's own artwork, three versions): every line holds the
+  // variants from the three documents; while the takeover runs, lines keep rewriting themselves
+  // between them (scrambling through on the way), so the file never says the same thing twice.
+  const MEMO=[["RE: 3EAS CORTEX", "RE: PROPHET", "RE: 3EAS CORTEX // STILL TRANSMITTING"], ["Subject has been determined to be a continuing threat to █████████.", "Subject has been determined to be a continuing threat to █████ ██████.", "Subject has been determined to be a continuing signal."], ["Operates primarily through influence, ideology and cultural subversion. (U)", "Operates primarily through music, memory and cultural subversion. (U)", "Operates primarily through █████████, ideology and cultural subversion. (U)"], ["ALIASES: 3EAS, CORTEX, ████████, PROPHET", "ALIASES: 3EAS, CORTEX, ██████, ███████, PROPHET", "ALIASES: 3EAS, CORTEX, CURANDERO, PROPHET"], ["FIRST IDENTIFIED: ██████████ / LOS ANGELES, CA", "FIRST IDENTIFIED: LINCOLN HEIGHTS / LOS ANGELES, CA", "FIRST IDENTIFIED: ██████ / AZTLAN"], ["CURRENT STATUS: ACTIVE / AT LARGE", "CURRENT STATUS: ACTIVE / TRANSMITTING", "CURRENT STATUS: ACTIVE / UNREACHABLE"], ["SUMMARY"], ["- Subject is an ███████ figure with ████████ reach. (S)", "- Subject poses a ███████ through █████████. (S)", "- Subject is a leader in the ███████ movement. (S)"], ["- Promotes anti-authority ██████ through ███████ media. (S)", "- Influence extends across ███████, particularly among █████. (S)", "- Promotes anti-institutional ideology and distrust of government and media. (U)"], ["- Capable of ███████ large groups ███████. (U)", "- Capability to ███████ remains high. (S)", "- Has a broad and loyal following, particularly among youth. (S)"], ["- Inspires ████████ behavior and ███████. (S)", "- Subject is highly adaptive and ████████. (U)", "- Potential to incite unrest and ████████. (S)"], ["SUBJECT PROFILE"], ["- Male, ████ born ███████. (U)", "- Charismatic male, age ███, background ████████. (S)", "- Highly intelligent; articulate speaker and writer. (S)"], ["- Exhibits ████ charisma and ██████. (U)", "- Communicates through ███████ and ███████. (U)", "- Uses music, art and internet platforms for mass influence. (U)"], ["- ███████ to authority; rejects ████████. (S)", "- Draws support from ██████ and ████████. (U)", "- No known formal organization; operates through loose network. (U)"], ["ACTIVITIES"], ["- Conducts ███████ that promote ████████. (S)", "- Promotes ███████ and ███████. (S)", "- Produces and distributes content with subversive messaging. (S)"], ["- Utilizes ███████ to ███████ followers. (S)", "- Utilizes ███████ to spread ideology. (S)", "- Speaks at events, concerts, and ████████. (S)"], ["- ██████████████████████████████████ (S)", "- ████████████████████████████ (S)"], ["- Travels ██████ to ███████ and █████. (U)", "- Encourages ██████ against ████████. (U)", "- Encourages ██████ and ████████ of institutions. (S)"], ["RECOMMENDATION"], ["- Continue monitoring and intelligence collection. (U)", "- Continue ███████ and ██████ of subject. (S)", "- Continue ███████ and ████████. (S)"], ["- Disrupt ███████ platforms and █████████. (S)", "- Consider disruption of financial support and digital platforms. (S)", "- Consider ██████ operations to ████████. (S)"], ["- Develop disinformation campaign to █████ subject credibility. (S)", "- Develop ███████ within ████████ communities. (U)", "- Coordinate with local law enforcement as appropriate. (U)"], ["- Reassess threat level every 90 days. (U)", "- Monitor ███████ for indicators of ████████. (U)"], ["LOS ANGELES FIELD OFFICE // NEW CASE - PENDING APPROVAL", "LOS ANGELES FIELD OFFICE // CASE #: 2006-LA-1984", "LOS ANGELES FIELD OFFICE // b6 b7c b7e"]];
   // Declaration of Independence (1776, public domain): scrolls up through its own pane, fading in and out
   const DOI="IN CONGRESS, July 4, 1776. The unanimous Declaration of the thirteen united States of America. When in the Course of human events, it becomes necessary for one people to dissolve the political bands which have connected them with another, and to assume among the powers of the earth, the separate and equal station to which the Laws of Nature and of Nature's God entitle them, a decent respect to the opinions of mankind requires that they should declare the causes which impel them to the separation. <b>We hold these truths to be self-evident,</b> that all men are created equal, that they are endowed by their Creator with certain <b>unalienable Rights,</b> that among these are <b>Life, Liberty and the pursuit of Happiness.</b> That to secure these rights, Governments are instituted among Men, deriving their just powers from the <b>consent of the governed,</b> That whenever any Form of Government becomes destructive of these ends, <b>it is the Right of the People to alter or to abolish it,</b> and to institute new Government, laying its foundation on such principles and organizing its powers in such form, as to them shall seem most likely to effect their Safety and Happiness. Prudence, indeed, will dictate that Governments long established should not be changed for light and transient causes; and accordingly all experience hath shewn, that mankind are more disposed to suffer, while evils are sufferable, than to right themselves by abolishing the forms to which they are accustomed. But when a long train of abuses and usurpations, pursuing invariably the same Object evinces a design to reduce them under absolute Despotism, <b>it is their right, it is their duty, to throw off such Government,</b> and to provide new Guards for their future security. He has refused his Assent to Laws, the most wholesome and necessary for the public good. He has erected a multitude of New Offices, and sent hither swarms of Officers to harrass our people, and eat out their substance. He has kept among us, in times of peace, Standing Armies without the Consent of our legislatures. He has affected to render the Military independent of and superior to the Civil power. For cutting off our Trade with all parts of the world: For imposing Taxes on us without our Consent: For depriving us in many cases, of the benefits of Trial by Jury: He has excited domestic insurrections amongst us, and has endeavoured to bring on the inhabitants of our frontiers, the merciless Indian Savages, whose known rule of warfare, is an undistinguished destruction of all ages, sexes and conditions. A Prince whose character is thus marked by every act which may define a Tyrant, is unfit to be the ruler of a free people. And for the support of this Declaration, with a firm reliance on the protection of divine Providence, <b>we mutually pledge to each other our Lives, our Fortunes and our sacred Honor.</b>";
   const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -3564,12 +3576,17 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
   </div>
   <div class="tui-p v im"><i>:mpv archive_02.mp4</i><img class="tui-img" src="assets/visions/archive-veil.jpg" alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
   <div class="tui-p v"><i>:ls links</i><div style="color:#8cf;font-size:15px">:e 3eascortex.com/feed<br>:e selexiones.com<br>:e instagram.com/3eas<br>:e 3eascortex.com/?shop=selexiones<br>:e mixcloud.com/selexiones</div></div>
-  <div class="tui-p tui-keep"><i>:tail -f transcript.log</i><div class="tui-log">${log}</div></div>
+  <div class="tui-p"><i>:tail -f transcript.log</i><div class="tui-log">${log}</div></div>
   <div class="tui-p v"><i>:radar sweep</i><canvas class="tui-radar" style="width:100%;height:calc(100% - 4px)"></canvas></div>
   <div class="tui-p v"><i>:chapters</i><div class="tui-ch">${chapters.map(c=>'<div>'+c+'</div>').join('')}</div></div>
   <div class="tui-p"><i>:checkhealth levels</i><div class="tui-lv">${[0,1,2,3,4,5,6,7].map(k=>'<div class="tui-bar-l">ch'+k+'</div><div class="tui-bar" style="width:40%"></div>').join('')}</div></div>
   <div class="tui-p v"><i>:%!xxd transcript</i><div class="tui-hex" style="font-size:14px">${hex}</div></div>
   <div class="tui-p tui-keep"><i>:read declaration_1776.txt</i><div class="tui-doi"><div style="animation-delay:-${(Math.random()*55).toFixed(1)}s">${DOI}</div></div></div>
+  <div class="tui-p tui-keep tui-fbi"><i>:less cointelpro_2006-LA-1984.txt</i><div class="tui-memo"><div class="scr">
+    <div class="mh">COINTELPRO (CONTINUED) &nbsp;&nbsp;<span class="mx">SECRET</span></div>
+    <div>DATE: 5 MAY 2006 // TO: DIRECTOR, FBI // FROM: ████████</div>
+    ${MEMO.map((v,k)=>`<div class="ml${v.length===1?' mh':''}${k===0?' mt':''}" data-k="${k}">${esc(v[Math.random()*v.length|0])}</div>`).join('')}
+  </div><div class="mn">he never stopped.</div></div></div>
 </div>
 <div class="tui-marq"><span>3eascortex.com    TRANSMITTING FROM LINCOLN HEIGHTS    SELEXIONES // FIND THE SIGNAL    ON/NOTICE    ${esc(pick(lines))}    THE SIGNAL CANNOT BE OWNED</span></div>
 <div class="tui-status"><span class="mode">NORMAL</span><span>3eas_cortex.sh</span><span>·</span><span>origin=lincoln_heights</span><span>·</span><span>signal=open</span><span class="r">nela · 34.0590N · 3EAS</span></div>
@@ -3665,7 +3682,7 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     // grid placement: col1 = archive_01, transcript, levels; col3/col4 = the rest
     const ps=[...v.querySelectorAll('.tui-grid>.tui-p')];
     const place=(el,c,r)=>{el.style.gridColumn=c;el.style.gridRow=r};
-    if(innerWidth>820){place(ps[0],1,1);place(ps[4],1,2);place(ps[7],1,3);place(ps[2],3,1);place(ps[3],4,1);place(ps[5],3,2);place(ps[6],4,2);place(ps[8],3,3);place(ps[9],4,3);
+    if(innerWidth>820){place(ps[0],1,1);place(ps[4],1,2);place(ps[7],1,3);place(ps[2],3,1);place(ps[3],4,1);place(ps[5],3,2);place(ps[6],4,2);place(ps[8],3,3);place(ps[9],4,3);place(ps[10],3,2);ps[5].style.display='none';
       v.querySelector('.tui-grid').style.gridTemplateRows='26% 1fr 22%';v.querySelector('.tui-center').style.gridRow='1/4';}
     v.classList.add('on');   // visible now, so the canvases below can measure themselves
     document.documentElement.classList.add('tui-dim');
@@ -3673,6 +3690,13 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     img.src='assets/visions/portrait-3eas.jpg';   // the user's main portrait, shown indirectly (see head())
     radar(v.querySelector('.tui-radar'));
     bg(v.querySelector('.tui-bg'));
+    // memo lines rewrite themselves: scramble through random glyphs, then settle on another version
+    const mls=[...v.querySelectorAll('.tui-memo .ml')].filter(e=>MEMO[e.dataset.k].length>1),GL='█▓▒░#%&$@!?/<>0123456789ABCDEFX';
+    timers.push(setInterval(()=>{const el=pick(mls);if(!el||el._busy)return;const vs=MEMO[el.dataset.k],cur=el.textContent;
+      let nx;do{nx=pick(vs)}while(nx===cur&&vs.length>1);el._busy=true;el.classList.add('sw');let f=0;
+      const it=setInterval(()=>{f++;const k=Math.min(1,f/9),n=Math.round(nx.length*k);
+        el.textContent=nx.slice(0,n)+[...cur.slice(n)].map(c=>c===' '?' ':(Math.random()<.5?GL[Math.random()*GL.length|0]:c)).join('');
+        if(k>=1){clearInterval(it);el.textContent=nx;el.classList.remove('sw');el._busy=false}},45);timers.push(it)},420));
     const live=ps.filter(e=>e.offsetParent),grid=v.querySelector('.tui-grid');
     timers.push(setInterval(()=>{const p=pick(live);p.classList.add('gl');setTimeout(()=>p.classList.remove('gl'),180)},230));
     // the photo panes keep swapping through the user's images the whole time, each swap a glitch cut.
