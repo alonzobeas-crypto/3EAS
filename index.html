@@ -3402,7 +3402,11 @@ loadDispatch();
   const pick=a=>a[Math.random()*a.length|0];
   // Only the user's own images: panes and the turning head pick from these. Add new ones here.
   // No Guy Fawkes mask here: the center head is always the user's collage portrait.
-  const TUI_IMGS=['assets/visions/stele-cables.jpg','assets/visions/temple-server.jpg','assets/visions/collage-face.jpg','assets/visions/collage-color.jpg','assets/visions/archive-veil.jpg','assets/visions/archive-portrait.jpg'];
+  const TUI_IMGS=['assets/visions/stele-cables.jpg','assets/visions/temple-server.jpg','assets/visions/collage-face.jpg','assets/visions/collage-color.jpg','assets/visions/archive-veil.jpg','assets/visions/archive-portrait.jpg','assets/visions/live-spotlight.jpg','assets/visions/live-smashed.jpg','assets/visions/live-stage.jpg'];
+  // archive_01 rotates through these (user's own: collage, studio portrait, live/stage shots)
+  const TUI_A1=['assets/visions/collage-color.jpg','assets/visions/archive-portrait.jpg','assets/visions/live-spotlight.jpg','assets/visions/live-smashed.jpg','assets/visions/live-stage.jpg'];
+  // per-image framing in the short, wide panes (default 50% 22% = faces near the top)
+  const TUI_POS={'live-smashed':'50% 64%','live-spotlight':'50% 52%'};
   // family archive photos (user's own). archive_02 is always the veil photo.
   const TUI_ARCHIVE=['assets/visions/archive-veil.jpg','assets/visions/archive-portrait.jpg'];
   const pad=(n,w)=>String(n).padStart(w,'0');
@@ -3418,6 +3422,7 @@ loadDispatch();
   function build(){
     const v=document.createElement('div');v.id='tuiVeil';v.setAttribute('aria-hidden','true');
     const lines=tickerLines();
+    const a1=pick(TUI_A1),a1pos=TUI_POS[(a1.match(/([\w-]+)\.jpg$/)||[])[1]]||'';
     const track=(document.getElementById('sp-title')||{}).textContent||'STANDBY';
     const chapters=['COLD OPEN','TRANSMISSIONS','VISUALS','ACQUISITIONS','DISPATCH','BEAT LAB','SIGNAL','ACCESS','SIGNAL FEED','LINAJE // RESISTENCIA'];
     let t0=Math.random()*40|0;
@@ -3428,7 +3433,7 @@ loadDispatch();
 <canvas class="tui-bg"></canvas>
 <div class="tui-tabs"><span class="on">1:3eas_cortex.sh</span><span>2:signal.obj</span><span>3:selexiones.md</span><span>4:transcript.log</span><span>5:linaje.md</span><span>6:ticker.cfg</span><b>3EAS CORTEX · ${pad(Date.now()%100000,6)}ms</b></div>
 <div class="tui-grid">
-  <div class="tui-p im"><i>:mpv archive_01.mp4</i><img class="tui-img" src="${pick(['assets/visions/collage-color.jpg','assets/visions/archive-portrait.jpg'])}" alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
+  <div class="tui-p im"><i>:mpv archive_01.mp4</i><img class="tui-img" src="${a1}"${a1pos?' style="object-position:'+a1pos+'"':''} alt=""><div class="tui-cap">&gt; playing  [muted]</div></div>
   <div class="tui-p tui-center">
     <div class="tui-hdr">CORTEX SIGNAL SYSTEMS PRESENTS<small>&gt;&gt; 3eascortex.com</small></div>
     <div class="tui-meta">" signal.obj<br>verts <span class="tui-verts">37872</span><br>rot <span class="tui-rot">000</span>deg</div>
