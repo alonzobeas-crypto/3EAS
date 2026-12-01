@@ -983,6 +983,11 @@ body{
 .dview-hash{color:var(--accent);word-break:break-all;letter-spacing:1px}
 body.lang-glitch .scene{animation:langJit .7s steps(3) 2}
 body.lang-glitch :is(#scroll,#topbar,.tb,nav,#ticker,#jb,.jb) *{text-shadow:2px 0 var(--accent),-2px 0 #0ff}
+/* Babel: the big translated words (hero 3EAS, scene titles, the motto line) shrink a little and
+   tear harder: sliced, jittered sideways, wider colour split. scale/translate are their own
+   properties, so they stack on top of whatever transform the element already has. */
+body.lang-glitch .bb-big{scale:.6;text-shadow:5px 0 var(--accent),-5px 0 #0ff,0 0 14px rgba(0,255,255,.25)!important;animation:bbGl .26s steps(2) infinite!important}
+@keyframes bbGl{0%{translate:-7px 0;clip-path:inset(0 0 34% 0)}25%{translate:6px 2px;clip-path:inset(42% 0 0 0)}50%{translate:-3px -2px;clip-path:none;opacity:.72}75%{translate:9px 0;clip-path:inset(16% 0 50% 0)}100%{translate:0;clip-path:none}}
 /* ─── COLLAPSED MODE (default; ?full=1 for the old layout) ─── */
 .cx-row,.cx-close{display:none}
 html.cx #scroll{scroll-snap-type:none!important}
@@ -3974,26 +3979,29 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     const nodes=visibleTextNodes().map(n=>({n,orig:n.textContent,last:null,drop:false}));
     let headDone=false;
     nodes.sort((a,b)=>b.n.parentElement.getBoundingClientRect().height-a.n.parentElement.getBoundingClientRect().height);
+    // the big words (largest first, so only the top few need a style check) glitch harder and shrink
+    const bigs=new Set();for(const o of nodes.slice(0,40)){const el=o.n.parentElement;if(parseFloat(getComputedStyle(el).fontSize)>=30){o.big=true;bigs.add(el)}}
+    bigs.forEach(el=>el.classList.add('bb-big'));
     nodes.forEach(o=>{
       const isHead=!!o.n.parentElement.closest(HEAD);
       o.target=(isHead&&!headDone)?(headDone=true,L.line):translateLike(o.orig,L);
     });
     const glyph=s=>s.replace(/[A-Za-z]/g,c=>Math.random()<0.5?L.words[0][Math.floor(Math.random()*L.words[0].length)]||c:c);
     const POOL=[...L.words.join('')],SYM='#@$%&*/\\|<>_=+';
-    const corrupt=s=>[...s].map(c=>{if(c===' '||Math.random()>.14)return c;const r=Math.random();return r<.6?POOL[Math.floor(Math.random()*POOL.length)]:r<.85?SYM[Math.floor(Math.random()*SYM.length)]:(r<.93?c.toLowerCase():c.toUpperCase())}).join('');
+    const corrupt=(s,rate=.14)=>[...s].map(c=>{if(c===' '||Math.random()>rate)return c;const r=Math.random();return r<.6?POOL[Math.floor(Math.random()*POOL.length)]:r<.85?SYM[Math.floor(Math.random()*SYM.length)]:(r<.93?c.toLowerCase():c.toUpperCase())}).join('');
     document.body.classList.add('lang-glitch');
     let ticks=0;
     const tick=()=>{ticks++;nodes.forEach(o=>{
       if(o.drop)return;
       if(!o.n.isConnected||(o.last!==null&&o.n.textContent!==o.last)){o.drop=true;return}
       // two frames of breakup, then the translation keeps corrupting while it's up
-      o.last=ticks<3?glyph(o.orig):corrupt(o.target);
+      o.last=ticks<3?glyph(o.orig):corrupt(o.target,o.big?(Math.random()<.25?.6:.32):.14);   // big words: heavier, with bursts
       o.n.textContent=o.last})};
-    tick();const iv=setInterval(tick,110);
+    tick();const iv=setInterval(tick,85);
     setTimeout(()=>{
       clearInterval(iv);
       nodes.forEach(o=>{if(!o.drop&&o.n.isConnected&&o.n.textContent===o.last)o.n.textContent=o.orig});
-      document.body.classList.remove('lang-glitch');
+      document.body.classList.remove('lang-glitch');bigs.forEach(el=>el.classList.remove('bb-big'));
       window.babelRunning=false;if(window.fxRelease)fxRelease('babel');
     },1900);
   }
