@@ -62,10 +62,10 @@ RADIO = ('[0:a]asetrate=21360,aresample=24000,atempo=1.1235955,asplit=2[nat][rob
          '[nat][robo]amix=inputs=2:weights=0.28 0.85:normalize=0,flanger=delay=1.2:depth=2:regen=60:speed=0.5:width=70,'
          'aphaser=in_gain=0.6:out_gain=0.9:delay=2:decay=0.5:speed=0.6:type=t,volume=21dB,'   # the robot/flanger/phaser stage costs ~21dB; win it back before the noise bed
          'highpass=f=320,lowpass=f=3400,acompressor=threshold=-22dB:ratio=5:attack=4:release=80,'
-         'acrusher=bits=9:mode=log:aa=1:samples=2:mix=0.2,vibrato=f=0.7:d=0.12,tremolo=f=0.23:d=0.25,'
+         'acrusher=bits=11:mode=log:aa=1:samples=2:mix=0.08,vibrato=f=0.7:d=0.12,tremolo=f=0.23:d=0.25,'
          'aecho=0.8:0.35:42|83:0.18|0.09,volume=1.3[v];'
-         '[1:a]highpass=f=700,lowpass=f=6000,volume=0.3[n];'
-         '[2:a]volume=0.1[c];[3:a]volume=0.008[h];'
+         '[1:a]highpass=f=700,lowpass=f=6000,volume=0.1[n];'
+         '[2:a]volume=0.06[c];[3:a]volume=0.008[h];'
          '[v][n][c][h]amix=inputs=4:duration=first:normalize=0,apad=pad_dur=0.6')
 # Level is set afterwards with one fixed gain (two-pass loudnorm, linear): a single-pass loudnorm acts
 # like an AGC and pumps the hiss up in the pauses between lines.
