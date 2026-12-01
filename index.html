@@ -3453,11 +3453,17 @@ loadDispatch();
 (function(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const G='#d9c48c',M='#a8559f',B='#2a7bff';   // G = the site's own aged gold (--accent family), not phosphor green
-  const css=`#tuiVeil{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;--sb:env(safe-area-inset-bottom,0px);z-index:99985;background:#030507;color:${G};font-family:'VT323',monospace;font-size:15px;line-height:1.05;display:none;cursor:pointer;overflow:hidden}
-#tuiVeil.on{display:block;animation:tuiIn 2.4s ease-out}
-#tuiVeil.off{animation:tuiOut 2.4s ease-in forwards}
-@keyframes tuiIn{0%{opacity:0}18%{opacity:.25}22%{opacity:.05}40%{opacity:.5}44%{opacity:.3}70%{opacity:.85}100%{opacity:1}}
-@keyframes tuiOut{0%{opacity:1}30%{opacity:.7}34%{opacity:.9}62%{opacity:.35}66%{opacity:.55}100%{opacity:0}}
+  const css=`#tuiVeil{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;--sb:env(safe-area-inset-bottom,0px);z-index:99985;background:transparent;mix-blend-mode:screen;opacity:.86;color:${G};font-family:'VT323',monospace;font-size:15px;line-height:1.05;display:none;cursor:pointer;overflow:hidden}
+/* while it's up, everything on the page except the particle fields sinks back, so only the
+   particles mix with the terminal; it all comes back as the terminal sinks away */
+html.tui-dim body>*:not(#s1-canvas):not(#signal-glitch-canvas):not(#tuiVeil){opacity:.08!important;transition:opacity 4s ease-in-out!important}
+html.tui-ret body>*:not(#s1-canvas):not(#signal-glitch-canvas):not(#tuiVeil){transition:opacity 4s ease-in-out!important}
+#tuiVeil.on{display:block;animation:tuiIn 4.2s ease-in-out}
+#tuiVeil.off{animation:tuiOut 4.2s ease-in-out forwards}
+/* screen blend over a transparent background: dark areas vanish and the site's particles run
+   straight through the terminal; it surfaces out of them and sinks back in slowly */
+@keyframes tuiIn{0%{opacity:0}35%{opacity:.22}40%{opacity:.12}70%{opacity:.6}100%{opacity:.86}}
+@keyframes tuiOut{0%{opacity:.86}30%{opacity:.55}36%{opacity:.68}70%{opacity:.18}100%{opacity:0}}
 #tuiVeil::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
 .tui-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tui-tabs,.tui-grid{position:relative}
@@ -3660,6 +3666,7 @@ loadDispatch();
     if(innerWidth>820){place(ps[0],1,1);place(ps[4],1,2);place(ps[7],1,3);place(ps[2],3,1);place(ps[3],4,1);place(ps[5],3,2);place(ps[6],4,2);place(ps[8],3,3);place(ps[9],4,3);
       v.querySelector('.tui-grid').style.gridTemplateRows='26% 1fr 22%';v.querySelector('.tui-center').style.gridRow='1/4';}
     v.classList.add('on');   // visible now, so the canvases below can measure themselves
+    document.documentElement.classList.add('tui-dim');
     const img=new Image();img.onload=()=>head(v.querySelector('.tui-center canvas'),img,v.querySelector('.tui-rot'));
     img.src='assets/visions/portrait-3eas.jpg';   // the user's main portrait, shown indirectly (see head())
     radar(v.querySelector('.tui-radar'));
@@ -3683,13 +3690,13 @@ loadDispatch();
     // (inline styles, not a CSS animation, so the veil's own fade-in/out animation isn't restarted)
     const BURSTS=[
       [['translateX(-14px) skewX(4deg)','','inset(0 0 58% 0)'],['translateX(18px)','hue-rotate(70deg) contrast(1.6)','inset(30% 0 0 0)']],
-      [['','drop-shadow(-6px 0 0 rgba(168,85,159,.8)) drop-shadow(6px 0 0 rgba(42,123,255,.6)) contrast(1.4)',''],['translate(9px,-3px) scaleY(1.03)','','inset(8% 0 22% 0)'],['translate(-11px,2px)','invert(1) hue-rotate(180deg)','']],
-      [['scaleX(1.04)','brightness(2.2) saturate(0)',''],['','','inset(46% 0 44% 0)']]];
+      [['','drop-shadow(-6px 0 0 rgba(168,85,159,.6)) drop-shadow(6px 0 0 rgba(42,123,255,.45))',''],['translate(9px,-3px) scaleY(1.03)','','inset(8% 0 22% 0)'],['translate(-11px,2px)','hue-rotate(60deg)','']],
+      [['scaleX(1.03)','saturate(0)',''],['','','inset(46% 0 44% 0)']]];
     const vb=()=>{if(!document.getElementById('tuiVeil')||v.classList.contains('off'))return;
       const steps=pick(BURSTS);steps.forEach(([tr,fi,cl],k)=>setTimeout(()=>{v.style.transform=tr;v.style.filter=fi;v.style.clipPath=cl},k*55));
       setTimeout(()=>{v.style.transform=v.style.filter=v.style.clipPath=''},steps.length*55);
-      timers.push(setTimeout(vb,500+Math.random()*1300))};
-    timers.push(setTimeout(vb,2600));   // after the slow fade-in
+      timers.push(setTimeout(vb,1200+Math.random()*2000))};
+    timers.push(setTimeout(vb,4400));   // after the slow fade-in
     const roll=document.createElement('div');roll.className='tui-roll';v.appendChild(roll);
     timers.push(setInterval(()=>{if(!window.dpCorruptNode)return;
       const ns=window.dpTextNodesIn(v).filter(n=>n.textContent.length<60&&!(window.dpIsBusy&&dpIsBusy(n)));
@@ -3706,9 +3713,10 @@ loadDispatch();
     const full=':set episode='+word;let k=0;
     timers.push(setInterval(()=>{if(k<=full.length)cmd.textContent=full.slice(0,k++)},90));
     const close=()=>{if(!document.getElementById('tuiVeil'))return;timers.forEach(clearInterval);timers=[];
-      v.classList.add('off');setTimeout(()=>{v.remove();busy=false;window.tuiRunning=false},2400)};
+      v.classList.add('off');const de=document.documentElement;de.classList.add('tui-ret');de.classList.remove('tui-dim');
+      setTimeout(()=>{v.remove();busy=false;window.tuiRunning=false;de.classList.remove('tui-ret')},4200)};
     v.addEventListener('click',close);document.addEventListener('keydown',close,{once:true});
-    setTimeout(close,2400+15000);   // slow fade in, 15s on screen, slow fade out
+    setTimeout(close,4200+15000);   // slow fade in, 15s on screen, slow fade out
   }
   window.tuiTakeover=takeover;
   let force=false;try{force=new URLSearchParams(location.search).has('tui')}catch(e){}
