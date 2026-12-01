@@ -29,7 +29,7 @@ MODELS = Path(os.environ.get('KOKORO_DIR', ROOT / '.kokoro'))
 VOICE, SPEED = 'af_heart', 0.8
 LINE_GAP, PARA_GAP = 0.32, 0.85          # seconds of silence between lines / paragraphs
 SENT_GAP = 0.22                           # between sentences inside one long line
-GLITCH = 'g2'   # bump to re-voice everything after changing glitch()
+GLITCH = 'g3'   # bump to re-voice everything after changing glitch()
 # How names read aloud. Edit to change pronunciation; posts re-voice automatically.
 # Commas make her space the letters ("Three E A S" ran together: the A was read as the word "a").
 SAY = {'3EAS': 'Three, E, A, S,'}
@@ -60,13 +60,15 @@ ACRONYMS = {'TSCM', 'MAO', 'MK', 'FOIA', 'LED', 'CIA', 'FBI', 'NSA', 'DEA', 'ICE
 RADIO = ('[0:a]asetrate=21360,aresample=24000,atempo=1.1235955,asplit=2[nat][rob];'
          "[rob]afftfilt=real='hypot(re,im)':imag='0':win_size=512:overlap=0.75,afreqshift=shift=-35,volume=0.95[robo];"
          '[nat][robo]amix=inputs=2:weights=0.28 0.85:normalize=0,flanger=delay=1.2:depth=2:regen=60:speed=0.5:width=70,'
-         'aphaser=in_gain=0.6:out_gain=0.9:delay=2:decay=0.5:speed=0.6:type=t,'
+         'aphaser=in_gain=0.6:out_gain=0.9:delay=2:decay=0.5:speed=0.6:type=t,volume=21dB,'   # the robot/flanger/phaser stage costs ~21dB; win it back before the noise bed
          'highpass=f=320,lowpass=f=3400,acompressor=threshold=-22dB:ratio=5:attack=4:release=80,'
          'acrusher=bits=9:mode=log:aa=1:samples=2:mix=0.2,vibrato=f=0.7:d=0.12,tremolo=f=0.23:d=0.25,'
          'aecho=0.8:0.35:42|83:0.18|0.09,volume=1.3[v];'
          '[1:a]highpass=f=700,lowpass=f=6000,volume=0.3[n];'
          '[2:a]volume=0.1[c];[3:a]volume=0.008[h];'
-         '[v][n][c][h]amix=inputs=4:duration=first:normalize=0,apad=pad_dur=0.6,loudnorm=I=-19:TP=-1.5')
+         '[v][n][c][h]amix=inputs=4:duration=first:normalize=0,apad=pad_dur=0.6')
+# Level is set afterwards with one fixed gain (two-pass loudnorm, linear): a single-pass loudnorm acts
+# like an AGC and pumps the hiss up in the pauses between lines.
 
 
 def spoken(p):
@@ -172,7 +174,14 @@ def voice(paras, dest, seed=0):
                         '-f', 'lavfi', '-i', f'anoisesrc=color=pink:amplitude=0.03:sample_rate={sr}',
                         '-f', 'lavfi', '-i', f"aevalsrc='if(lt(random(0),0.0006),(random(1)-0.5)*1.2,0)':s={sr}",
                         '-f', 'lavfi', '-i', f'sine=frequency=60:sample_rate={sr}',
-                        '-filter_complex', RADIO, '-ar', '44100', '-b:a', '128k', str(dest)], check=True)
+                        '-filter_complex', RADIO, '-ar', '44100', str(Path(td) / 'mix.wav')], check=True)
+        mix = str(Path(td) / 'mix.wav')
+        probe = subprocess.run(['ffmpeg', '-hide_banner', '-i', mix, '-af', 'loudnorm=I=-19:TP=-1.5:print_format=json',
+                                '-f', 'null', '-'], capture_output=True, text=True).stderr
+        m = json.loads(probe[probe.rindex('{'):probe.rindex('}') + 1])
+        ln = (f"loudnorm=I=-19:TP=-1.5:linear=true:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+              f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}")
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', mix, '-af', ln, '-ar', '44100', '-b:a', '128k', str(dest)], check=True)
     # line timings for the read-along highlight on the site
     dest.with_suffix('.json').write_text(json.dumps({'cues': cues}, ensure_ascii=False, indent=1) + '\n')
 
