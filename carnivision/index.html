@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carnivision Concept Mock</title>
+<title>CARNIVISION — 4K Ultra HD VHS · Digital-Analogue Hybrid</title>
+<meta name="description" content="Carnivision: 4K Ultra HD VHS, the digital-analogue hybrid home video format. As seen in INTER-STATE. Operators are standing by.">
+<meta name="theme-color" content="#0a1fd6">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CARNIVISION — 4K Ultra HD VHS">
+<meta property="og:description" content="The future of home video. As seen in INTER-STATE. Reserve a unit.">
+<meta property="og:url" content="https://4kvhs.com/">
+<meta property="og:image" content="https://4kvhs.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Michroma&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -148,6 +159,8 @@ td:first-child{font-weight:600;width:40%}
 .card p{margin:0;color:#d6dbff;font-size:15px;flex:1}
 .price{font-family:VT323,monospace;font-size:34px;white-space:nowrap}
 .ok{font-family:VT323,monospace;font-size:22px;color:var(--cy);min-height:1.4em}
+.card a.btn{text-decoration:none;text-align:center}
+.fine{font-size:13px;color:#aab2ee;max-width:80ch;margin:8px 0 0}
 </style>
 <section class="band reserve" id="reserve">
   <div class="wrap">
@@ -155,6 +168,7 @@ td:first-child{font-weight:600;width:40%}
     <p style="color:#d6dbff;max-width:60ch;margin:0 0 24px">Each item opens secure Stripe checkout on the live site. In this mock the buttons only show where checkout would happen.</p>
     <div class="cards" id="cards"></div>
     <div class="ok" id="ok" role="status"></div>
+    <p class="fine">Carnivision is a fictional format from the film INTER-STATE. Checkout is for the item exactly as described on each card: the film, merch or a screening pass.</p>
   </div>
 </section>
 
@@ -199,13 +213,15 @@ footer p{max-width:90ch;margin:0 0 10px}
 .modal.on{display:grid}
 .mbox{width:min(900px,100%);aspect-ratio:16/9;position:relative;background:#111;overflow:hidden}
 .mbox canvas{width:100%;height:100%;display:block}
-.mbox .osd{position:absolute;left:5%;top:6%;color:#fff;font-size:28px;text-shadow:2px 2px 0 #000}
+.mbox .osd{position:absolute;left:5%;top:6%;color:#fff;font-size:28px;text-shadow:2px 2px 0 #000;z-index:2}
+.mbox iframe,.mbox video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:1}
+.mclose{z-index:3}
 .mclose{position:absolute;top:12px;right:12px}
 </style>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Trailer">
   <div class="mbox">
     <canvas id="noise" width="320" height="180"></canvas>
-    <div class="osd">TRACKING… TRAILER EMBED GOES HERE</div>
+    <div class="osd" id="mosd">TRACKING…</div>
     <button class="btn mclose" id="close" type="button">STOP ■</button>
   </div>
 </div>
@@ -226,14 +242,16 @@ const specs=[
 ];
 document.getElementById('specRows').innerHTML=specs.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
 
-/* Live site: replace each link with a Stripe Payment Link URL */
+/* Paste each Stripe Payment Link (https://buy.stripe.com/...) into `link`.
+   Empty link = mock button that only shows where checkout would happen. */
 const items=[
- {n:"INTER-STATE on Carnivision 4K VHS",d:"Limited first-run cassette of the film in a clamshell case.",p:"$40",link:"#"},
- {n:"Carnivision crew tee",d:"Chrome-logo shirt, as worn by the startup in the film.",p:"$30",link:"#"},
- {n:"Premiere screening pass",d:"Entry to the Los Angeles premiere screening.",p:"$20",link:"#"}
+ {n:"INTER-STATE on Carnivision 4K VHS",d:"Limited first-run cassette of the film in a clamshell case.",p:"$40",link:""},
+ {n:"Carnivision crew tee",d:"Chrome-logo shirt, as worn by the startup in the film.",p:"$30",link:""},
+ {n:"Premiere screening pass",d:"Entry to the Los Angeles premiere screening.",p:"$20",link:""}
 ];
+const isStripe=u=>/^https:\/\/(buy|checkout)\.stripe\.com\/[\w\-\/]+$/.test(u||'');
 const ok=document.getElementById('ok');
-document.getElementById('cards').innerHTML=items.map((it,i)=>`<div class="card"><h3>${it.n}</h3><p>${it.d}</p><div class="price">${it.p}</div><button class="btn hot" type="button" data-i="${i}">RESERVE ▶</button></div>`).join('');
+document.getElementById('cards').innerHTML=items.map((it,i)=>`<div class="card"><h3>${it.n}</h3><p>${it.d}</p><div class="price">${it.p}</div>${isStripe(it.link)?`<a class="btn hot" href="${it.link}">RESERVE ▶</a>`:`<button class="btn hot" type="button" data-i="${i}">RESERVE ▶</button>`}</div>`).join('');
 document.getElementById('cards').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   ok.textContent='▶ Stripe checkout opens here for: '+items[b.dataset.i].n;
@@ -251,8 +269,28 @@ const tick=setInterval(()=>{t++;const h=Math.floor(t/3600),m=String(Math.floor(t
 
 const modal=document.getElementById('modal'),cv=document.getElementById('noise'),cx=cv.getContext('2d');let raf=0;
 function noise(){const im=cx.createImageData(320,180);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=v*.6;im.data[i+1]=v*.6;im.data[i+2]=v;im.data[i+3]=255}cx.putImageData(im,0,0);raf=requestAnimationFrame(noise)}
-document.getElementById('playBtn').addEventListener('click',()=>{modal.classList.add('on');noise();document.getElementById('close').focus()});
-function shut(){modal.classList.remove('on');cancelAnimationFrame(raf)}
+/* TRAILER: {type:'youtube',id:'11-char id'} | {type:'vimeo',id:'123456'} | {type:'mp4',src:'trailer.mp4'}
+   Empty = static only. The static runs INTRO_MS before the trailer cuts in. */
+const TRAILER={type:'',id:'',src:''},INTRO_MS=1600;
+const mbox=modal.querySelector('.mbox'),mosd=document.getElementById('mosd'),playBtn=document.getElementById('playBtn');
+let cut=0,player=null;
+function trailerEl(){
+  const T=TRAILER,id=encodeURIComponent(T.id||'');let html='';
+  if(T.type==='youtube'&&id)html=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="INTER-STATE trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  else if(T.type==='vimeo'&&id)html=`<iframe src="https://player.vimeo.com/video/${id}?autoplay=1&title=0&byline=0&portrait=0" title="INTER-STATE trailer" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+  else if(T.type==='mp4'&&T.src)html=`<video src="${T.src}" controls autoplay playsinline></video>`;
+  if(!html)return null;const d=document.createElement('div');d.innerHTML=html;return d.firstElementChild;
+}
+playBtn.addEventListener('click',()=>{
+  modal.classList.add('on');mosd.textContent='TRACKING…';noise();document.getElementById('close').focus();
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  cut=setTimeout(()=>{
+    player=trailerEl();
+    if(player){cancelAnimationFrame(raf);mbox.insertBefore(player,mosd);mosd.textContent='PLAY ▶';setTimeout(()=>{if(player)mosd.textContent=''},1500)}
+    else mosd.textContent='NO SIGNAL · TRAILER COMING SOON';
+  },reduce?150:INTRO_MS);
+});
+function shut(){if(!modal.classList.contains('on'))return;modal.classList.remove('on');cancelAnimationFrame(raf);clearTimeout(cut);if(player){player.remove();player=null}playBtn.focus()}
 document.getElementById('close').addEventListener('click',shut);
 modal.addEventListener('click',e=>{if(e.target===modal)shut()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});

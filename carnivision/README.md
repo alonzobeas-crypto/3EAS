@@ -1,27 +1,32 @@
 # CARNIVISION — 4kvhs.com
 
 Static site for Carnivision, the fictional 4K Ultra HD VHS format from Sam Gorman's *INTER-STATE* (2025).
-No build step. Pages: `index.html` (main), `manual.html` (scanned owner's manual), `thanks.html` (Stripe return).
+No build step, no framework. GitHub Pages–ready: `CNAME` (4kvhs.com) and `.nojekyll` are in place.
+
+| File | What |
+|---|---|
+| `index.html` | The site (concept mock + Stripe + trailer wiring) |
+| `thanks.html` | Stripe return page. `?cancel=1` shows the "aborted" screen |
+| `manual.html` | Optional extra: scanned owner's manual (not linked yet) |
+| `favicon.svg`, `og.jpg` | Tab icon, 1200×630 link preview |
 
 Preview: `python3 -m http.server 8080` in this folder.
 
-## Launch checklist
-All config is in the `CONFIG` block at the top of the `<script>` in `index.html`.
+## Config (all in the `<script>` of index.html)
+- `items[].link`: Stripe Payment Link (`https://buy.stripe.com/...`). Empty = mock button.
+- `TRAILER`: `{type:'youtube', id:'…'}`, `{type:'vimeo', id:'…'}` or `{type:'mp4', src:'trailer.mp4'}`.
+- `INTRO_MS`: how long the static/tracking plays before the trailer cuts in (default 1600).
 
-1. **Stripe**: in Sam's Stripe dashboard, create one Payment Link per item. Set *After payment → redirect* to
-   `https://4kvhs.com/thanks.html`. Paste each URL into that item's `link` in `items`.
-   Cards with an empty link show "LINES OPEN SOON". Only `buy.stripe.com` / `checkout.stripe.com` URLs are accepted.
-   (Payment Links have no cancel URL; `thanks.html?cancel=1` shows an "aborted" screen if you ever need one.)
-2. **Trailer**: set `TRAILER` to `{type:'youtube', id:'XXXXXXXXXXX'}`, `{type:'vimeo', id:'123'}` or
-   `{type:'mp4', src:'trailer.mp4'}`. The modal plays 1.6 s of static first. Empty = "NO SIGNAL" card.
-3. **Email**: create a Formspree form (free) and paste its endpoint into `FORM_ENDPOINT`. Empty = demo mode, nothing sent.
-4. **Real content**: replace the `items` (names, prices, descriptions), plus ticker lines and spec copy as needed.
-5. **Remove the concept banner**: delete the `<div class="concept">` element and its CSS block.
-6. **Hosting**: move this folder to its own repo (e.g. `carnivision-site`), rename `CNAME.launch` → `CNAME`,
-   enable GitHub Pages from `main` / root. DNS at the registrar for 4kvhs.com:
-   - `A` @ → 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153
+## Launch checklist
+1. Stripe Payment Links → `items[].link`, redirect to `https://4kvhs.com/thanks.html`
+2. Trailer → `TRAILER`
+3. Email: wire the warranty form (Formspree / Buttondown)
+4. Real products, prices, dates, credits, @interstatefilm link
+5. Remove the yellow `.mock` banner; update the Reserve intro line and the form's `<small>` mock notes
+6. Hosting: own repo → GitHub Pages → DNS at the registrar:
+   - `A` @ → 185.199.108.153 / .109.153 / .110.153 / .111.153
    - `CNAME` www → `<github-user>.github.io`
-   Then tick *Enforce HTTPS* in Pages settings. Cancel Squarespace only after the new site resolves.
+   - Enforce HTTPS. Cancel Squarespace only after 4kvhs.com resolves to the new site.
 
 ## Rule
-Never present Carnivision hardware as for sale. Checkout items are the film, merch and tickets only.
+Never sell Carnivision hardware. Checkout items are the film, merch and tickets only.
