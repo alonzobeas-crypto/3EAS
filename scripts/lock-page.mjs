@@ -21,6 +21,8 @@ const ti = process.argv.indexOf('--title');
 const title = ti > 0 ? process.argv[ti + 1] : 'ACCESS CODE REQUIRED';
 const ni = process.argv.indexOf('--nda');
 const party = ni > 0 ? process.argv[ni + 1] : '';
+const ci = process.argv.indexOf('--contact');
+const contact = ci > 0 ? process.argv[ci + 1] : '';
 const pw = (process.env.PAGE_PASSWORD || '').trim().toLowerCase(); // the gate lowercases what's typed (phone keyboards capitalise)
 if (!inp || !out || !pw) { console.error('usage: PAGE_PASSWORD=… node scripts/lock-page.mjs in.html out.html [--title …]'); process.exit(1); }
 
@@ -84,6 +86,7 @@ input:focus{outline:3px solid #3ff3ff;outline-offset:2px}
 button{margin-top:14px;font:inherit;font-size:26px;padding:6px 20px;background:transparent;color:#fff;border:2px solid #fff;cursor:pointer}
 button:hover,button:focus-visible{background:#fff;color:#0a1fd6;outline:none}
 #m{min-height:1.4em;margin-top:12px;color:#ffd400}
+.reset{margin:6px 0 0;font-size:20px;color:#c9d0ff;text-shadow:none}.reset a{color:#3ff3ff;white-space:nowrap}
 .nda{font:19px/1.35 VT323,ui-monospace,monospace;background:#06128a;border:2px solid #fff;padding:12px 14px;max-height:42vh;overflow:auto;margin:0 0 16px;text-shadow:none}
 .nda b{display:block;color:#ffd400;letter-spacing:.06em;margin-bottom:6px}
 .nda ol{margin:6px 0 8px;padding-left:22px}.nda li{margin:3px 0}
@@ -117,6 +120,7 @@ button:hover,button:focus-visible{background:#fff;color:#0a1fd6;outline:none}
   <input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" ${party ? '' : 'autofocus '}required>
   <button type="submit">ENTER ▶</button>
   <div id="m" role="status"></div>
+  ${contact ? `<p class="reset">ACCESS CODE RESETS EVERY 24 HOURS.<br>NEED THE CURRENT ONE? CONTACT<br><a href="mailto:${esc(contact)}">${esc(contact)}</a></p>` : ''}
 </form>
 <script>
 (()=>{
