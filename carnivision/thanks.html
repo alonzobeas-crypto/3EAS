@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transaction recorded — CARNIVISION</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1fd6">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#0a1fd6;color:#fff;font:1.4rem/1.35 'VT323',monospace;display:grid;place-items:center;overflow:hidden;
+  text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,20,.6) 100%)}
+.osd{position:fixed;top:1.2rem;left:1.5rem;font-size:2rem}
+.osd.r{left:auto;right:1.5rem}
+main{max-width:34rem;padding:2rem 1.5rem;text-align:left}
+h1{font:normal clamp(2rem,7vw,3.4rem)/1 'VT323',monospace;margin:0 0 1rem}
+p{margin:.4rem 0}
+.cancel{display:none}
+body.is-cancel .ok{display:none}
+body.is-cancel .cancel{display:block}
+a{color:#fff;display:inline-block;margin-top:1.5rem;border:2px solid #fff;padding:.3rem .9rem;text-decoration:none}
+a:hover,a:focus-visible{background:#fff;color:#0a1fd6;outline:none}
+.fine{font:.75rem/1.5 'Archivo',sans-serif;opacity:.75;margin-top:2rem}
+</style>
+</head>
+<body>
+<div class="osd" aria-hidden="true">STOP ■</div>
+<div class="osd r" aria-hidden="true">0:00:00</div>
+<main>
+  <div class="ok">
+    <h1>TRANSACTION RECORDED.</h1>
+    <p>THANK YOU FOR YOUR RESERVATION.</p>
+    <p>A RECEIPT HAS BEEN SENT TO YOUR EMAIL.</p>
+    <p>AN OPERATOR WILL BE IN TOUCH ABOUT SHIPPING OR YOUR SEAT.</p>
+  </div>
+  <div class="cancel">
+    <h1>TRANSMISSION ABORTED.</h1>
+    <p>NO CHARGE WAS MADE.</p>
+    <p>YOUR UNIT WILL WAIT. FOR NOW.</p>
+  </div>
+  <a href="./">◀◀ REWIND TO START</a>
+  <p class="fine">Carnivision is a fictional format from the film INTER-STATE. Your purchase is for the item exactly as described at checkout. Questions about an order: reply to your Stripe receipt.</p>
+</main>
+<script>
+// Stripe cancel redirect → /thanks.html?cancel=1
+if (new URLSearchParams(location.search).has('cancel')) document.body.classList.add('is-cancel');
+</script>
+</body>
+</html>

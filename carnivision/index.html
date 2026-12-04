@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CARNIVISION — 4K Ultra HD VHS · Digital-Analogue Hybrid</title>
+<meta name="description" content="Carnivision. The 4K Ultra HD VHS digital-analogue hybrid home video format. As seen in INTER-STATE. Operators are standing by.">
+<meta name="theme-color" content="#0a1fd6">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CARNIVISION">
+<meta property="og:title" content="CARNIVISION — 4K Ultra HD VHS">
+<meta property="og:description" content="The digital-analogue hybrid home video format. As seen in INTER-STATE. Reserve a unit.">
+<meta property="og:url" content="https://4kvhs.com/">
+<meta property="og:image" content="https://4kvhs.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Michroma&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#0a1fd6; --deep:#06128a; --ink:#05060f; --chrome:#c9ccd8;
+  --mag:#ff2e88; --cyan:#3ff3ff; --paper:#e9e6dc;
+  --vt:'VT323',ui-monospace,monospace; --mi:'Michroma','Archivo',sans-serif; --ar:'Archivo',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--chrome);font:16px/1.55 var(--ar);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+img,svg{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:0;background:var(--cyan);color:var(--ink);padding:.5rem 1rem;z-index:99}
+.skip:focus{left:.5rem;top:.5rem}
+.wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
+
+/* concept banner — delete this block + the .concept element at launch */
+.concept{background:#ffd400;color:#111;font:600 .8rem/1.3 var(--ar);text-align:center;padding:.45rem 1rem;letter-spacing:.02em}
+
+/* chrome type */
+.chrome{font-family:var(--mi);text-transform:uppercase;letter-spacing:.06em;
+  background:linear-gradient(180deg,#fff 0%,#e7e9f2 30%,#7d8299 48%,#1b1f33 52%,#9aa0b8 64%,#f2f3f8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+.vt{font-family:var(--vt);letter-spacing:.04em}
+
+/* nav */
+nav.top{position:sticky;top:0;z-index:40;background:rgba(5,6,15,.88);backdrop-filter:saturate(1.4) blur(6px);border-bottom:1px solid #1a1d33}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:56px}
+.brand{font-family:var(--mi);font-size:.95rem;letter-spacing:.14em;text-decoration:none;color:#fff;display:flex;align-items:center;gap:.6rem}
+.brand svg{width:26px;height:26px}
+nav.top ul{display:flex;gap:1.25rem;list-style:none;margin:0;padding:0;font:600 .78rem var(--ar);letter-spacing:.12em;text-transform:uppercase}
+nav.top ul a{text-decoration:none;color:var(--chrome)}
+nav.top ul a:hover{color:var(--cyan)}
+@media (max-width:720px){nav.top ul li:not(.keep){display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:.55rem;font:600 .85rem/1 var(--ar);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;
+  padding:.95rem 1.3rem;border:2px solid currentColor;background:transparent;color:#fff;cursor:pointer;transition:background .15s,color .15s}
+.btn:hover{background:#fff;color:var(--deep)}
+.btn.hot{background:var(--mag);border-color:var(--mag);color:#fff}
+.btn.hot:hover{background:#fff;color:var(--mag)}
+.btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.btn[aria-disabled="true"]:hover{background:transparent;color:inherit}
+
+/* ===== HERO / CRT ===== */
+.hero{padding:clamp(1.5rem,4vw,3.5rem) 0 clamp(2rem,5vw,4rem);background:radial-gradient(120% 80% at 50% 0%,#11163a 0%,var(--ink) 70%)}
+.tv{position:relative;margin-inline:auto;width:min(1000px,100%);padding:clamp(10px,2vw,22px);border-radius:28px;
+  background:linear-gradient(160deg,#2a2d3e,#0d0f1a 60%,#1c1f2e);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 #444a66}
+.screen{position:relative;aspect-ratio:4/3;max-height:78vh;width:100%;border-radius:18px/22px;overflow:hidden;background:var(--blue);isolation:isolate;
+  box-shadow:inset 0 0 90px rgba(0,0,30,.75),inset 0 0 18px rgba(0,0,0,.6)}
+@media (min-width:900px){.screen{aspect-ratio:16/10}}
+@media (max-width:560px){.screen{aspect-ratio:3/4;max-height:none}.tv-foot span:first-child{display:none}.tv-foot{justify-content:flex-end}}
+.screen::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+.screen::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,20,.55) 100%)}
+.roll{position:absolute;left:0;right:0;top:0;height:14%;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.08) 40%,rgba(255,255,255,.16) 50%,rgba(63,243,255,.07) 60%,transparent);
+  mix-blend-mode:screen;transform:translateY(-120%);animation:roll 7s linear infinite}
+@keyframes roll{to{transform:translateY(820%)}}
+.osd{position:absolute;inset:0;z-index:1;color:#fff;font-family:var(--vt);text-shadow:2px 2px 0 rgba(0,0,0,.35);padding:clamp(12px,3.4%,34px)}
+.osd .tl,.osd .tr,.osd .bl,.osd .br{position:absolute;font-size:clamp(1.25rem,3.2vw,2.3rem);line-height:1}
+.osd .tl{top:clamp(12px,4%,34px);left:clamp(14px,4%,40px)}
+.osd .tr{top:clamp(12px,4%,34px);right:clamp(14px,4%,40px);text-align:right}
+.osd .bl{bottom:clamp(12px,4%,34px);left:clamp(14px,4%,40px)}
+.osd .br{bottom:clamp(12px,4%,34px);right:clamp(14px,4%,40px);text-align:right}
+.blink{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hero-mid{position:absolute;inset:0;z-index:1;display:grid;place-content:center;text-align:center;padding:0 6%;gap:clamp(.6rem,2vw,1.2rem)}
+.hero h1{margin:0;font-size:clamp(1.7rem,6.4vw,4.6rem);line-height:1}
+.hero .sub{font-family:var(--vt);color:#fff;font-size:clamp(1.05rem,2.6vw,1.8rem);letter-spacing:.12em;margin:0}
+.hero .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin-top:clamp(.3rem,1.5vw,1rem)}
+.hero .cta .btn{font-family:var(--vt);font-size:clamp(1.15rem,2.4vw,1.5rem);letter-spacing:.1em;padding:.5rem 1rem}
+.tv-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:14px 10px 2px;color:#7f86a6;font:600 .66rem var(--ar);letter-spacing:.2em;text-transform:uppercase}
+.tv-foot .leds{display:flex;gap:.5rem;align-items:center}
+.led{width:7px;height:7px;border-radius:50%;background:#2a2d3e}
+.led.on{background:#ff3b3b;box-shadow:0 0 8px #ff3b3b}
+.led.g{background:#38ff7a;box-shadow:0 0 8px #38ff7a}
+
+/* ===== TICKER ===== */
+.ticker{background:var(--mag);color:#fff;overflow:hidden;border-block:2px solid #fff;white-space:nowrap}
+.ticker .track{display:inline-flex;gap:2.5rem;padding:.55rem 0;font:800 .95rem var(--ar);letter-spacing:.14em;text-transform:uppercase;animation:tick 48s linear infinite}
+.ticker .track span::after{content:"✦";margin-left:2.5rem;color:var(--ink)}
+@keyframes tick{to{transform:translateX(-50%)}}
+.ticker:hover .track{animation-play-state:paused}
+
+/* ===== SECTIONS ===== */
+section{padding:clamp(3.5rem,8vw,6.5rem) 0}
+.kicker{font:600 .74rem var(--ar);letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);margin:0 0 .75rem}
+h2{margin:0 0 1rem;font-size:clamp(1.5rem,4.2vw,2.6rem);line-height:1.1}
+.lede{max-width:60ch;font-size:1.05rem;color:#aab0c8}
+
+/* spec sheet / catalog */
+.catalog{background:var(--paper);color:#1a1a1a;position:relative}
+.catalog::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background-image:radial-gradient(rgba(0,0,0,.08) 1px,transparent 1.2px);background-size:4px 4px}
+.catalog .kicker{color:var(--mag)}
+.catalog h2{font-family:var(--mi);text-transform:uppercase;letter-spacing:.04em;color:var(--deep)}
+.catalog .lede{color:#3d3b35}
+.sheet{position:relative;display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(1.5rem,4vw,3.5rem);align-items:start;margin-top:2rem}
+@media (max-width:860px){.sheet{grid-template-columns:1fr}}
+.deck-fig{margin:0;border:2px solid #1a1a1a;background:#f6f3ea;padding:clamp(.8rem,2.5vw,1.6rem)}
+.deck-fig figcaption{font:600 .72rem var(--ar);letter-spacing:.16em;text-transform:uppercase;margin-top:.8rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.specs{width:100%;border-collapse:collapse;font-size:.95rem}
+.specs caption{text-align:left;font:800 .8rem var(--ar);letter-spacing:.2em;text-transform:uppercase;background:var(--deep);color:#fff;padding:.55rem .75rem}
+.specs th,.specs td{text-align:left;vertical-align:top;padding:.6rem .75rem;border-bottom:1px solid #b9b4a4}
+.specs th{width:40%;font:600 .78rem/1.4 var(--ar);letter-spacing:.1em;text-transform:uppercase;color:#4a473f}
+.specs sup,.fine sup{color:var(--mag);font-weight:800}
+.callouts{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2.5rem}
+@media (max-width:720px){.callouts{grid-template-columns:1fr}}
+.callout{border:2px solid #1a1a1a;padding:1rem 1.1rem;background:#fff}
+.callout b{display:block;font-family:var(--mi);font-size:1.6rem;color:var(--blue);line-height:1.1;margin-bottom:.35rem}
+.notes{font-size:.78rem;color:#5a574e;margin-top:1.75rem;max-width:80ch}
+
+/* reserve */
+.reserve{background:linear-gradient(180deg,var(--ink),#0a0d24)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1.25rem;margin-top:2.25rem}
+.card{position:relative;display:flex;flex-direction:column;border:1px solid #262a48;background:#0b0e22;overflow:hidden}
+.card .art{position:relative;aspect-ratio:4/3;background:var(--blue);display:grid;place-items:center;overflow:hidden;isolation:isolate}
+.card .art::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);z-index:2;pointer-events:none}
+.card .art svg{width:72%;position:relative;z-index:1}
+.card .art .lbl{position:absolute;left:.7rem;top:.5rem;z-index:3;font:1.2rem var(--vt);color:#fff}
+.card .body{display:flex;flex-direction:column;gap:.55rem;padding:1.1rem 1.15rem 1.25rem;flex:1}
+.card h3{margin:0;font-family:var(--mi);font-size:1rem;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.card p{margin:0;font-size:.92rem;color:#9aa1bf}
+.card .price{font:2rem/1 var(--vt);color:var(--cyan);margin-top:auto;padding-top:.6rem}
+.card .price small{font-size:1rem;color:#7f86a6}
+.card .btn{justify-content:center;margin-top:.4rem}
+.tag{position:absolute;right:.6rem;top:.6rem;z-index:3;background:var(--mag);color:#fff;font:800 .64rem var(--ar);letter-spacing:.16em;text-transform:uppercase;padding:.3rem .5rem}
+/* VHS glitch on hover */
+.card:hover .art svg,.card:focus-within .art svg{animation:glitch .5s steps(2) infinite}
+.card:hover .art,.card:focus-within .art{animation:jit .5s steps(3) infinite}
+@keyframes glitch{
+  0%{transform:translate(0);filter:drop-shadow(3px 0 0 var(--mag)) drop-shadow(-3px 0 0 var(--cyan))}
+  33%{transform:translate(-3px,1px);clip-path:inset(12% 0 40% 0)}
+  66%{transform:translate(4px,-1px);clip-path:inset(55% 0 8% 0);filter:drop-shadow(-4px 0 0 var(--mag)) drop-shadow(4px 0 0 var(--cyan))}
+  100%{transform:translate(0);clip-path:none}}
+@keyframes jit{50%{background-position:0 2px;background-color:#0c22e6}}
+.fine-buy{font-size:.78rem;color:#6d7392;margin-top:1.5rem;max-width:80ch}
+
+/* hotline */
+.hotline{background:var(--deep);color:#fff;position:relative;overflow:hidden}
+.hotline::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);pointer-events:none}
+.hotline .wrap{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,3rem);align-items:center}
+@media (max-width:860px){.hotline .wrap{grid-template-columns:1fr}}
+.hotline .kicker{color:#ffd400}
+.number{font:clamp(2.4rem,7vw,4.4rem)/1 var(--vt);color:#fff;letter-spacing:.04em;margin:.2rem 0 .8rem}
+.phone{background:#0b0e22;border:1px solid #2a3170;padding:1rem}
+.lcd{background:#9db08a;color:#1d2a12;font:1.35rem/1.25 var(--vt);padding:.75rem .9rem;min-height:6.4rem;border:3px inset #6c7a5c;white-space:pre-wrap}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.8rem}
+.keys button{font:1.5rem var(--vt);background:#1a1f45;color:#fff;border:1px solid #39407a;padding:.55rem 0;cursor:pointer}
+.keys button:hover{background:var(--blue)}
+.keys button:active{transform:translateY(1px)}
+
+/* warranty */
+.warranty{background:var(--ink)}
+.card-form{max-width:760px;margin-inline:auto;background:var(--paper);color:#1a1a1a;padding:clamp(1.25rem,4vw,2.5rem);border:2px dashed #1a1a1a;position:relative}
+.card-form h2{font-family:var(--mi);text-transform:uppercase;color:var(--deep)}
+.card-form .kicker{color:var(--mag)}
+.card-form .stub{position:absolute;right:1rem;top:1rem;font:1rem var(--vt);color:#6a665b;text-align:right}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0 1rem}
+@media (max-width:600px){.fields{grid-template-columns:1fr}.card-form .stub{position:static;text-align:left;margin-bottom:.5rem}}
+.fields label{display:flex;flex-direction:column;gap:.3rem;font:600 .72rem var(--ar);letter-spacing:.14em;text-transform:uppercase}
+.fields .full{grid-column:1/-1}
+.fields input,.fields select{font:1.25rem var(--vt);padding:.55rem .65rem;border:0;border-bottom:2px solid #1a1a1a;background:#f6f3ea;color:#111;border-radius:0}
+.fields input:focus,.fields select:focus{outline:none;border-bottom-color:var(--mag);background:#fff}
+.check{display:flex;gap:.6rem;align-items:flex-start;font-size:.85rem;color:#3d3b35}
+.check input{margin-top:.25rem;accent-color:var(--mag)}
+.card-form .btn{color:var(--deep);margin-top:1.25rem}
+.card-form .btn:hover{background:var(--deep);color:#fff}
+.form-msg{font:1.25rem var(--vt);color:var(--deep);min-height:1.5em;margin-top:.8rem}
+.hp{position:absolute;left:-5000px}
+
+/* footer */
+footer{background:#03040a;color:#6d7392;padding:3rem 0 2.5rem;font-size:.78rem;border-top:1px solid #1a1d33}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1.5rem;align-items:flex-start;margin-bottom:1.5rem}
+footer a{color:#aab0c8}
+footer a:hover{color:var(--cyan)}
+.fine{max-width:95ch;line-height:1.6}
+.fine p{margin:.5rem 0}
+.credit{margin-top:1.5rem;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase}
+
+/* ===== TRAILER MODAL ===== */
+dialog.trailer{padding:0;border:0;background:#000;width:min(1100px,96vw);max-width:none;max-height:none;color:#fff}
+dialog.trailer::backdrop{background:rgba(0,0,10,.86)}
+.tbox{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.tbox canvas,.tbox iframe,.tbox video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tbox .osd2{position:absolute;left:4%;top:6%;z-index:3;font:clamp(1.3rem,3vw,2.2rem) var(--vt);text-shadow:2px 2px 0 #000}
+.tbox .nosig{position:absolute;inset:0;z-index:3;display:grid;place-content:center;text-align:center;font:clamp(1.4rem,4vw,2.8rem)/1.2 var(--vt);text-shadow:2px 2px 0 #000}
+.tbox .nosig small{display:block;font-size:.55em;opacity:.85;margin-top:.5rem}
+.tbox .tear{position:absolute;left:0;right:0;height:18%;z-index:2;background:linear-gradient(180deg,transparent,rgba(255,255,255,.35),transparent);mix-blend-mode:screen;animation:roll 1.2s linear infinite;pointer-events:none}
+.tclose{position:absolute;right:.5rem;top:.5rem;z-index:5;font:1.4rem var(--vt);background:rgba(0,0,0,.6);color:#fff;border:1px solid #fff;padding:.2rem .7rem;cursor:pointer}
+.tbar{display:flex;justify-content:space-between;padding:.5rem .8rem;font:1.05rem var(--vt);color:#9aa1bf;background:#05060f}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .roll{display:none}
+  .ticker .track{white-space:normal;flex-wrap:wrap;justify-content:center}
+  .ticker .track span[aria-hidden]{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="concept" role="note">CONCEPT MOCK — products, prices and specs are placeholders. Nothing here is for sale yet.</div>
+
+<nav class="top" aria-label="Primary">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Carnivision home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="6" width="30" height="20" rx="3" fill="#0a1fd6" stroke="#c9ccd8" stroke-width="2"/><circle cx="10" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="22" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="13" y="20" width="6" height="3" fill="#ff2e88"/></svg>
+      CARNIVISION
+    </a>
+    <ul>
+      <li><a href="#specs">CV-4000</a></li>
+      <li class="keep"><a href="#reserve">Reserve</a></li>
+      <li><a href="#hotline">Hotline</a></li>
+      <li><a href="#warranty">Warranty</a></li>
+      <li><a href="manual.html">Manual</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main">
+
+<!-- ===== HERO ===== -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="tv">
+      <div class="screen">
+        <div class="roll" aria-hidden="true"></div>
+        <div class="osd" aria-hidden="true">
+          <div class="tl">PLAY ▶</div>
+          <div class="tr">SP<br><span id="clock">12:00</span><span class="blink">:</span><span id="clockm">00</span></div>
+          <div class="bl">CH 03</div>
+          <div class="br" id="counter">0:00:00</div>
+        </div>
+        <div class="hero-mid">
+          <p class="sub">4K ULTRA HD VHS</p>
+          <h1 class="chrome">Carnivision</h1>
+          <p class="sub">DIGITAL&#8209;ANALOGUE HYBRID</p>
+          <div class="cta">
+            <button class="btn" type="button" id="playTrailer">▶ PLAY TRAILER</button>
+            <a class="btn hot" href="#reserve">RESERVE A UNIT</a>
+          </div>
+        </div>
+      </div>
+      <div class="tv-foot" aria-hidden="true">
+        <span>Model CV-4000 · Hi-Fi Stereo</span>
+        <span class="leds"><i class="led on"></i>REC <i class="led g"></i>POWER</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== TICKER ===== -->
+<div class="ticker" role="marquee" aria-label="Announcements">
+  <div class="track" id="ticker"></div>
+</div>
+
+<!-- ===== SPEC SHEET ===== -->
+<section class="catalog" id="specs" aria-labelledby="specs-h">
+  <div class="wrap">
+    <p class="kicker">Catalog No. CV-4000 · Page 1 of 1</p>
+    <h2 id="specs-h">The Model CV-4000</h2>
+    <p class="lede">Four thousand lines of resolution on a tape you already understand. The CV-4000 reads a standard-size cassette at a speed our engineers describe as "correct." Picture quality so sharp you will want to sit further back.</p>
+
+    <div class="sheet">
+      <figure class="deck-fig">
+        <svg viewBox="0 0 520 230" role="img" aria-labelledby="deck-t">
+          <title id="deck-t">Line drawing of the Carnivision CV-4000 deck, front view</title>
+          <defs>
+            <linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3e52"/><stop offset=".5" stop-color="#14172a"/><stop offset="1" stop-color="#2a2d3e"/></linearGradient>
+            <linearGradient id="ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#8a8fa6"/><stop offset=".52" stop-color="#2a2d3e"/><stop offset="1" stop-color="#e6e8f0"/></linearGradient>
+          </defs>
+          <rect x="10" y="40" width="500" height="150" rx="6" fill="url(#dk)" stroke="#111" stroke-width="2"/>
+          <rect x="10" y="40" width="500" height="10" fill="url(#ch)"/>
+          <rect x="140" y="78" width="240" height="34" rx="3" fill="#05060f" stroke="#555a75"/>
+          <rect x="150" y="90" width="220" height="10" fill="#111" stroke="#2a2d3e"/>
+          <rect x="30" y="72" width="88" height="46" rx="2" fill="#0b2a2a" stroke="#3ff3ff" stroke-opacity=".5"/>
+          <text x="40" y="102" fill="#3ff3ff" font-family="VT323,monospace" font-size="22">12:00</text>
+          <text x="400" y="88" fill="#c9ccd8" font-family="Michroma,sans-serif" font-size="11" letter-spacing="1">CARNIVISION</text>
+          <text x="400" y="104" fill="#ff2e88" font-family="Archivo,sans-serif" font-weight="800" font-size="9" letter-spacing="2">4K · HYBRID</text>
+          <g fill="#2a2d3e" stroke="#7d8299">
+            <rect x="140" y="138" width="34" height="18" rx="2"/><rect x="180" y="138" width="34" height="18" rx="2"/>
+            <rect x="220" y="138" width="34" height="18" rx="2"/><rect x="260" y="138" width="34" height="18" rx="2"/>
+            <rect x="300" y="138" width="34" height="18" rx="2"/><rect x="340" y="138" width="40" height="18" rx="2" fill="#5a1530" stroke="#ff2e88"/>
+          </g>
+          <g fill="#c9ccd8" font-family="Archivo,sans-serif" font-size="7" text-anchor="middle" letter-spacing="1">
+            <text x="157" y="168">REW</text><text x="197" y="168">PLAY</text><text x="237" y="168">FF</text><text x="277" y="168">STOP</text><text x="317" y="168">EJECT</text><text x="360" y="168">JUMP</text>
+          </g>
+          <circle cx="470" cy="148" r="16" fill="#14172a" stroke="url(#ch)" stroke-width="3"/>
+          <line x1="470" y1="148" x2="470" y2="135" stroke="#c9ccd8" stroke-width="2"/>
+          <text x="470" y="178" fill="#c9ccd8" font-family="Archivo,sans-serif" font-size="7" text-anchor="middle" letter-spacing="1">TRACKING</text>
+          <circle cx="45" cy="148" r="5" fill="#ff3b3b"/><text x="56" y="151" fill="#c9ccd8" font-family="Archivo,sans-serif" font-size="7" letter-spacing="1">POWER</text>
+          <rect x="40" y="190" width="16" height="10" fill="#111"/><rect x="464" y="190" width="16" height="10" fill="#111"/>
+          <g stroke="#1a1a1a" stroke-width="1" fill="none"><path d="M360 156 L360 214 L300 214"/><path d="M470 120 L470 24 L420 24"/></g>
+          <g fill="#1a1a1a" font-family="Archivo,sans-serif" font-size="9" font-weight="600" letter-spacing="1">
+            <text x="130" y="218">JUMP KEY (DO NOT PRESS)</text><text x="300" y="20">AUTO-TRACKING, MOSTLY</text>
+          </g>
+        </svg>
+        <figcaption><span>Fig. 1 — CV-4000, front</span><span>Actual unit may differ</span></figcaption>
+      </figure>
+
+      <table class="specs">
+        <caption>Specifications</caption>
+        <tbody>
+          <tr><th scope="row">Format</th><td>Carnivision 4K Ultra HD VHS (digital-analogue hybrid)</td></tr>
+          <tr><th scope="row">Resolution</th><td>2160 lines, analogue-equivalent<sup>1</sup></td></tr>
+          <tr><th scope="row">Heads</th><td>4 video, 2 Hi-Fi audio, 1 proprietary<sup>2</sup></td></tr>
+          <tr><th scope="row">Tape speed</th><td>SP / LP / XP (eXtra Present)</td></tr>
+          <tr><th scope="row">Tracking</th><td>Automatic. Manual dial provided for peace of mind.</td></tr>
+          <tr><th scope="row">Audio</th><td>Hi-Fi stereo, 20 Hz – 20 kHz, plus one frequency you will feel</td></tr>
+          <tr><th scope="row">Inputs</th><td>RF · Composite · HDMI · "Port C"<sup>3</sup></td></tr>
+          <tr><th scope="row">Power</th><td>120 V AC, 60 Hz. Draws more at night.</td></tr>
+          <tr><th scope="row">Weight</th><td>4.2 kg (9.3 lb), varies by location</td></tr>
+          <tr><th scope="row">Warranty</th><td>Lifetime<sup>4</sup></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callouts">
+      <div class="callout"><b>4×</b>The resolution of the format you're thinking of.</div>
+      <div class="callout"><b>0 sec</b>Rewind time. The tape is already where you need it.</div>
+      <div class="callout"><b>1</b>Button you will never need. Labelled for your safety.</div>
+    </div>
+
+    <p class="notes"><sup>1</sup> Measured internally. <sup>2</sup> Function classified pending review. <sup>3</sup> Do not connect anything to Port C. <sup>4</sup> Lifetime of the unit, as determined by the unit.</p>
+  </div>
+</section>
+
+<!-- ===== RESERVE ===== -->
+<section class="reserve" id="reserve" aria-labelledby="reserve-h">
+  <div class="wrap">
+    <p class="kicker">Limited first pressing</p>
+    <h2 id="reserve-h" class="chrome">Reserve a unit</h2>
+    <p class="lede">Supply is limited by physics. Secure yours now and an operator will be in touch. Real items, real shipping: the film, the merch and a seat at the premiere.</p>
+    <div class="cards" id="cards"></div>
+    <p class="fine-buy">Carnivision is a fictional format from the film <em>INTER-STATE</em> (2025). Purchases are for the items exactly as described on each card: the film, merchandise or event tickets. Checkout is handled securely by Stripe.</p>
+  </div>
+</section>
+
+<!-- ===== HOTLINE ===== -->
+<section class="hotline" id="hotline" aria-labelledby="hotline-h">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Customer Assurance Line</p>
+      <h2 id="hotline-h" class="chrome">Operators are standing by</h2>
+      <p class="number" aria-label="1 800 CARNIVISION">1-800-CARNIVISION</p>
+      <p>Lines are open 24 hours a day, including the hours you don't remember. For faster service, use the automated menu.</p>
+      <p style="font-size:.78rem;color:#9aa1e0">Not a real phone number. Please do not call it. Something might answer.</p>
+    </div>
+    <div class="phone">
+      <div class="lcd" id="lcd" aria-live="polite">THANK YOU FOR CALLING CARNIVISION.
+PRESS A NUMBER TO CONTINUE.</div>
+      <div class="keys" id="keys" aria-label="Automated menu keypad"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WARRANTY ===== -->
+<section class="warranty" id="warranty" aria-labelledby="warranty-h">
+  <div class="wrap">
+    <form class="card-form" id="warrantyForm" novalidate>
+      <div class="stub">FORM CV-W1<br>KEEP THIS PORTION</div>
+      <p class="kicker">Return within 10 days of purchase</p>
+      <h2 id="warranty-h">Warranty registration</h2>
+      <p>Register to be notified of premiere dates, new pressings and recalls. We will never share your information with anyone you know.</p>
+      <div class="fields">
+        <label>Name<input name="name" autocomplete="name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>ZIP / Postcode<input name="zip" autocomplete="postal-code" inputmode="text"></label>
+        <label>Where did you see Carnivision?
+          <select name="source">
+            <option>At a screening of INTER-STATE</option>
+            <option>On television, late</option>
+            <option>Instagram</option>
+            <option>A friend told me</option>
+            <option>I was already here</option>
+          </select>
+        </label>
+        <input class="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </div>
+      <label class="check"><input type="checkbox" name="consent" required> I agree to receive occasional email transmissions about INTER-STATE and Carnivision. Unsubscribe any time.</label>
+      <button class="btn" type="submit">SUBMIT REGISTRATION</button>
+      <p class="form-msg" id="formMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <a class="brand" href="#top">CARNIVISION</a>
+      <div>
+        <a href="https://www.instagram.com/interstatefilm/" rel="noopener" target="_blank">Instagram @interstatefilm</a> ·
+        <a href="manual.html">Owner's manual</a> ·
+        <a href="#warranty">Warranty</a>
+      </div>
+    </div>
+    <div class="fine">
+      <p>Carnivision™ and the CV-4000 are fictional products that appear in <em>INTER-STATE</em> (2025), a film by Sam Gorman. No Carnivision hardware is sold on this site. Any resemblance to real teleportation services is the viewer's responsibility.</p>
+      <p>Do not operate while crossing state lines. Do not look directly at the tape. Keep out of reach of children, pets and earlier versions of yourself. Results not typical. Picture simulated. Tracking may vary. Be kind, rewind.</p>
+    </div>
+    <p class="credit">© <span id="yr">2025</span> INTER-STATE · Site by <a href="https://3eascortex.com" rel="noopener">3EAS CORTEX</a></p>
+  </div>
+</footer>
+
+<!-- ===== TRAILER MODAL ===== -->
+<dialog class="trailer" id="trailer" aria-label="INTER-STATE trailer">
+  <div class="tbox" id="tbox">
+    <canvas id="static" aria-hidden="true"></canvas>
+    <div class="tear" aria-hidden="true"></div>
+    <div class="osd2" id="tosd">PLAY ▶</div>
+    <button class="tclose" type="button" id="tclose" aria-label="Close trailer">STOP ■</button>
+  </div>
+  <div class="tbar"><span>INTER-STATE — OFFICIAL TRAILER</span><span id="tcount">0:00:00</span></div>
+</dialog>
+
+<script>
+/* ============================================================
+   CONFIG — the only part you should need to touch at launch
+   ============================================================ */
+
+// Trailer. type: 'youtube' (id = 11-char id) | 'vimeo' (id = number) | 'mp4' (src = /path.mp4) | '' (no trailer yet)
+const TRAILER = { type: '', id: '', src: '' };
+
+// Warranty form. Paste a Formspree / Buttondown endpoint here. Empty = demo mode (no data leaves the page).
+const FORM_ENDPOINT = '';
+
+// Products. `link` = Stripe Payment Link URL. Empty link = button shows "lines open soon".
+const items = [
+  { id:'tape',   name:'INTER-STATE on Carnivision', desc:'The feature film on a Carnivision-branded collector cassette, sleeve and all. Plays on any VHS deck.', price:'$40', note:'+ shipping', tag:'First pressing', link:'', art:'tape' },
+  { id:'tee',    name:'CV-4000 Staff Tee',         desc:'Customer Assurance department uniform. Heavyweight cotton, screen-printed chrome logo.',               price:'$35', note:'S–XXL',     tag:'',              link:'', art:'tee'  },
+  { id:'ticket', name:'Premiere Admission',        desc:'One seat at an INTER-STATE screening. Date and venue on your ticket. Doors before the tracking roll.', price:'$15', note:'per seat',  tag:'Limited',       link:'', art:'ticket' }
+];
+
+const TICKER = [
+  'Operators are standing by',
+  '4K Ultra HD on the tape you already own*',
+  'Now in Hi-Fi stereo',
+  'Rewind time: zero',
+  'As seen in INTER-STATE',
+  'From the people who brought you instant travel',
+  'Do not press JUMP',
+  'Reserve a unit today',
+  'Be kind, rewind'
+];
+
+/* ============================================================ */
+const $ = s => document.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#yr').textContent = Math.max(2025, new Date().getFullYear());
+
+// ticker — duplicated once for a seamless loop
+(function(){
+  const t = $('#ticker');
+  const html = TICKER.map(s => `<span>${s}</span>`).join('');
+  t.innerHTML = html + TICKER.map(s => `<span aria-hidden="true">${s}</span>`).join('');
+})();
+
+// OSD clock + tape counter
+(function(){
+  const pad = n => String(n).padStart(2,'0');
+  const t0 = Date.now();
+  function fmt(ms){ const s = Math.floor(ms/1000); return `${Math.floor(s/3600)}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`; }
+  function tick(){
+    const d = new Date(); let h = d.getHours() % 12 || 12;
+    $('#clock').textContent = h; $('#clockm').textContent = pad(d.getMinutes());
+    $('#counter').textContent = fmt(Date.now() - t0);
+  }
+  tick(); setInterval(tick, 1000);
+})();
+
+// product cards
+const ART = {
+  tape: `<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="4" y="8" width="192" height="104" rx="6" fill="#111" stroke="#c9ccd8" stroke-width="3"/><rect x="24" y="20" width="152" height="40" fill="#e9e6dc"/><text x="100" y="38" text-anchor="middle" font-family="Michroma,sans-serif" font-size="11" fill="#06128a">CARNIVISION</text><text x="100" y="53" text-anchor="middle" font-family="VT323,monospace" font-size="13" fill="#ff2e88">INTER-STATE · 4K</text><rect x="50" y="70" width="100" height="30" rx="3" fill="#05060f" stroke="#555a75"/><circle cx="72" cy="85" r="10" fill="none" stroke="#fff" stroke-width="3"/><circle cx="128" cy="85" r="10" fill="none" stroke="#fff" stroke-width="3"/></svg>`,
+  tee: `<svg viewBox="0 0 200 160" aria-hidden="true"><path d="M60 14 L40 22 L8 46 L26 74 L44 62 L44 150 L156 150 L156 62 L174 74 L192 46 L160 22 L140 14 Q100 38 60 14Z" fill="#05060f" stroke="#c9ccd8" stroke-width="3"/><text x="100" y="80" text-anchor="middle" font-family="Michroma,sans-serif" font-size="12" fill="#c9ccd8">CARNIVISION</text><text x="100" y="98" text-anchor="middle" font-family="VT323,monospace" font-size="14" fill="#3ff3ff">CUSTOMER ASSURANCE</text></svg>`,
+  ticket: `<svg viewBox="0 0 200 110" aria-hidden="true"><path d="M6 10 H194 V40 A15 15 0 0 0 194 70 V100 H6 V70 A15 15 0 0 0 6 40Z" fill="#e9e6dc" stroke="#05060f" stroke-width="3"/><line x1="150" y1="14" x2="150" y2="96" stroke="#05060f" stroke-dasharray="4 4"/><text x="78" y="44" text-anchor="middle" font-family="Michroma,sans-serif" font-size="11" fill="#06128a">INTER-STATE</text><text x="78" y="64" text-anchor="middle" font-family="VT323,monospace" font-size="16" fill="#ff2e88">ADMIT ONE</text><text x="78" y="82" text-anchor="middle" font-family="VT323,monospace" font-size="12" fill="#05060f">SEAT ASSIGNED ON ARRIVAL</text><text x="172" y="60" text-anchor="middle" font-family="VT323,monospace" font-size="14" fill="#05060f" transform="rotate(-90 172 56)">No. 0001</text></svg>`
+};
+(function(){
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  $('#cards').innerHTML = items.map((it, i) => {
+    const live = /^https:\/\/(buy\.stripe\.com|checkout\.stripe\.com)\//.test(it.link);
+    const btn = live
+      ? `<a class="btn hot" href="${esc(it.link)}" rel="noopener">RESERVE ▶</a>`
+      : `<span class="btn" aria-disabled="true">LINES OPEN SOON</span>`;
+    return `<article class="card" aria-labelledby="c-${it.id}">
+      <div class="art"><span class="lbl">CH ${String(i+3).padStart(2,'0')}</span>${it.tag ? `<span class="tag">${esc(it.tag)}</span>` : ''}${ART[it.art] || ''}</div>
+      <div class="body">
+        <h3 id="c-${it.id}">${esc(it.name)}</h3>
+        <p>${esc(it.desc)}</p>
+        <div class="price">${esc(it.price)} <small>${esc(it.note)}</small></div>
+        ${btn}
+      </div>
+    </article>`;
+  }).join('');
+})();
+
+// hotline IVR
+(function(){
+  const lcd = $('#lcd');
+  const MENU = {
+    '1':'FOR NEW RESERVATIONS, SCROLL UP.\nAN OPERATOR HAS ALREADY\nBEEN NOTIFIED.',
+    '2':'TRACKING ISSUES ARE NORMAL\nDURING THE FIRST 30 DAYS.\nYOUR EYES WILL ADJUST.',
+    '3':'IF YOUR UNIT HAS ARRIVED\nBEFORE YOU ORDERED IT,\nPLEASE DO NOT OPEN THE BOX.',
+    '4':'RETURNS ARE ACCEPTED AT\nTHE LOCATION YOU WERE IN\nAT THE TIME OF PURCHASE.',
+    '5':'WARRANTY REGISTRATION IS\nBELOW. IT IS VOLUNTARY.\nMOSTLY.',
+    '6':'YOU HAVE REACHED THE\nDEPARTMENT OF PORT C.\nPLEASE HANG UP.',
+    '7':'OUR ENGINEERS ARE NOT\nAVAILABLE FOR COMMENT.',
+    '8':'THIS OPTION HAS BEEN\nDISCONTINUED IN YOUR STATE.',
+    '9':'PLEASE HOLD.\n...\n...STILL HOLDING.',
+    '*':'RETURNING TO MAIN MENU.',
+    '0':'ALL OPERATORS ARE STANDING BY.\nNONE ARE AVAILABLE.\nYOUR CALL IS IMPORTANT.',
+    '#':'THANK YOU FOR CALLING\nCARNIVISION.\nBE KIND, REWIND.'
+  };
+  const keys = ['1','2','3','4','5','6','7','8','9','*','0','#'];
+  $('#keys').innerHTML = keys.map(k => `<button type="button" data-k="${k}" aria-label="Press ${k}">${k}</button>`).join('');
+  let ac;
+  $('#keys').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    lcd.textContent = MENU[b.dataset.k];
+    try { // short DTMF-ish beep
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = 697 + keys.indexOf(b.dataset.k) * 37; g.gain.value = .05;
+      o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .09);
+    } catch(_) {}
+  });
+})();
+
+// warranty form
+(function(){
+  const f = $('#warrantyForm'), msg = $('#formMsg');
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const el = f.elements;
+    if (el._gotcha.value) return;
+    if (!el.name.value.trim() || !el.email.value || !el.email.validity.valid || !el.consent.checked) {
+      msg.textContent = 'FORM INCOMPLETE. PLEASE CHECK NAME, EMAIL AND CONSENT BOX.'; return;
+    }
+    if (!FORM_ENDPOINT) { msg.textContent = 'DEMO MODE: REGISTRATION NOT SENT. LINES OPEN SOON.'; return; }
+    msg.textContent = 'TRANSMITTING…';
+    try {
+      const r = await fetch(FORM_ENDPOINT, { method:'POST', body:new FormData(f), headers:{ Accept:'application/json' } });
+      if (!r.ok) throw 0;
+      f.reset(); msg.textContent = 'REGISTRATION RECEIVED. YOUR UNIT HAS BEEN NOTIFIED.';
+    } catch(_) { msg.textContent = 'SIGNAL LOST. PLEASE TRY AGAIN.'; }
+  });
+})();
+
+// trailer modal: static/tracking intro, then the real embed
+(function(){
+  const dlg = $('#trailer'), box = $('#tbox'), cv = $('#static'), osd = $('#tosd');
+  const ctx = cv.getContext('2d');
+  let raf, timer, player, cnt, t0;
+  function noise(){
+    const w = cv.width = 320, h = cv.height = 180;
+    const img = ctx.createImageData(w, h), d = img.data;
+    (function frame(){
+      for (let i = 0; i < d.length; i += 4){ const v = Math.random()*255|0; d[i]=d[i+1]=d[i+2]=v; d[i+3]=255; }
+      ctx.putImageData(img, 0, 0);
+      if (!reduce) raf = requestAnimationFrame(frame);
+    })();
+  }
+  function embed(){
+    const t = TRAILER;
+    if (t.type === 'youtube' && t.id) return `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(t.id)}?autoplay=1&rel=0&modestbranding=1" title="INTER-STATE trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    if (t.type === 'vimeo' && t.id) return `<iframe src="https://player.vimeo.com/video/${encodeURIComponent(t.id)}?autoplay=1&title=0&byline=0" title="INTER-STATE trailer" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    if (t.type === 'mp4' && t.src) return `<video src="${t.src}" controls autoplay playsinline></video>`;
+    return '';
+  }
+  function open(){
+    noise(); osd.textContent = 'PLAY ▶'; t0 = Date.now();
+    cnt = setInterval(() => { const s = Math.floor((Date.now()-t0)/1000); $('#tcount').textContent = `0:${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }, 500);
+    dlg.showModal();
+    timer = setTimeout(() => {
+      const html = embed();
+      if (html) {
+        cancelAnimationFrame(raf);
+        player = document.createElement('div'); player.innerHTML = html; player = player.firstElementChild;
+        box.insertBefore(player, osd); osd.textContent = ''; box.querySelector('.tear').hidden = true;
+      } else {
+        const n = document.createElement('div'); n.className = 'nosig';
+        n.innerHTML = 'NO SIGNAL<small>TRAILER TRANSMISSION PENDING · CHECK BACK SOON</small>';
+        box.appendChild(n); player = n;
+      }
+    }, reduce ? 200 : 1600);
+  }
+  function close(){
+    clearTimeout(timer); clearInterval(cnt); cancelAnimationFrame(raf);
+    if (player) { player.remove(); player = null; }
+    box.querySelector('.tear').hidden = false;
+    if (dlg.open) dlg.close();
+  }
+  $('#playTrailer').addEventListener('click', open);
+  $('#tclose').addEventListener('click', close);
+  dlg.addEventListener('close', close);
+  dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+})();
+</script>
+</body>
+</html>
