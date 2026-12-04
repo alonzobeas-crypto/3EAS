@@ -4,6 +4,8 @@
 // Without the password the source can't be read, even on GitHub.
 //
 //   PAGE_PASSWORD='…' node scripts/lock-page.mjs <in.html> <out.html> [--title "Shown on the gate"]
+//   … --watermark "DEMO · 3EAS CORTEX"   tiles that text over the page (inside the encryption, so it can't be
+//     stripped from the public file). Re-locking replaces an earlier watermark instead of stacking it.
 //   PAGE_PASSWORD='…' node scripts/lock-page.mjs --unlock <locked.html> <out.html>   (get the editable source back)
 //
 // One password per folder: the gate keeps it in sessionStorage (this tab only), so every locked page
@@ -31,11 +33,19 @@ if (process.argv.includes('--unlock')) {
   } catch { console.error('wrong password'); process.exit(1); }
   console.log(`unlocked ${inp} -> ${out}`); process.exit(0);
 }
+let html = readFileSync(inp, 'utf8').replace(/\n?<!--wm-->[\s\S]*?<!--\/wm-->/g, '');
+const wi = process.argv.indexOf('--watermark');
+if (wi > 0) {
+  const t = process.argv[wi + 1].replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+  const tile = `<svg xmlns='http://www.w3.org/2000/svg' width='480' height='280'><text x='240' y='150' transform='rotate(-24 240 140)' font-family='VT323,monospace' font-size='26' letter-spacing='4' text-anchor='middle' fill='rgba(255,255,255,.13)' stroke='rgba(0,0,0,.13)' stroke-width='1'>${t}</text></svg>`;
+  const wm = `\n<!--wm--><div aria-hidden="true" style="position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:url(&quot;data:image/svg+xml,${encodeURIComponent(tile)}&quot;) 0 0/480px 280px repeat"></div><div role="note" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;pointer-events:none;font:18px/1 VT323,ui-monospace,monospace;letter-spacing:.08em;color:#fff;background:rgba(5,6,15,.82);border:1px solid #ff2e88;padding:6px 10px">${t}</div><!--/wm-->\n`;
+  html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, wm + '</body>') : html + wm;
+}
 const salt = crypto.getRandomValues(new Uint8Array(16));
 const iv = crypto.getRandomValues(new Uint8Array(12));
 const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
 const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
-const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(readFileSync(inp, 'utf8'))));
+const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(html)));
 const b64 = u => Buffer.from(u).toString('base64');
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
