@@ -69,5 +69,10 @@ Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-m
 - While the takeover is up the page under it is `visibility:hidden` (`html.tui-gone`) and its videos are paused.
 - Measure before/after with old and new served side by side (A/B in one browser session); single runs are noisy.
 
+## Locked client previews
+`carnivision/` is a password-locked client preview at 3eascortex.com/carnivision/. Its HTML is AES-encrypted by
+`scripts/lock-page.mjs` because this repo is public. Never commit a client's readable source or the password here;
+the source lives in the client's own private repo. See `carnivision/README.md`.
+
 ## Ticker names
 Adding a person to the ticker uses the `linaje` skill (`.claude/skills/linaje/`).

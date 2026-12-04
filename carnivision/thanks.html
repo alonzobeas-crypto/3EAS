@@ -3,54 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transaction recorded — CARNIVISION</title>
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex,nofollow">
+<meta name="author" content="3EAS CORTEX · 3eascortex.com">
+<!-- Designed & built by 3EAS CORTEX · https://3eascortex.com · © 2026 -->
+<title>STANDBY</title>
 <meta name="theme-color" content="#0a1fd6">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:#0a1fd6;color:#fff;font:1.4rem/1.35 'VT323',monospace;display:grid;place-items:center;overflow:hidden;
-  text-shadow:2px 2px 0 rgba(0,0,0,.35)}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,20,.6) 100%)}
-.osd{position:fixed;top:1.2rem;left:1.5rem;font-size:2rem}
-.osd.r{left:auto;right:1.5rem}
-main{max-width:34rem;padding:2rem 1.5rem;text-align:left}
-h1{font:normal clamp(2rem,7vw,3.4rem)/1 'VT323',monospace;margin:0 0 1rem}
-p{margin:.4rem 0}
-.cancel{display:none}
-body.is-cancel .ok{display:none}
-body.is-cancel .cancel{display:block}
-a{color:#fff;display:inline-block;margin-top:1.5rem;border:2px solid #fff;padding:.3rem .9rem;text-decoration:none}
-a:hover,a:focus-visible{background:#fff;color:#0a1fd6;outline:none}
-.fine{font:.75rem/1.5 'Archivo',sans-serif;opacity:.75;margin-top:2rem}
+body{margin:0;background:#0a1fd6;color:#fff;font:24px/1.3 VT323,ui-monospace,monospace;display:grid;place-items:center;text-shadow:2px 2px 0 #0006;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0003 0 2px,transparent 2px 4px);z-index:2}
+body::after{content:"";position:fixed;left:0;right:0;height:14%;pointer-events:none;background:linear-gradient(#fff0,#ffffff30 40%,#ffffff10 60%,#fff0);animation:roll 5s linear infinite;z-index:1}
+@keyframes roll{from{top:-15%}to{top:105%}}
+.osd{position:fixed;top:5vh;font-size:clamp(22px,4vw,34px)}.l{left:6vw}.r{right:6vw}
+form{position:relative;z-index:3;width:min(440px,88vw)}
+h1{font:inherit;font-size:clamp(30px,6vw,46px);margin:0 0 18px;letter-spacing:.04em}
+label{display:block;margin-bottom:8px}
+input{width:100%;font:inherit;font-size:30px;letter-spacing:.2em;padding:6px 12px;background:#06128a;color:#fff;border:2px solid #fff;border-radius:0}
+input:focus{outline:3px solid #3ff3ff;outline-offset:2px}
+button{margin-top:14px;font:inherit;font-size:26px;padding:6px 20px;background:transparent;color:#fff;border:2px solid #fff;cursor:pointer}
+button:hover,button:focus-visible{background:#fff;color:#0a1fd6;outline:none}
+#m{min-height:1.4em;margin-top:12px;color:#ffd400}
+@media (prefers-reduced-motion:reduce){body::after{animation:none;display:none}}
 </style>
 </head>
 <body>
-<div class="osd" aria-hidden="true">STOP ■</div>
-<div class="osd r" aria-hidden="true">0:00:00</div>
-<main>
-  <div class="ok">
-    <h1>TRANSACTION RECORDED.</h1>
-    <p>THANK YOU FOR YOUR RESERVATION.</p>
-    <p>A RECEIPT HAS BEEN SENT TO YOUR EMAIL.</p>
-    <p>AN OPERATOR WILL BE IN TOUCH ABOUT SHIPPING OR YOUR SEAT.</p>
-  </div>
-  <div class="cancel">
-    <h1>TRANSMISSION ABORTED.</h1>
-    <p>NO CHARGE WAS MADE.</p>
-    <p>YOUR UNIT WILL WAIT. FOR NOW.</p>
-  </div>
-  <a href="./">◀◀ REWIND TO START</a>
-  <p class="fine">Carnivision is a fictional format from the film INTER-STATE. Your purchase is for the item exactly as described at checkout. Questions about an order: reply to your Stripe receipt.</p>
-</main>
+<div class="osd l" aria-hidden="true">STOP ■</div><div class="osd r" aria-hidden="true">CH 03</div>
+<form id="f" autocomplete="off">
+  <h1>CARNIVISION · CLIENT PREVIEW</h1>
+  <label for="p">ENTER ACCESS CODE</label>
+  <input id="p" type="password" autocomplete="current-password" autofocus required>
+  <button type="submit">ENTER ▶</button>
+  <div id="m" role="status"></div>
+</form>
 <script>
-// Stripe cancel redirect → /thanks.html?cancel=1
-if (new URLSearchParams(location.search).has('cancel')) document.body.classList.add('is-cancel');
+(()=>{
+const D={s:"ufHDHg1irchz6yz13XMEqw==",i:"lG7aq0MKOFMB3YJt",c:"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",n:600000},K='lock:'+location.pathname.replace(/[^/]*$/,'');
+const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function open(pw){
+  const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(D.s),iterations:D.n,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['decrypt']);
+  const h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(D.i)},k,u(D.c)));
+  try{sessionStorage.setItem(K,pw)}catch(_){}
+  document.open();document.write(h);document.close();
+}
+const f=document.getElementById('f'),p=document.getElementById('p'),m=document.getElementById('m');
+const saved=(()=>{try{return sessionStorage.getItem(K)}catch(_){return null}})();
+if(saved)open(saved).catch(()=>{try{sessionStorage.removeItem(K)}catch(_){}});
+f.addEventListener('submit',async e=>{
+  e.preventDefault();m.textContent='TRACKING…';
+  try{await open(p.value)}catch(_){m.textContent='ACCESS DENIED. CHECK CODE.';p.select()}
+});
+})();
 </script>
 </body>
 </html>
