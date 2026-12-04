@@ -37,8 +37,8 @@ let html = readFileSync(inp, 'utf8').replace(/\n?<!--wm-->[\s\S]*?<!--\/wm-->/g,
 const wi = process.argv.indexOf('--watermark');
 if (wi > 0) {
   const t = process.argv[wi + 1].replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
-  const tile = `<svg xmlns='http://www.w3.org/2000/svg' width='480' height='280'><text x='240' y='150' transform='rotate(-24 240 140)' font-family='VT323,monospace' font-size='26' letter-spacing='4' text-anchor='middle' fill='rgba(255,255,255,.13)' stroke='rgba(0,0,0,.13)' stroke-width='1'>${t}</text></svg>`;
-  const wm = `\n<!--wm--><div aria-hidden="true" style="position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:url(&quot;data:image/svg+xml,${encodeURIComponent(tile)}&quot;) 0 0/480px 280px repeat"></div><div role="note" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;pointer-events:none;font:18px/1 VT323,ui-monospace,monospace;letter-spacing:.08em;color:#fff;background:rgba(5,6,15,.82);border:1px solid #ff2e88;padding:6px 10px">${t}</div><!--/wm-->\n`;
+  const tile = `<svg xmlns='http://www.w3.org/2000/svg' width='760' height='460'><text x='380' y='240' transform='rotate(-24 380 230)' font-family='VT323,monospace' font-size='26' letter-spacing='4' text-anchor='middle' fill='rgba(255,255,255,.08)' stroke='rgba(0,0,0,.08)' stroke-width='1'>${t}</text></svg>`;
+  const wm = `\n<!--wm--><div aria-hidden="true" style="position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:url(&quot;data:image/svg+xml,${encodeURIComponent(tile)}&quot;) 0 0/760px 460px repeat"></div><div role="note" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;pointer-events:none;font:18px/1 VT323,ui-monospace,monospace;letter-spacing:.08em;color:#fff;background:rgba(5,6,15,.82);border:1px solid #ff2e88;padding:6px 10px">${t}</div><!--/wm-->\n`;
   html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, wm + '</body>') : html + wm;
 }
 const salt = crypto.getRandomValues(new Uint8Array(16));
