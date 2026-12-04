@@ -1,7 +1,7 @@
 # CARNIVISION — 4kvhs.com
 
 Static site for Carnivision, the fictional 4K Ultra HD VHS format from Sam Gorman's *INTER-STATE* (2025).
-No build step, no framework. GitHub Pages–ready: `CNAME` (4kvhs.com) and `.nojekyll` are in place.
+No build step, no framework. Hosted on Cloudflare Pages (free), deployed from the private GitHub repo `carnivision`.
 
 | File | What |
 |---|---|
@@ -23,10 +23,14 @@ Preview: `python3 -m http.server 8080` in this folder.
 3. Email: wire the warranty form (Formspree / Buttondown)
 4. Real products, prices, dates, credits, @interstatefilm link
 5. Remove the yellow `.mock` banner; update the Reserve intro line and the form's `<small>` mock notes
-6. Hosting: own repo → GitHub Pages → DNS at the registrar:
-   - `A` @ → 185.199.108.153 / .109.153 / .110.153 / .111.153
-   - `CNAME` www → `<github-user>.github.io`
-   - Enforce HTTPS. Cancel Squarespace only after 4kvhs.com resolves to the new site.
+6. Hosting (Cloudflare Pages):
+   - Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick `carnivision`
+   - Build command: *(none)* · Build output directory: `/` · Production branch: `main`
+   - Every push to `main` deploys; other branches get preview URLs.
+   - Custom domains → add `4kvhs.com` and `www.4kvhs.com`. Easiest if the domain's DNS is moved to Cloudflare
+     (add site → change nameservers at the registrar); HTTPS is automatic.
+   - Cancel Squarespace only after 4kvhs.com serves the new site. If the domain is *registered* at Squarespace,
+     transfer it out (or just repoint nameservers) before the subscription ends.
 
 ## Rule
 Never sell Carnivision hardware. Checkout items are the film, merch and tickets only.
