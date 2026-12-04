@@ -4,6 +4,7 @@
 // Without the password the source can't be read, even on GitHub.
 //
 //   PAGE_PASSWORD='…' node scripts/lock-page.mjs <in.html> <out.html> [--title "Shown on the gate"]
+//   PAGE_PASSWORD='…' node scripts/lock-page.mjs --unlock <locked.html> <out.html>   (get the editable source back)
 //
 // One password per folder: the gate keeps it in sessionStorage (this tab only), so every locked page
 // in the same folder opens without asking again.
@@ -18,6 +19,18 @@ if (!inp || !out || !pw) { console.error('usage: PAGE_PASSWORD=… node scripts/
 
 const ITER = 600000;
 const enc = new TextEncoder();
+if (process.argv.includes('--unlock')) {
+  const L = readFileSync(inp, 'utf8');
+  const g = k => L.match(new RegExp(k + ':"([^"]+)"'))[1];
+  const n = +L.match(/,n:(\d+)\}/)[1];
+  const fromB64 = s => new Uint8Array(Buffer.from(s, 'base64'));
+  const b = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: fromB64(g('s')), iterations: n, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  try {
+    writeFileSync(out, new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(g('i')) }, k, fromB64(g('c')))));
+  } catch { console.error('wrong password'); process.exit(1); }
+  console.log(`unlocked ${inp} -> ${out}`); process.exit(0);
+}
 const salt = crypto.getRandomValues(new Uint8Array(16));
 const iv = crypto.getRandomValues(new Uint8Array(12));
 const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);

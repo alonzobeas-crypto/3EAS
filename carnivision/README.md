@@ -1,12 +1,14 @@
-# carnivision/ (locked client preview)
+# carnivision/ (locked demo)
 
-Every `.html` here is encrypted. Only ciphertext is in this public repo. The readable source lives in the private
-`carnivision` repo (deployed to 4kvhs.com via Cloudflare Pages).
+Password-locked demo of a Carnivision site (the fictional 4K VHS format from Sam Gorman's *INTER-STATE*),
+at 3eascortex.com/carnivision/. Not a live store: no checkout, nothing is sold.
 
-Rebuild after changing the source:
+Every `.html` here is AES-encrypted. This repo is public, so the readable source is never committed;
+the locked files *are* the stored copy. To edit:
 
-    for f in index manual thanks; do
-      PAGE_PASSWORD='…' node scripts/lock-page.mjs <src>/$f.html carnivision/$f.html --title "CARNIVISION · CLIENT PREVIEW"
-    done
+    S=/tmp/cv && mkdir -p $S
+    for f in index manual thanks; do PAGE_PASSWORD='…' node scripts/lock-page.mjs --unlock carnivision/$f.html $S/$f.html; done
+    cp carnivision/favicon.svg carnivision/og.jpg $S/   # then edit $S/*.html, preview: (cd $S && python3 -m http.server)
+    for f in index manual thanks; do PAGE_PASSWORD='…' node scripts/lock-page.mjs $S/$f.html carnivision/$f.html --title "CARNIVISION · CLIENT PREVIEW"; done
 
-Never commit the readable source or the password here.
+Never commit the unlocked files or the password.
