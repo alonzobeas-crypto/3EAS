@@ -16,7 +16,7 @@ import { webcrypto as crypto } from 'node:crypto';
 const [inp, out] = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const ti = process.argv.indexOf('--title');
 const title = ti > 0 ? process.argv[ti + 1] : 'ACCESS CODE REQUIRED';
-const pw = process.env.PAGE_PASSWORD;
+const pw = (process.env.PAGE_PASSWORD || '').trim().toLowerCase(); // the gate lowercases what's typed (phone keyboards capitalise)
 if (!inp || !out || !pw) { console.error('usage: PAGE_PASSWORD=… node scripts/lock-page.mjs in.html out.html [--title …]'); process.exit(1); }
 
 const ITER = 600000;
@@ -87,7 +87,7 @@ button:hover,button:focus-visible{background:#fff;color:#0a1fd6;outline:none}
 <form id="f" autocomplete="off">
   <h1>${esc(title)}</h1>
   <label for="p">ENTER ACCESS CODE</label>
-  <input id="p" type="password" autocomplete="current-password" autofocus required>
+  <input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus required>
   <button type="submit">ENTER ▶</button>
   <div id="m" role="status"></div>
 </form>
@@ -107,7 +107,7 @@ const saved=(()=>{try{return sessionStorage.getItem(K)}catch(_){return null}})()
 if(saved)open(saved).catch(()=>{try{sessionStorage.removeItem(K)}catch(_){}});
 f.addEventListener('submit',async e=>{
   e.preventDefault();m.textContent='TRACKING…';
-  try{await open(p.value)}catch(_){m.textContent='ACCESS DENIED. CHECK CODE.';p.select()}
+  try{await open(p.value.trim().toLowerCase())}catch(_){m.textContent='ACCESS DENIED. CHECK CODE.';p.select()}
 });
 })();
 </script>
