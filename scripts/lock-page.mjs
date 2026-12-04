@@ -138,7 +138,7 @@ const saved=get(K);
 if(saved&&(!NDA||get(K+':who')))open(saved).catch(()=>{try{sessionStorage.removeItem(K)}catch(_){}});
 f.addEventListener('submit',async e=>{
   e.preventDefault();
-  if(NDA){const nm=document.getElementById('nm').value.trim().replace(/\s+/g,' ');
+  if(NDA){const nm=document.getElementById('nm').value.trim().replace(/\\s+/g,' ');
     if(nm.length<2){m.textContent='ENTER YOUR FULL NAME.';document.getElementById('nm').focus();return}
     if(!document.getElementById('ok').checked){m.textContent='YOU MUST AGREE TO THE TERMS.';return}
     const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
