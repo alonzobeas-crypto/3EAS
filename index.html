@@ -3539,7 +3539,8 @@ function particleFilm(O){
     if(vid){if(!vid.src.endsWith(src))vid.src=src;return vid}
     vid=document.createElement('video');vid.src=src;vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');vid.preload='auto';
     // kept in the page (tiny, transparent) so mobile browsers keep decoding frames
-    vid.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
+    // (iOS pauses video it judges invisible, so it's a real 64px box, just behind the page background)
+    vid.style.cssText='position:fixed;left:0;bottom:0;width:64px;height:40px;opacity:.02;pointer-events:none;z-index:-1';
     document.body.appendChild(vid);return vid;
   }
   async function film(k){
@@ -3547,7 +3548,15 @@ function particleFilm(O){
     if(typeof k==='number')clip=k;   // ?film=1 / filmGlitch(1): pick a clip
     if(!fxClaim(O.name,62000)){setTimeout(film,9000);return}
     busy=true;const v=getVid();
-    try{if(v.readyState<2)await new Promise((ok,no)=>{v.addEventListener('loadeddata',ok,{once:true});v.addEventListener('error',no,{once:true})});v.currentTime=0;await v.play()}catch(e){busy=false;fxRelease(O.name);return}
+    // iOS Safari doesn't preload video until play() is called, so start playback first, then wait
+    // (with a timeout) for real frames. If autoplay is refused (Low Power Mode etc.) retry on the next tap.
+    const fail=()=>{busy=false;fxRelease(O.name);
+      const once=()=>{document.removeEventListener('touchend',once);document.removeEventListener('click',once);setTimeout(film,400)};
+      document.addEventListener('touchend',once,{passive:true});document.addEventListener('click',once)};
+    try{v.currentTime=0;await v.play();
+      if(v.readyState<2)await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),8000);
+        v.addEventListener('loadeddata',()=>{clearTimeout(t);ok()},{once:true});v.addEventListener('error',()=>{clearTimeout(t);no(new Error('error'))},{once:true})})}
+    catch(e){try{v.pause()}catch(_){}fail();return}
     const d=Math.min(1.5,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
     const vw=v.videoWidth||480,vh=v.videoHeight||334;
     // grid: cover the screen at the film's aspect, cropped at the edges
