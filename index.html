@@ -3450,7 +3450,8 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
 
 // TERMINAL TAKEOVER: every few minutes the site sinks away and a gold terminal (tmux/vim style)
 // surfaces out of the particle field for ~30s: tab bar, photo panes that keep swapping, a dithered
-// glitching portrait, live transcript from the ticker, hex dump, vitals monitor, the memo scans,
+// glitching portrait, live transcript from the ticker, hex dump, vitals monitor, a cut-up of ticker +
+// dispatch words, the memo scans,
 // the COINTELPRO memo rewriting itself, the 3EAS CORTEX title, a status line and a command being
 // typed. Any click / key closes it early. ?tui=1 shows it right away.
 (function(){
@@ -3531,6 +3532,12 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
 .vt-al{font-size:13px;letter-spacing:1px;color:${M};min-height:15px;white-space:nowrap;overflow:hidden}
 .vt-al.on{animation:tuiBlink .5s steps(1) infinite}
 
+.tui-cut{position:absolute;inset:22px 8px 6px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 80%,transparent)}
+.tui-cut .cs{font-size:16px;line-height:1.2;color:#e6dcb8;animation:tuiCut 48s linear infinite}
+.tui-cut .cs div{margin-bottom:5px}
+.tui-cut b{font-weight:400;color:#c070b6}
+.tui-cut .cs div.rw{color:#fff;text-shadow:0 0 6px rgba(217,196,140,.6)}
+@keyframes tuiCut{from{transform:translateY(0)}to{transform:translateY(-100%)}}
 .tui-memo{position:absolute;inset:22px 8px 6px;overflow:hidden;font-size:13.5px;line-height:1.22;color:#e6dcb8;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
 .tui-memo .mh{color:${G};letter-spacing:2px;margin-top:5px}
 .tui-memo .mt{font-size:22px;letter-spacing:3px;color:#f6eed4;margin:2px 0 4px}
@@ -3556,7 +3563,7 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
 .tui-cmd{position:absolute;left:8px;bottom:calc(2px + var(--sb));font-size:18px;color:#e8f0ff}
 .tui-cmd::after{content:'\\2588';animation:tuiBlink 1s steps(1) infinite}
 @keyframes tuiBlink{50%{opacity:0}}
-@media(max-width:820px){.tui-grid{grid-template-columns:1fr 1fr;grid-template-rows:52% 1fr 18%}.tui-scan{grid-row:2;grid-column:1}.tui-vit{grid-row:2;grid-column:2}.tui-fbi{grid-row:3;grid-column:1/3}.vt-num span{font-size:18px}.vt-num .hr span{font-size:22px}.vt-num{grid-template-columns:repeat(3,auto)}.vt-hd{display:none}.tui-grid>.tui-p:not(.tui-center):not(.tui-keep){display:none}.tui-center{grid-row:1;grid-column:1/3}.tui-hdr{font-size:17px}.tui-hdr small{font-size:14px}.tui-stand{display:none}.tui-center canvas{inset:40px 0 58px 0;height:calc(100% - 98px)}.tui-title{font-size:clamp(26px,8vw,44px);bottom:26px;letter-spacing:3px}.tui-sub{font-size:20px}.tui-meta{display:none}}`;
+@media(max-width:820px){.tui-grid{grid-template-columns:1fr 1fr;grid-template-rows:52% 1fr 18%}.tui-scan{grid-row:2;grid-column:1}.tui-vit{grid-row:2;grid-column:2}.tui-cutp{grid-row:3;grid-column:1}.tui-fbi{grid-row:3;grid-column:2}.vt-num span{font-size:18px}.vt-num .hr span{font-size:22px}.vt-num{grid-template-columns:repeat(3,auto)}.vt-hd{display:none}.tui-grid>.tui-p:not(.tui-center):not(.tui-keep){display:none}.tui-center{grid-row:1;grid-column:1/3}.tui-hdr{font-size:17px}.tui-hdr small{font-size:14px}.tui-stand{display:none}.tui-center canvas{inset:40px 0 58px 0;height:calc(100% - 98px)}.tui-title{font-size:clamp(26px,8vw,44px);bottom:26px;letter-spacing:3px}.tui-sub{font-size:20px}.tui-meta{display:none}}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
   const pick=a=>a[Math.random()*a.length|0];
@@ -3582,6 +3589,16 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
   }
   let busy=false,timers=[];
 
+  // CUT-UP: words lifted from the ticker and the dispatches, shuffled into new lines (Burroughs
+  // style); a few fragments light up pink, and lines keep re-cutting themselves while it runs
+  function cutWords(){
+    const ws=[];const add=t=>String(t||'').replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').split(/\s+/).forEach(w=>{w=w.replace(/^[^\wÀ-ÿ']+|[^\wÀ-ÿ'?!.]+$/g,'');if(w.length>1&&!/^https?:/i.test(w))ws.push(w.toUpperCase())});
+    tickerLines().forEach(add);
+    try{(typeof dispatchPosts!=='undefined'?dispatchPosts:[]).forEach(p=>{add(p.title);add(p.body)})}catch(e){}
+    return ws.length?ws:['THE','SIGNAL','CANNOT','BE','OWNED'];
+  }
+  function cutLine(ws){const n=3+(Math.random()*7|0),out=[];for(let i=0;i<n;i++)out.push(pick(ws));
+    let l=esc(out.join(' '));if(Math.random()<.22){const k=esc(pick(out));l=l.replace(k,'<b>'+k+'</b>')}return l}
   function build(){
     const v=document.createElement('div');v.id='tuiVeil';v.setAttribute('aria-hidden','true');
     const lines=tickerLines();
@@ -3613,6 +3630,7 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     <div class="vt-al"></div>
   </div></div>
   <div class="tui-p v"><i>:%!xxd transcript</i><div class="tui-hex" style="font-size:14px">${hex}</div></div>
+  <div class="tui-p tui-keep tui-cutp"><i>:cat transcript.log dispatch.md | shuf</i><div class="tui-cut"><div class="cs" style="padding-top:40px;animation-delay:-${(Math.random()*40).toFixed(1)}s">${(()=>{const ws=cutWords();return Array.from({length:40},()=>'<div>'+cutLine(ws)+'</div>').join('')})()}</div></div></div>
   <div class="tui-p tui-keep tui-fbi"><i>:less cointelpro_2006-LA-1984.txt</i><div class="tui-memo"><div class="scr">
     <div class="mh">COINTELPRO (CONTINUED) &nbsp;&nbsp;<span class="mx">SECRET</span></div>
     <div>DATE: 5 MAY 2006 // TO: DIRECTOR, FBI // FROM: ████████</div>
@@ -3857,8 +3875,8 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     // grid placement (desktop): col1 = archive_01, transcript, levels; col3/col4 = the rest
     const ps=[...v.querySelectorAll('.tui-grid>.tui-p')];
     const place=(el,c,r)=>{el.style.gridColumn=c;el.style.gridRow=r};
-    // panes: 0 archive_01, 1 centre, 2 archive_02, 3 transcript, 4 vitals, 5 hex, 6 memo, 7 scans
-    if(innerWidth>820){place(ps[0],1,1);place(ps[4],1,2);place(ps[3],1,3);place(ps[2],3,1);place(ps[6],3,2);place(ps[5],3,3);place(ps[7],4,'1/4');
+    // panes: 0 archive_01, 1 centre, 2 archive_02, 3 transcript, 4 vitals, 5 hex, 6 cut-up, 7 memo, 8 scans
+    if(innerWidth>820){place(ps[0],1,1);place(ps[4],1,2);place(ps[3],1,3);place(ps[2],3,1);place(ps[7],3,2);place(ps[5],3,3);place(ps[8],4,'1/3');place(ps[6],4,3);
       v.querySelector('.tui-grid').style.gridTemplateRows='24% 1fr 26%';v.querySelector('.tui-center').style.gridRow='1/4';}
     v.classList.add('on');   // visible now, so the canvases below can measure themselves
     pageAway();
@@ -3890,6 +3908,9 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
       if(k>=1){el.textContent=w.nx;el.classList.remove('sw');el._rw=null;active.delete(el)}}},45));
     // panes tear (one stream, ~5 a second)
     const live=ps.filter(e=>e.offsetParent),grid=v.querySelector('.tui-grid');
+    // cut-up lines re-cut themselves now and then
+    const cws=cutWords(),cls=[...v.querySelectorAll('.tui-cut .cs div')];
+    timers.push(setInterval(()=>{const d=pick(cls);if(!d)return;d.innerHTML=cutLine(cws);d.classList.add('rw');setTimeout(()=>d.classList.remove('rw'),260)},450));
     timers.push(setInterval(()=>{if(Math.random()<.75)tear(pick(live))},150));
     // the photo panes keep swapping through the user's images, each swap a glitch cut;
     // archive_02 comes back to the veil photo every other swap
@@ -3917,7 +3938,7 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     timers.push(setTimeout(vb,4400));   // after the slow fade-in
     // short text anywhere on the terminal scrambles for a moment (node list worked out once;
     // the memo rewrites itself, the log is left to scroll)
-    const tnodes=window.dpTextNodesIn?window.dpTextNodesIn(v).filter(n=>n.textContent.length<60&&!n.parentElement.closest('.tui-memo,.tui-log,.tui-hex,.vt-num,.vt-al,.pg')):[];
+    const tnodes=window.dpTextNodesIn?window.dpTextNodesIn(v).filter(n=>n.textContent.length<60&&!n.parentElement.closest('.tui-memo,.tui-cut,.tui-log,.tui-hex,.vt-num,.vt-al,.pg')):[];
     timers.push(setInterval(()=>{const n=pick(tnodes);if(n&&n.isConnected&&!(window.dpIsBusy&&dpIsBusy(n)))dpCorruptNode(n)},380));
     const log=v.querySelector('.tui-log'),cmd=v.querySelector('.tui-cmd'),verts=v.querySelector('.tui-verts');
     timers.push(setInterval(()=>{
