@@ -3449,7 +3449,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
 })();
 
 // TERMINAL TAKEOVER: every few minutes the site sinks away and a gold terminal (tmux/vim style)
-// surfaces out of the particle field for ~15s: tab bar, photo panes that keep swapping, a dithered
+// surfaces out of the particle field for ~30s: tab bar, photo panes that keep swapping, a dithered
 // glitching portrait, live transcript from the ticker, hex dump, levels, chapters, the Declaration,
 // the COINTELPRO memo rewriting itself, the 3EAS CORTEX title, a status line and a command being
 // typed. Any click / key closes it early. ?tui=1 shows it right away.
@@ -3638,7 +3638,10 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
   // glitched so it's never there plainly. The dots that can ever show (bright enough, past the
   // ordered dither) are worked out once; each frame they're sorted into five Path2Ds by colour and
   // filled once each, instead of a fillStyle change per dot.
-  function head(cv,img,meta){
+  // veil (0..1): how hidden it is. 0 = the headdress, clear; the user's face runs with a veil so
+  // it stays mysterious: dimmer, wider dropouts, more torn rows, dots flickering, and the eyes/face
+  // band crossed by a dark scan bar now and then
+  function head(cv,img,meta,veil=0){
     // the centrepiece: big and dense like a dithered bust on an old monitor. Fills the pane's
     // height at the image's own aspect, fine dot grid, light glitching (it should read clearly).
     const dpr=Math.min(1.5,devicePixelRatio||1),r=cv.getBoundingClientRect();
@@ -3670,17 +3673,19 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
       const lost=now<gLoss,P=[new Path2D(),new Path2D(),new Path2D()],PM=gSplit?new Path2D():null,PC=gSplit?new Path2D():null;
       for(let y=0;y<ny;y++){
         const band=Math.sin(y*.05-t*1.6)+Math.sin(y*.7+t*9)*.25;
-        if(band>1.18)continue;                             // thin rolling dropout
+        if(band>1.18-veil*.55)continue;                    // rolling dropout (wider when veiled)
+        if(veil&&Math.sin(y*.09+t*.8)>.94-veil*.12)continue; // veiled: a slow dark bar drifts over the face
         if(lost&&Math.sin(y*.5+t*20)>.2)continue;           // brief signal loss
-        const tear=band>1.0?(Math.sin(t*9+y*1.7)*SW*.05):0,R=rows[y];
+        const tear=band>1.0-veil*.5?(Math.sin(t*9+y*1.7)*SW*(.05+veil*.06)):0,R=rows[y];
         for(let j=0;j<R.length;j+=3){
+          if(veil&&Math.random()<veil*.4)continue;          // veiled: dots flicker in and out
           const x=R[j];let u=(x/nx-.5)*SW*sq+tear,v=oy+y*step;
           for(const g of gBlocks)if(y>=g.y0&&y<g.y0+g.h&&x>=g.x0&&x<g.x0+g.w){u+=g.dx;break}
           P[R[j+1]].rect(ox+u,v,d1,d1);
           if(gSplit&&R[j+2]&&Math.random()<.35){PM.rect(ox+u-gSplit,v,d2,d2);PC.rect(ox+u+gSplit,v,d2,d2)}
         }
       }
-      cx.globalAlpha=lost?.45:.94;
+      cx.globalAlpha=(lost?.45:.94)*(1-veil*.4);
       for(let k=0;k<3;k++){cx.fillStyle=COL[k];cx.fill(P[k])}
       if(PM){cx.fillStyle='rgba(168,85,159,.5)';cx.fill(PM);cx.fillStyle='rgba(90,200,255,.32)';cx.fill(PC)}
       cx.globalAlpha=1;
@@ -3853,7 +3858,7 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     // never over the merch store: not while a product / checkout panel is open, and not while the
     // ACQUISITIONS (merch) section is open on screen; try again once they've moved on
     if(inStore()){setTimeout(takeover,8000);return}
-    if(!fxClaim('tui',25000)){setTimeout(takeover,5000);return}   // a vision / Babel / shake is up: wait for it
+    if(!fxClaim('tui',40000)){setTimeout(takeover,5000);return}   // a vision / Babel / shake is up: wait for it
     busy=true;window.tuiRunning=true;
     const v=build();document.body.appendChild(v);
     // grid placement (desktop): col1 = archive_01, transcript, levels; col3/col4 = the rest
@@ -3875,7 +3880,7 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
     const hcv=v.querySelector('.tui-center canvas'),rot=v.querySelector('.tui-rot');
     const ready=im=>new Promise(ok=>{if(im.complete&&im.naturalWidth)ok();else{im.addEventListener('load',ok,{once:true});im.addEventListener('error',ok,{once:true})}});
     Promise.all([ready(portrait),ready(face)]).then(()=>{if(!v.isConnected)return;
-      const R=[];try{if(portrait.naturalWidth)R.push(head(hcv,portrait,rot))}catch(e){}try{if(face.naturalWidth)R.push(head(hcv,face,rot))}catch(e){}
+      const R=[];try{if(portrait.naturalWidth)R.push(head(hcv,portrait,rot))}catch(e){}try{if(face.naturalWidth)R.push(head(hcv,face,rot,.5))}catch(e){}
       if(!R.length)return;let cur=0,next=performance.now()+3500,swapEnd=0;
       loops.push(now=>{
         if(R.length>1&&now>next){swapEnd=now+420;next=now+3000+Math.random()*2200;cur=1-cur}
@@ -3937,7 +3942,7 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
       setTimeout(pageBack,2200);   // the page comes back as the terminal sinks away
       setTimeout(()=>{v.remove();busy=false;window.tuiRunning=false;fxRelease('tui')},4200)};
     v.addEventListener('click',close);document.addEventListener('keydown',onKey);
-    setTimeout(close,4200+15000);   // slow fade in, 15s on screen, slow fade out
+    setTimeout(close,4200+30000);   // slow fade in, 30s on screen, slow fade out
   }
   window.tuiTakeover=takeover;
   let force=false;try{force=new URLSearchParams(location.search).has('tui')}catch(e){}
