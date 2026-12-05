@@ -3519,19 +3519,19 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
   setTimeout(()=>{glyph();next()},force?2000:(60+Math.random()*60)*1000);
 })();
 
-// GHOST FILM: the user's clips (archival dance footage, and the user on the mic) play as moving particles.
+// GHOST FILM / VOICE FILM: the user's clips play as moving particles.
 // A hidden, muted video is sampled every frame into a small grid; each cell becomes a gold dot sized
 // by its brightness (levels auto-stretched, the film is dark), covering the screen behind the page.
 // The dots stream in from scattered positions, dance with the film, tear and split now and then,
 // and blow apart at the end. Loops for 60s, every 3-5 minutes, on the FX bus. ?film=1 runs it 2s after load.
-(function(){
+// Two separate effects share this player: GHOST FILM (the archival dancers) and VOICE FILM (the
+// user's two mic takes, alternating). Each has its own schedule, ?param, window hook and FX-bus name.
+function particleFilm(O){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const cv=document.createElement('canvas');cv.id='filmCanvas';cv.setAttribute('aria-hidden','true');
+  const cv=document.createElement('canvas');cv.id=O.id;cv.setAttribute('aria-hidden','true');
   cv.style.cssText='position:fixed;inset:0;z-index:3;pointer-events:none;width:100%;height:100%;mix-blend-mode:screen';
   const anchor=document.getElementById('visionCanvas');(anchor&&anchor.parentNode?anchor.parentNode.insertBefore(cv,anchor.nextSibling):document.body.appendChild(cv));
-  const ctx=cv.getContext('2d');let busy=false,vid=null,clip=Math.random()*2|0;
-  // the clips take turns: the archival dance footage and the user on the mic
-  const CLIPS=['uploads/ghost-dance.mp4','uploads/mic-take.mp4'];
+  const ctx=cv.getContext('2d');let busy=false,vid=null;const CLIPS=O.clips;let clip=Math.random()*CLIPS.length|0;
   const LOW=matchMedia('(max-width:768px), (pointer:coarse)').matches;
   const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
   function getVid(){
@@ -3545,9 +3545,9 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
   async function film(k){
     if(busy||document.hidden||window.babelRunning||window.tuiRunning)return;
     if(typeof k==='number')clip=k;   // ?film=1 / filmGlitch(1): pick a clip
-    if(!fxClaim('film',62000)){setTimeout(film,9000);return}
+    if(!fxClaim(O.name,62000)){setTimeout(film,9000);return}
     busy=true;const v=getVid();
-    try{if(v.readyState<2)await new Promise((ok,no)=>{v.addEventListener('loadeddata',ok,{once:true});v.addEventListener('error',no,{once:true})});v.currentTime=0;await v.play()}catch(e){busy=false;fxRelease('film');return}
+    try{if(v.readyState<2)await new Promise((ok,no)=>{v.addEventListener('loadeddata',ok,{once:true});v.addEventListener('error',no,{once:true})});v.currentTime=0;await v.play()}catch(e){busy=false;fxRelease(O.name);return}
     const d=Math.min(1.5,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
     const vw=v.videoWidth||480,vh=v.videoHeight||334;
     // grid: cover the screen at the film's aspect, cropped at the edges
@@ -3559,10 +3559,10 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
     const COL=['rgba(246,238,212,','rgba(217,196,140,','rgba(184,168,120,','rgba(125,108,64,'];
     v.loop=true;   // the 18.7s film loops for the whole run
     const DUR=60000,T0=performance.now();
-    fxClaim('film',DUR+600);
+    fxClaim(O.name,DUR+600);
     let lo=.05,hi=.4,tearY=-1,tearUntil=0,split=0,splitUntil=0;
     (function f(now){
-      if(document.hidden||now-T0>DUR+400){v.pause();ctx.clearRect(0,0,W,H);busy=false;fxRelease('film');return}
+      if(document.hidden||now-T0>DUR+400){v.pause();ctx.clearRect(0,0,W,H);busy=false;fxRelease(O.name);return}
       const t=(now-T0)/1000,end=DUR/1000;ctx.clearRect(0,0,W,H);
       oc.drawImage(v,sx,sy,sw,sh,0,0,cols,rows);
       const px=oc.getImageData(0,0,cols,rows).data;
@@ -3590,11 +3590,13 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
       requestAnimationFrame(f);
     })(T0);
   }
-  window.filmGlitch=film;
-  let force=false;try{force=new URLSearchParams(location.search).has('film')}catch(e){}
-  const next=()=>setTimeout(()=>{film();next()},(180+Math.random()*120)*1000);   // every 3-5 minutes
-  setTimeout(()=>{film();next()},force?2000:(100+Math.random()*80)*1000);
-})();
+  window[O.hook]=film;
+  let force=false;try{force=new URLSearchParams(location.search).has(O.param)}catch(e){}
+  const next=()=>setTimeout(()=>{film();next()},(O.every[0]+Math.random()*O.every[1])*1000);
+  setTimeout(()=>{film();next()},force?2000:(O.first[0]+Math.random()*O.first[1])*1000);
+}
+particleFilm({id:'filmCanvas',name:'film',hook:'filmGlitch',param:'film',clips:['uploads/ghost-dance.mp4'],every:[180,120],first:[100,80]});            // dancers, every 3-5 min
+particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips:['uploads/mic-take.mp4','uploads/mic-take-2.mp4'],every:[200,140],first:[160,100]});   // mic takes, every ~3.5-6 min
 
 // TERMINAL TAKEOVER: every few minutes the site sinks away and a gold terminal (tmux/vim style)
 // surfaces out of the particle field for ~30s: tab bar, photo panes that keep swapping, a dithered
