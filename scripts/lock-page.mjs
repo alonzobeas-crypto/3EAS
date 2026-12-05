@@ -13,6 +13,16 @@
 //
 // One password per folder: the gate keeps it in sessionStorage (this tab only), so every locked page
 // in the same folder opens without asking again.
+//
+// Daily keys (opt-in; pages locked without --daily are unchanged):
+//   PAGE_PASSWORD='<editor password>' node scripts/lock-page.mjs in.html out.html --daily 90 \
+//     --codes /somewhere/outside/the/repo/keys.md [--start 2026-12-05] [--tz America/Los_Angeles] \
+//     [--remember 24] [--theme kurious] [--contact you@example.com]
+//   The page is encrypted once with a random key; that key is wrapped once per day with a random daily key
+//   (written to --codes, never into the repo) and once with PAGE_PASSWORD (editor key, also used by --unlock).
+//   A daily key opens the page on its own date and the day after (in --tz). Once in, the browser stays open
+//   for --remember hours (localStorage), then asks for a key again. After the last day only PAGE_PASSWORD
+//   opens it: re-lock with a fresh --daily run before then. --nda isn't supported with --daily.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { webcrypto as crypto } from 'node:crypto';
 
@@ -24,15 +34,31 @@ const party = ni > 0 ? process.argv[ni + 1] : '';
 const ci = process.argv.indexOf('--contact');
 const contact = ci > 0 ? process.argv[ci + 1] : '';
 const pw = (process.env.PAGE_PASSWORD || '').trim().toLowerCase(); // the gate lowercases what's typed (phone keyboards capitalise)
+const opt = f => { const i = process.argv.indexOf(f); return i > 0 ? process.argv[i + 1] : ''; };
+const daily = +opt('--daily') || 0, codesPath = opt('--codes'), tz = opt('--tz') || 'America/Los_Angeles';
+const remember = +opt('--remember') || 24, kur = opt('--theme') === 'kurious';
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, ''); // daily mode: case, spaces and dashes don't matter
 if (!inp || !out || !pw) { console.error('usage: PAGE_PASSWORD=… node scripts/lock-page.mjs in.html out.html [--title …]'); process.exit(1); }
 
 const ITER = 600000;
 const enc = new TextEncoder();
 if (process.argv.includes('--unlock')) {
   const L = readFileSync(inp, 'utf8');
+  const fromB64 = s => new Uint8Array(Buffer.from(s, 'base64'));
+  const J = L.match(/^const D=(\{.*\});$/m);
+  if (J) { // daily-key format: unwrap the content key with the editor password
+    const D = JSON.parse(J[1]), w = D.w.admin;
+    const b = await crypto.subtle.importKey('raw', enc.encode(norm(process.env.PAGE_PASSWORD)), 'PBKDF2', false, ['deriveKey']);
+    const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: fromB64(w.s), iterations: D.n, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    try {
+      const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(w.i) }, k, fromB64(w.c));
+      const ck = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+      writeFileSync(out, new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(D.i) }, ck, fromB64(D.c))));
+    } catch { console.error('wrong password'); process.exit(1); }
+    console.log(`unlocked ${inp} -> ${out}`); process.exit(0);
+  }
   const g = k => L.match(new RegExp(k + ':"([^"]+)"'))[1];
   const n = +L.match(/,n:(\d+)\}/)[1];
-  const fromB64 = s => new Uint8Array(Buffer.from(s, 'base64'));
   const b = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
   const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: fromB64(g('s')), iterations: n, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   try {
@@ -54,6 +80,38 @@ const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', fals
 const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
 const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(html)));
 const b64 = u => Buffer.from(u).toString('base64');
+let DD = null;
+if (daily) {
+  const { resolve, dirname } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  if (party) { console.error('--nda is not supported with --daily'); process.exit(1); }
+  if (!codesPath || resolve(codesPath).startsWith(root + '/')) { console.error('--codes must be a file OUTSIDE the repo (the keys are secret)'); process.exit(1); }
+  const admin = norm(process.env.PAGE_PASSWORD || '');
+  if (admin.length < 12) { console.error('PAGE_PASSWORD (editor key) needs 12+ letters/digits'); process.exit(1); }
+  const ymd = t => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(t);
+  const start = opt('--start') || ymd(Date.now());
+  const [Y, M, Dd] = start.split('-').map(Number);
+  const A = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const code = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => A[b % A.length]).join('');
+  const ck = crypto.getRandomValues(new Uint8Array(32));
+  const cKey = await crypto.subtle.importKey('raw', ck, 'AES-GCM', false, ['encrypt']);
+  const civ = crypto.getRandomValues(new Uint8Array(12));
+  const cct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: civ }, cKey, enc.encode(html)));
+  const wrap = async p => {
+    const s = crypto.getRandomValues(new Uint8Array(16)), i = crypto.getRandomValues(new Uint8Array(12));
+    const b = await crypto.subtle.importKey('raw', enc.encode(p), 'PBKDF2', false, ['deriveKey']);
+    const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: s, iterations: ITER, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    return { s: b64(s), i: b64(i), c: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: i }, k, ck))) };
+  };
+  const w = { admin: await wrap(admin) }, rows = [];
+  for (let d = 0; d < daily; d++) {
+    const day = new Date(Date.UTC(Y, M - 1, Dd + d)).toISOString().slice(0, 10), c = code();
+    w[day] = await wrap(c); rows.push(`| ${day} | ${c.slice(0, 4).toUpperCase()}-${c.slice(4).toUpperCase()} |`);
+  }
+  DD = { i: b64(civ), c: b64(cct), n: ITER, w };
+  writeFileSync(codesPath, `# Daily keys for ${out}\n\nEach key opens the page on its date and the day after (${tz}). Case and dashes don't matter.\nEditor key (also opens it, and unlocks the source): ${process.env.PAGE_PASSWORD.trim()}\nLast day: ${rows.at(-1).split('|')[1].trim()} - re-lock before then.\n\n| Date | Key |\n|---|---|\n${rows.join('\n')}\n`);
+}
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 writeFileSync(out, `<!DOCTYPE html>
@@ -65,12 +123,28 @@ writeFileSync(out, `<!DOCTYPE html>
 <meta name="author" content="3EAS CORTEX · 3eascortex.com">
 <!-- Designed & built by 3EAS CORTEX · https://3eascortex.com · © 2026 -->
 <title>STANDBY</title>
-<meta name="theme-color" content="#0a1fd6">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<meta name="theme-color" content="${kur ? '#040406' : '#0a1fd6'}">
+${kur ? '' : '<link rel="icon" href="favicon.svg" type="image/svg+xml">\n'}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-<style>
+<link href="https://fonts.googleapis.com/css2?family=VT323${kur ? '&family=Share+Tech+Mono&family=Sedgwick+Ave+Display' : ''}&display=swap" rel="stylesheet">
+<style>${kur ? `
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#040406;color:#d9d4c7;font:14px/1.6 'Share Tech Mono',ui-monospace,monospace;display:grid;place-items:center;overflow-x:hidden;padding:72px 16px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#ffffff07 2px 3px);z-index:2}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,#000 100%);z-index:1}
+.osd{position:fixed;top:4vh;font-size:11px;letter-spacing:.3em;color:#6f6a7a;z-index:3}.l{left:6vw}.r{right:6vw}.osd b{color:#f0b63c;font-weight:400}
+form{position:relative;z-index:3;width:min(420px,100%);border:1px solid #f0b63c33;background:#0d0d15cc;padding:28px 24px}
+.tag{font-family:'Sedgwick Ave Display',Impact,sans-serif;font-size:clamp(44px,12vw,64px);line-height:1;color:#ffdd8a;text-shadow:3px 3px 0 #ff3b3b;margin:0 0 6px}
+h1{font:inherit;font-size:11px;letter-spacing:.35em;color:#4ef2e0;margin:0 0 22px;font-weight:400}
+label{display:block;margin-bottom:8px;font-size:11px;letter-spacing:.3em;color:#6f6a7a}
+input{width:100%;font:inherit;font-size:22px;letter-spacing:.25em;padding:10px 12px;background:#040406;color:#ffdd8a;border:1px solid #f0b63c;border-radius:0}
+input:focus{outline:2px solid #4ef2e0;outline-offset:2px}
+button{margin-top:14px;width:100%;font:inherit;font-size:13px;letter-spacing:.3em;padding:12px;background:#f0b63c;color:#040406;border:0;cursor:pointer}
+button:hover,button:focus-visible{background:#ffdd8a;outline:none}
+#m{min-height:1.6em;margin-top:12px;color:#ff3b3b;font-size:12px;letter-spacing:.15em}
+.reset{margin:10px 0 0;font-size:11px;letter-spacing:.15em;color:#6f6a7a;line-height:1.9}.reset a{color:#4ef2e0;white-space:nowrap}
+.mark{position:fixed;bottom:3vh;left:0;right:0;text-align:center;font-family:VT323,monospace;font-size:16px;letter-spacing:.2em;color:#f0b63c66;z-index:3}
+` : `
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:#0a1fd6;color:#fff;font:24px/1.3 VT323,ui-monospace,monospace;display:grid;place-items:center;text-shadow:2px 2px 0 #0006;overflow-x:hidden;padding:${party ? '80px 0 40px' : '0'}}
@@ -95,12 +169,12 @@ button:hover,button:focus-visible{background:#fff;color:#0a1fd6;outline:none}
 .agree{display:flex;gap:12px;align-items:flex-start;font-size:21px;margin:2px 0 16px;cursor:pointer}
 .agree input{width:26px;height:26px;flex:none;margin:2px 0 0;accent-color:#ff2e88}
 @media (prefers-reduced-motion:reduce){body::after{animation:none;display:none}}
-</style>
+`}</style>
 </head>
 <body>
-<div class="osd l" aria-hidden="true">STOP ■</div><div class="osd r" aria-hidden="true">CH 03</div>
+${kur ? '<div class="osd l" aria-hidden="true">● <b>97.0</b> MHz</div><div class="osd r" aria-hidden="true">ENC: AES-256</div>' : '<div class="osd l" aria-hidden="true">STOP ■</div><div class="osd r" aria-hidden="true">CH 03</div>'}
 <form id="f" autocomplete="off" novalidate>
-  <h1>${esc(title)}</h1>
+  ${kur ? '<div class="tag" aria-hidden="true">KURIOUS</div>' : ''}<h1>${esc(title)}</h1>
   ${party ? `<div class="nda" role="document" aria-label="Confidentiality agreement" tabindex="0">
     <b>CONFIDENTIAL · NON-DISCLOSURE</b>
     By entering, you agree that:
@@ -116,13 +190,41 @@ button:hover,button:focus-visible{background:#fff;color:#0a1fd6;outline:none}
   <label for="nm">YOUR FULL NAME</label>
   <input id="nm" type="text" autocomplete="name" required>
   <label class="agree"><input id="ok" type="checkbox" required> <span>I HAVE READ AND AGREE TO THE TERMS ABOVE</span></label>` : ''}
-  <label for="p">ENTER ACCESS CODE</label>
+  <label for="p">${daily ? 'ENTER YOUR KEY' : 'ENTER ACCESS CODE'}</label>
   <input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" ${party ? '' : 'autofocus '}required>
-  <button type="submit">ENTER ▶</button>
+  <button type="submit">${kur ? 'DECRYPT ▶' : 'ENTER ▶'}</button>
   <div id="m" role="status"></div>
-  ${contact ? `<p class="reset">ACCESS CODE RESETS EVERY 24 HOURS.<br>NEED THE CURRENT ONE? CONTACT<br><a href="mailto:${esc(contact)}">${esc(contact)}</a></p>` : ''}
-</form>
-<script>
+  ${contact ? (daily
+    ? `<p class="reset">KEYS EXPIRE AFTER 24 HOURS.<br>NEED A NEW ONE? REQUEST IT:<br><a href="mailto:${esc(contact)}?subject=${encodeURIComponent((kur ? 'KURIOUS' : title) + ' // KEY REQUEST')}">${esc(contact)}</a></p>`
+    : `<p class="reset">ACCESS CODE RESETS EVERY 24 HOURS.<br>NEED THE CURRENT ONE? CONTACT<br><a href="mailto:${esc(contact)}">${esc(contact)}</a></p>`) : ''}
+</form>${kur ? '\n<div class="mark" aria-hidden="true">3EASCORTEX.COM</div>' : ''}
+<script>${daily ? `
+(()=>{
+const D=${JSON.stringify(DD)};
+const K='lock:'+location.pathname.replace(/[^/]*$/,''),TZ=${JSON.stringify(tz)},HRS=${remember};
+const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),E=new TextEncoder();
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+const day=o=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now()+o*864e5);
+const st={get(){try{return JSON.parse(localStorage.getItem(K))}catch(_){return null}},set(v){try{localStorage.setItem(K,JSON.stringify(v))}catch(_){}},del(){try{localStorage.removeItem(K)}catch(_){}}};
+async function unwrap(w,pw){const b=await crypto.subtle.importKey('raw',E.encode(pw),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(w.s),iterations:D.n,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['decrypt']);
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:u(w.i)},k,u(w.c))}
+async function tryKey(pw,ids){for(const id of ids){const w=D.w[id];if(!w)continue;try{return [id,await unwrap(w,pw)]}catch(_){}}throw new Error('denied')}
+async function show(raw){const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(D.i)},k,u(D.c)));
+  document.open();document.write(h);document.close()}
+const f=document.getElementById('f'),p=document.getElementById('p'),m=document.getElementById('m');
+const s=st.get();
+if(s&&s.exp>Date.now())tryKey(s.p,[s.id]).then(r=>show(r[1])).catch(()=>st.del());
+else if(s){st.del();m.textContent='YOUR KEY EXPIRED. REQUEST A NEW ONE.'}
+f.addEventListener('submit',async e=>{
+  e.preventDefault();const pw=norm(p.value);if(!pw){p.focus();return}
+  m.textContent='DECRYPTING…';
+  try{const r=await tryKey(pw,[day(0),day(-1),'admin']);st.set({p:pw,id:r[0],exp:Date.now()+HRS*36e5});await show(r[1])}
+  catch(_){m.textContent='ACCESS DENIED. KEY INVALID OR EXPIRED.';p.select()}
+});
+})();
+` : `
 (()=>{
 const D={s:"${b64(salt)}",i:"${b64(iv)}",c:"${b64(ct)}",n:${ITER}},K='lock:'+location.pathname.replace(/[^/]*$/,''),NDA=${party ? 'true' : 'false'};
 const get=k=>{try{return sessionStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(_){}};
@@ -151,7 +253,7 @@ f.addEventListener('submit',async e=>{
   try{await open(p.value.trim().toLowerCase())}catch(_){m.textContent='ACCESS DENIED. CHECK CODE.';p.select()}
 });
 })();
-</script>
+`}</script>
 </body>
 </html>
 `);
