@@ -3449,8 +3449,8 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
 })();
 
 // GLYPH SIGNAL: one of the user's three line-art plates (glyph-*.jpg) assembles out of the particle
-// field. Its lines are sampled into a few thousand particles that keep their own neon colour
-// (pink / teal); they stream in from everywhere, lock into the pattern, pulse and glitch for a
+// field, covering the whole screen. Its lines are sampled into a few thousand particles in the site's
+// own cream / gold / khaki; they stream in from everywhere, lock into the pattern, pulse and glitch for a
 // beat (torn rows, RGB split, a scan sweep), then blow back apart into the field. ~11s.
 // Every 2-4 minutes, takes its turn on the FX bus. ?glyph=1 runs it 2s after load.
 (function(){
@@ -3468,22 +3468,24 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
     if(!fxClaim('glyph',12000)){setTimeout(glyph,9000);return}
     busy=true;const src=SRC[idx++%SRC.length];let img;try{img=await load(src)}catch(e){busy=false;fxRelease('glyph');return}
     const d=Math.min(1.5,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
-    // fit the plate to the screen height (portrait art), centred
-    const asp=img.naturalWidth/img.naturalHeight;let PH=H*.94,PW=PH*asp;if(PW>W*.96){PW=W*.96;PH=PW/asp}
+    // the plate covers the whole screen (cropped at the edges as needed), centred
+    const sc=Math.max(W/img.naturalWidth,H/img.naturalHeight),PW=img.naturalWidth*sc,PH=img.naturalHeight*sc;
     const ox=(W-PW)/2,oy=(H-PH)/2;
     // sample bright, saturated line pixels into particles, keep their hue as pink or teal
     const g=LOW?2.4:2.6,nx=Math.round(PW/g),ny=Math.round(PH/g);
     const o=document.createElement('canvas');o.width=nx;o.height=ny;const oc=o.getContext('2d',{willReadFrequently:true});oc.drawImage(img,0,0,nx,ny);
-    const px=oc.getImageData(0,0,nx,ny).data,pts=[],MAX=LOW?4200:9000;
+    const px=oc.getImageData(0,0,nx,ny).data,pts=[],MAX=LOW?5500:12000;
     for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const i=(y*nx+x)*4,r=px[i],gg=px[i+1],b=px[i+2],mx=Math.max(r,gg,b);
-      if(mx<70)continue;const pink=r>gg+20&&b>gg-10;const col=pink?(mx>200?0:1):(gg>r?(mx>170?2:3):1);
-      pts.push({tx:ox+x*g,ty:oy+y*g,c:col})}
+      if(mx<70)continue;const tx=ox+x*g,ty=oy+y*g;if(tx<-4||ty<-4||tx>W+4||ty>H+4)continue;
+      // the plate's pink lines become the site's bright gold, its teal the deeper khaki
+      const pink=r>gg+20&&b>gg-10;const col=pink?(mx>200?0:1):(mx>170?2:3);
+      pts.push({tx,ty,c:col})}
     for(let i=pts.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pts[i],pts[j]]=[pts[j],pts[i]]}   // shuffle, then cap
     pts.length=Math.min(pts.length,MAX);
     // start / end: scattered across the screen (some streaming in from the edges)
     for(const p of pts){const a=Math.random()*6.283,rr=Math.max(W,H)*(.25+Math.random()*.6);
       p.sx=W/2+Math.cos(a)*rr;p.sy=H/2+Math.sin(a)*rr;p.ex=p.tx+(Math.random()-.5)*W*.9;p.ey=p.ty+(Math.random()-.5)*H*.9;p.dl=Math.random()*.9}
-    const COL=['rgba(255,70,220,','rgba(200,60,180,','rgba(80,255,220,','rgba(40,190,170,'];
+    const COL=['rgba(246,238,212,','rgba(217,196,140,','rgba(203,187,136,','rgba(140,122,72,'];   // site cream / gold / khaki
     const T0=performance.now(),DUR=11000;let tearY=-1,tearUntil=0,split=0,splitUntil=0;
     fxClaim('glyph',DUR+300);
     (function f(now){
@@ -3493,7 +3495,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
       if(t>3.2&&t<8.6){if(now>tearUntil&&Math.random()<.05){tearY=oy+Math.random()*PH;tearUntil=now+90+Math.random()*140}
         if(now>splitUntil&&Math.random()<.04){split=3+Math.random()*7;splitUntil=now+120+Math.random()*160}}
       const tearing=now<tearUntil,splitting=now<splitUntil;
-      const sweep=oy+((t*.45)%1)*PH,pulse=.88+.12*Math.sin(t*5);
+      const sweep=((t*.45)%1)*H,pulse=.88+.12*Math.sin(t*5);
       const P=[new Path2D(),new Path2D(),new Path2D(),new Path2D()],PS=splitting?new Path2D():null;
       const sz=LOW?2.1:2.4;
       for(const p of pts){
@@ -3505,9 +3507,9 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
         if(PS&&p.c<2)PS.rect(x+split,y,sz,sz);
       }
       for(let c=0;c<4;c++){ctx.fillStyle=COL[c]+(alpha*(c%2?.8:1)*pulse)+')';ctx.fill(P[c])}
-      if(PS){ctx.fillStyle='rgba(80,255,220,'+(alpha*.35)+')';ctx.fill(PS)}
+      if(PS){ctx.fillStyle='rgba(168,85,159,'+(alpha*.3)+')';ctx.fill(PS)}   // the site's muted magenta for the split
       // scan sweep across the locked pattern
-      if(t>3.2&&t<8.6){ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(ox,sweep-6,PW,12)}
+      if(t>3.2&&t<8.6){ctx.fillStyle='rgba(246,238,212,.05)';ctx.fillRect(0,sweep-6,W,12)}
       if(now-T0<DUR)requestAnimationFrame(f);else{ctx.clearRect(0,0,W,H);busy=false;fxRelease('glyph')}
     })(T0);
   }
