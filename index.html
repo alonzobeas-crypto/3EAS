@@ -3560,7 +3560,8 @@ function particleFilm(O){
     const d=Math.min(1.5,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
     const vw=v.videoWidth||480,vh=v.videoHeight||334;
     // grid: cover the screen at the film's aspect, cropped at the edges
-    const cell=Math.max(LOW?6:5,Math.min(W,H)/(LOW?70:125)),cols=Math.ceil(W/cell),rows=Math.ceil(H/cell);
+    // O.soft (the user's own takes): coarser grid, dots jittered and thinned, so the figure reads soft
+    const SOFT=O.soft||0,cell=Math.max(LOW?6:5,Math.min(W,H)/(LOW?70:125))*(1+SOFT*.5),cols=Math.ceil(W/cell),rows=Math.ceil(H/cell);
     const sc=Math.max(cols/vw,rows/vh),sw=cols/sc,sh=rows/sc,sx=(vw-sw)/2,sy=(vh-sh)/2;
     const o=document.createElement('canvas');o.width=cols;o.height=rows;const oc=o.getContext('2d',{willReadFrequently:true});
     const N=cols*rows,jx=new Float32Array(N),jy=new Float32Array(N);
@@ -3588,9 +3589,11 @@ function particleFilm(O){
         const tx=tearing&&Math.abs(y-tearY)<3?(Math.sin(y)*cell*4):0;
         for(let x=0;x<cols;x++){const i=y*cols+x,b=(px[i*4]/255-lo)/span;
           if(b<.12)continue;
+          if(SOFT&&Math.random()<SOFT*.22)continue;
           const k=b>.72?0:b>.48?1:b>.28?2:3,s=cell*(.42+.62*Math.min(1,b));   // bigger, brighter dots
           const m=(1-inK)+outK;   // 1 = scattered, 0 = on the film
-          const X=x*cell+cell/2+tx+jx[i]*m,Y=y*cell+cell/2+jy[i]*m;
+          let X=x*cell+cell/2+tx+jx[i]*m,Y=y*cell+cell/2+jy[i]*m;
+          if(SOFT){X+=(Math.random()-.5)*cell*SOFT*.9;Y+=(Math.random()-.5)*cell*SOFT*.9}
           P[k].rect(X-s/2,Y-s/2,s,s);
           if(PS&&k<2)PS.rect(X-s/2+split,Y-s/2,s,s);
         }
@@ -3608,8 +3611,8 @@ function particleFilm(O){
 particleFilm({id:'filmCanvas',name:'film',hook:'filmGlitch',param:'film',clips:['uploads/ghost-dance.mp4'],every:[180,120],first:[100,80]});            // dancers, every 3-5 min
 // the two mic takes are separate effects on their own, staggered schedules (never at the same time:
 // the FX bus makes each wait for the other)
-particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips:['uploads/mic-take.mp4'],every:[240,120],first:[150,60]});      // mic take 1, every 4-6 min
-particleFilm({id:'voiceCanvas2',name:'voice2',hook:'voice2Glitch',param:'mic2',clips:['uploads/mic-take-2.mp4'],every:[240,120],first:[300,90]});   // mic take 2, every 4-6 min, starts later
+particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips:['uploads/mic-take.mp4'],soft:1,every:[240,120],first:[150,60]});      // mic take 1, every 4-6 min
+particleFilm({id:'voiceCanvas2',name:'voice2',hook:'voice2Glitch',param:'mic2',clips:['uploads/mic-take-2.mp4'],soft:1,every:[240,120],first:[300,90]});   // mic take 2, every 4-6 min, starts later
 
 // TERMINAL TAKEOVER: every few minutes the site sinks away and a gold terminal (tmux/vim style)
 // surfaces out of the particle field for ~30s: tab bar, photo panes that keep swapping, a dithered
