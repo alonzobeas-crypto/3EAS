@@ -3519,6 +3519,78 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
   setTimeout(()=>{glyph();next()},force?2000:(60+Math.random()*60)*1000);
 })();
 
+// GHOST FILM: the user's archival dance footage (uploads/ghost-dance.mp4) plays as moving particles.
+// A hidden, muted video is sampled every frame into a small grid; each cell becomes a gold dot sized
+// by its brightness (levels auto-stretched, the film is dark), covering the screen behind the page.
+// The dots stream in from scattered positions, dance with the film, tear and split now and then,
+// and blow apart at the end. ~19s, every 3-5 minutes, on the FX bus. ?film=1 runs it 2s after load.
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=document.createElement('canvas');cv.id='filmCanvas';cv.setAttribute('aria-hidden','true');
+  cv.style.cssText='position:fixed;inset:0;z-index:3;pointer-events:none;width:100%;height:100%;mix-blend-mode:screen';
+  const anchor=document.getElementById('visionCanvas');(anchor&&anchor.parentNode?anchor.parentNode.insertBefore(cv,anchor.nextSibling):document.body.appendChild(cv));
+  const ctx=cv.getContext('2d');let busy=false,vid=null;
+  const LOW=matchMedia('(max-width:768px), (pointer:coarse)').matches;
+  const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+  function getVid(){
+    if(vid)return vid;
+    vid=document.createElement('video');vid.src='uploads/ghost-dance.mp4';vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');vid.preload='auto';
+    // kept in the page (tiny, transparent) so mobile browsers keep decoding frames
+    vid.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
+    document.body.appendChild(vid);return vid;
+  }
+  async function film(){
+    if(busy||document.hidden||window.babelRunning||window.tuiRunning)return;
+    if(!fxClaim('film',21000)){setTimeout(film,9000);return}
+    busy=true;const v=getVid();
+    try{v.currentTime=0;await v.play()}catch(e){busy=false;fxRelease('film');return}
+    const d=Math.min(1.5,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+    const vw=v.videoWidth||480,vh=v.videoHeight||334;
+    // grid: cover the screen at the film's aspect, cropped at the edges
+    const cell=Math.max(LOW?7:6,Math.min(W,H)/(LOW?62:110)),cols=Math.ceil(W/cell),rows=Math.ceil(H/cell);
+    const sc=Math.max(cols/vw,rows/vh),sw=cols/sc,sh=rows/sc,sx=(vw-sw)/2,sy=(vh-sh)/2;
+    const o=document.createElement('canvas');o.width=cols;o.height=rows;const oc=o.getContext('2d',{willReadFrequently:true});
+    const N=cols*rows,jx=new Float32Array(N),jy=new Float32Array(N);
+    for(let i=0;i<N;i++){const a=Math.random()*6.283,r=Math.max(W,H)*(.2+Math.random()*.7);jx[i]=Math.cos(a)*r;jy[i]=Math.sin(a)*r}
+    const COL=['rgba(246,238,212,','rgba(217,196,140,','rgba(184,168,120,','rgba(125,108,64,'];
+    const DUR=(v.duration&&isFinite(v.duration)?v.duration:18.6)*1000,T0=performance.now();
+    fxClaim('film',DUR+600);
+    let lo=.05,hi=.4,tearY=-1,tearUntil=0,split=0,splitUntil=0;
+    (function f(now){
+      if(document.hidden||v.ended||now-T0>DUR+400){v.pause();ctx.clearRect(0,0,W,H);busy=false;fxRelease('film');return}
+      const t=(now-T0)/1000,end=DUR/1000;ctx.clearRect(0,0,W,H);
+      oc.drawImage(v,sx,sy,sw,sh,0,0,cols,rows);
+      const px=oc.getImageData(0,0,cols,rows).data;
+      // auto-levels: track the frame's dark and bright ends so the dark film still reads
+      let mn=1,mx=0;for(let i=0;i<N;i+=7){const b=px[i*4]/255;if(b<mn)mn=b;if(b>mx)mx=b}
+      lo+=(mn-lo)*.1;hi+=(Math.max(mx,lo+.15)-hi)*.1;const span=hi-lo;
+      const inK=ease(t/1.6),outK=ease((t-(end-1.8))/1.8),alpha=Math.min(1,t/.5)*(1-ease((t-(end-.6))/.6));
+      if(now>tearUntil&&Math.random()<.04){tearY=Math.random()*rows|0;tearUntil=now+80+Math.random()*120}
+      if(now>splitUntil&&Math.random()<.03){split=2+Math.random()*6;splitUntil=now+100+Math.random()*150}
+      const tearing=now<tearUntil,splitting=now<splitUntil;
+      const P=[new Path2D(),new Path2D(),new Path2D(),new Path2D()],PS=splitting?new Path2D():null;
+      for(let y=0;y<rows;y++){
+        const tx=tearing&&Math.abs(y-tearY)<3?(Math.sin(y)*cell*4):0;
+        for(let x=0;x<cols;x++){const i=y*cols+x,b=(px[i*4]/255-lo)/span;
+          if(b<.18)continue;
+          const k=b>.85?0:b>.6?1:b>.38?2:3,s=cell*(.25+.6*Math.min(1,b));
+          const m=(1-inK)+outK;   // 1 = scattered, 0 = on the film
+          const X=x*cell+cell/2+tx+jx[i]*m,Y=y*cell+cell/2+jy[i]*m;
+          P[k].rect(X-s/2,Y-s/2,s,s);
+          if(PS&&k<2)PS.rect(X-s/2+split,Y-s/2,s,s);
+        }
+      }
+      for(let k=0;k<4;k++){ctx.fillStyle=COL[k]+(alpha*(k?.8:.95))+')';ctx.fill(P[k])}
+      if(PS){ctx.fillStyle='rgba(168,85,159,'+(alpha*.3)+')';ctx.fill(PS)}
+      requestAnimationFrame(f);
+    })(T0);
+  }
+  window.filmGlitch=film;
+  let force=false;try{force=new URLSearchParams(location.search).has('film')}catch(e){}
+  const next=()=>setTimeout(()=>{film();next()},(180+Math.random()*120)*1000);   // every 3-5 minutes
+  setTimeout(()=>{film();next()},force?2000:(100+Math.random()*80)*1000);
+})();
+
 // TERMINAL TAKEOVER: every few minutes the site sinks away and a gold terminal (tmux/vim style)
 // surfaces out of the particle field for ~30s: tab bar, photo panes that keep swapping, a dithered
 // glitching portrait, live transcript from the ticker, hex dump, vitals monitor, a cut-up of ticker +
