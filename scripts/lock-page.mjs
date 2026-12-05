@@ -17,10 +17,11 @@
 // Daily keys (opt-in; pages locked without --daily are unchanged):
 //   PAGE_PASSWORD='<editor password>' node scripts/lock-page.mjs in.html out.html --daily 90 \
 //     --codes /somewhere/outside/the/repo/keys.md [--start 2026-12-05] [--tz America/Los_Angeles] \
-//     [--remember 24] [--theme kurious] [--contact you@example.com]
+//     [--remember 24] [--grace 1] [--theme kurious] [--contact you@example.com]
 //   The page is encrypted once with a random key; that key is wrapped once per day with a random daily key
 //   (written to --codes, never into the repo) and once with PAGE_PASSWORD (editor key, also used by --unlock).
-//   A daily key opens the page on its own date and the day after (in --tz). Once in, the browser stays open
+//   A daily key opens the page on its own date and, with --grace 1 (default), the day after (in --tz);
+//   --grace 0 = its own date only. Once in, the browser stays open
 //   for --remember hours (localStorage), then asks for a key again. After the last day only PAGE_PASSWORD
 //   opens it: re-lock with a fresh --daily run before then. --nda isn't supported with --daily.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -36,6 +37,7 @@ const contact = ci > 0 ? process.argv[ci + 1] : '';
 const pw = (process.env.PAGE_PASSWORD || '').trim().toLowerCase(); // the gate lowercases what's typed (phone keyboards capitalise)
 const opt = f => { const i = process.argv.indexOf(f); return i > 0 ? process.argv[i + 1] : ''; };
 const daily = +opt('--daily') || 0, codesPath = opt('--codes'), tz = opt('--tz') || 'America/Los_Angeles';
+const grace = opt('--grace') === '0' ? 0 : 1;
 const remember = +opt('--remember') || 24, kur = opt('--theme') === 'kurious';
 const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, ''); // daily mode: case, spaces and dashes don't matter
 if (!inp || !out || !pw) { console.error('usage: PAGE_PASSWORD=… node scripts/lock-page.mjs in.html out.html [--title …]'); process.exit(1); }
@@ -110,7 +112,7 @@ if (daily) {
     w[day] = await wrap(c); rows.push(`| ${day} | ${c.slice(0, 4).toUpperCase()}-${c.slice(4).toUpperCase()} |`);
   }
   DD = { i: b64(civ), c: b64(cct), n: ITER, w };
-  writeFileSync(codesPath, `# Daily keys for ${out}\n\nEach key opens the page on its date and the day after (${tz}). Case and dashes don't matter.\nEditor key (also opens it, and unlocks the source): ${process.env.PAGE_PASSWORD.trim()}\nLast day: ${rows.at(-1).split('|')[1].trim()} - re-lock before then.\n\n| Date | Key |\n|---|---|\n${rows.join('\n')}\n`);
+  writeFileSync(codesPath, `# Daily keys for ${out}\n\nEach key opens the page ${grace ? 'on its date and the day after' : 'on its date only'} (${tz}); once in, the browser stays open ${remember} hours. Case and dashes don't matter.\nEditor key (also opens it, and unlocks the source): ${process.env.PAGE_PASSWORD.trim()}\nLast day: ${rows.at(-1).split('|')[1].trim()} - re-lock before then.\n\n| Date | Key |\n|---|---|\n${rows.join('\n')}\n`);
 }
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -220,7 +222,7 @@ else if(s){st.del();m.textContent='YOUR KEY EXPIRED. REQUEST A NEW ONE.'}
 f.addEventListener('submit',async e=>{
   e.preventDefault();const pw=norm(p.value);if(!pw){p.focus();return}
   m.textContent='DECRYPTING…';
-  try{const r=await tryKey(pw,[day(0),day(-1),'admin']);st.set({p:pw,id:r[0],exp:Date.now()+HRS*36e5});await show(r[1])}
+  try{const r=await tryKey(pw,[day(0),${grace ? "day(-1)," : ''}'admin']);st.set({p:pw,id:r[0],exp:Date.now()+HRS*36e5});await show(r[1])}
   catch(_){m.textContent='ACCESS DENIED. KEY INVALID OR EXPIRED.';p.select()}
 });
 })();
