@@ -3524,8 +3524,8 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
 // by its brightness (levels auto-stretched, the film is dark), covering the screen behind the page.
 // The dots stream in from scattered positions, dance with the film, tear and split now and then,
 // and blow apart at the end. Loops for 60s, every 3-5 minutes, on the FX bus. ?film=1 runs it 2s after load.
-// Two separate effects share this player: GHOST FILM (the archival dancers) and VOICE FILM (the
-// user's two mic takes, alternating). Each has its own schedule, ?param, window hook and FX-bus name.
+// Separate effects share this player: GHOST FILM (the archival dancers) and VOICE FILM 1 and 2 (the
+// user's two mic takes, each on its own schedule). Each has its own schedule, ?param, window hook and FX-bus name.
 function particleFilm(O){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const cv=document.createElement('canvas');cv.id=O.id;cv.setAttribute('aria-hidden','true');
@@ -3597,7 +3597,10 @@ function particleFilm(O){
   setTimeout(()=>{film();next()},force?2000:(O.first[0]+Math.random()*O.first[1])*1000);
 }
 particleFilm({id:'filmCanvas',name:'film',hook:'filmGlitch',param:'film',clips:['uploads/ghost-dance.mp4'],every:[180,120],first:[100,80]});            // dancers, every 3-5 min
-particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips:['uploads/mic-take.mp4','uploads/mic-take-2.mp4'],every:[200,140],first:[160,100]});   // mic takes, every ~3.5-6 min
+// the two mic takes are separate effects on their own, staggered schedules (never at the same time:
+// the FX bus makes each wait for the other)
+particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips:['uploads/mic-take.mp4'],every:[240,120],first:[150,60]});      // mic take 1, every 4-6 min
+particleFilm({id:'voiceCanvas2',name:'voice2',hook:'voice2Glitch',param:'mic2',clips:['uploads/mic-take-2.mp4'],every:[240,120],first:[300,90]});   // mic take 2, every 4-6 min, starts later
 
 // TERMINAL TAKEOVER: every few minutes the site sinks away and a gold terminal (tmux/vim style)
 // surfaces out of the particle field for ~30s: tab bar, photo panes that keep swapping, a dithered
