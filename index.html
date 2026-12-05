@@ -3523,7 +3523,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
 // A hidden, muted video is sampled every frame into a small grid; each cell becomes a gold dot sized
 // by its brightness (levels auto-stretched, the film is dark), covering the screen behind the page.
 // The dots stream in from scattered positions, dance with the film, tear and split now and then,
-// and blow apart at the end. ~19s, every 3-5 minutes, on the FX bus. ?film=1 runs it 2s after load.
+// and blow apart at the end. Loops for 60s, every 3-5 minutes, on the FX bus. ?film=1 runs it 2s after load.
 (function(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const cv=document.createElement('canvas');cv.id='filmCanvas';cv.setAttribute('aria-hidden','true');
@@ -3541,7 +3541,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
   }
   async function film(){
     if(busy||document.hidden||window.babelRunning||window.tuiRunning)return;
-    if(!fxClaim('film',21000)){setTimeout(film,9000);return}
+    if(!fxClaim('film',62000)){setTimeout(film,9000);return}
     busy=true;const v=getVid();
     try{v.currentTime=0;await v.play()}catch(e){busy=false;fxRelease('film');return}
     const d=Math.min(1.5,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
@@ -3553,11 +3553,12 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
     const N=cols*rows,jx=new Float32Array(N),jy=new Float32Array(N);
     for(let i=0;i<N;i++){const a=Math.random()*6.283,r=Math.max(W,H)*(.2+Math.random()*.7);jx[i]=Math.cos(a)*r;jy[i]=Math.sin(a)*r}
     const COL=['rgba(246,238,212,','rgba(217,196,140,','rgba(184,168,120,','rgba(125,108,64,'];
-    const DUR=(v.duration&&isFinite(v.duration)?v.duration:18.6)*1000,T0=performance.now();
+    v.loop=true;   // the 18.7s film loops for the whole run
+    const DUR=60000,T0=performance.now();
     fxClaim('film',DUR+600);
     let lo=.05,hi=.4,tearY=-1,tearUntil=0,split=0,splitUntil=0;
     (function f(now){
-      if(document.hidden||v.ended||now-T0>DUR+400){v.pause();ctx.clearRect(0,0,W,H);busy=false;fxRelease('film');return}
+      if(document.hidden||now-T0>DUR+400){v.pause();ctx.clearRect(0,0,W,H);busy=false;fxRelease('film');return}
       const t=(now-T0)/1000,end=DUR/1000;ctx.clearRect(0,0,W,H);
       oc.drawImage(v,sx,sy,sw,sh,0,0,cols,rows);
       const px=oc.getImageData(0,0,cols,rows).data;
