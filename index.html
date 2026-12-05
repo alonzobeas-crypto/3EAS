@@ -3448,6 +3448,75 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
   window.visionGlitch=vision;
 })();
 
+// GLYPH SIGNAL: one of the user's three line-art plates (glyph-*.jpg) assembles out of the particle
+// field. Its lines are sampled into a few thousand particles that keep their own neon colour
+// (pink / teal); they stream in from everywhere, lock into the pattern, pulse and glitch for a
+// beat (torn rows, RGB split, a scan sweep), then blow back apart into the field. ~11s.
+// Every 2-4 minutes, takes its turn on the FX bus. ?glyph=1 runs it 2s after load.
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const SRC=['assets/visions/glyph-diamond.jpg','assets/visions/glyph-calendar.jpg','assets/visions/glyph-cross.jpg'];
+  const cv=document.createElement('canvas');cv.id='glyphCanvas';cv.setAttribute('aria-hidden','true');
+  cv.style.cssText='position:fixed;inset:0;z-index:3;pointer-events:none;width:100%;height:100%;mix-blend-mode:screen';
+  const anchor=document.getElementById('visionCanvas');(anchor&&anchor.parentNode?anchor.parentNode.insertBefore(cv,anchor.nextSibling):document.body.appendChild(cv));
+  const ctx=cv.getContext('2d');let idx=Math.random()*SRC.length|0,busy=false;const imgs={};
+  const load=src=>imgs[src]||(imgs[src]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src}));
+  const LOW=matchMedia('(max-width:768px), (pointer:coarse)').matches;
+  const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+  async function glyph(){
+    if(busy||document.hidden||window.babelRunning||window.tuiRunning)return;
+    if(!fxClaim('glyph',12000)){setTimeout(glyph,9000);return}
+    busy=true;const src=SRC[idx++%SRC.length];let img;try{img=await load(src)}catch(e){busy=false;fxRelease('glyph');return}
+    const d=Math.min(1.5,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+    // fit the plate to the screen height (portrait art), centred
+    const asp=img.naturalWidth/img.naturalHeight;let PH=H*.94,PW=PH*asp;if(PW>W*.96){PW=W*.96;PH=PW/asp}
+    const ox=(W-PW)/2,oy=(H-PH)/2;
+    // sample bright, saturated line pixels into particles, keep their hue as pink or teal
+    const g=LOW?2.4:2.6,nx=Math.round(PW/g),ny=Math.round(PH/g);
+    const o=document.createElement('canvas');o.width=nx;o.height=ny;const oc=o.getContext('2d',{willReadFrequently:true});oc.drawImage(img,0,0,nx,ny);
+    const px=oc.getImageData(0,0,nx,ny).data,pts=[],MAX=LOW?4200:9000;
+    for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const i=(y*nx+x)*4,r=px[i],gg=px[i+1],b=px[i+2],mx=Math.max(r,gg,b);
+      if(mx<70)continue;const pink=r>gg+20&&b>gg-10;const col=pink?(mx>200?0:1):(gg>r?(mx>170?2:3):1);
+      pts.push({tx:ox+x*g,ty:oy+y*g,c:col})}
+    for(let i=pts.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pts[i],pts[j]]=[pts[j],pts[i]]}   // shuffle, then cap
+    pts.length=Math.min(pts.length,MAX);
+    // start / end: scattered across the screen (some streaming in from the edges)
+    for(const p of pts){const a=Math.random()*6.283,rr=Math.max(W,H)*(.25+Math.random()*.6);
+      p.sx=W/2+Math.cos(a)*rr;p.sy=H/2+Math.sin(a)*rr;p.ex=p.tx+(Math.random()-.5)*W*.9;p.ey=p.ty+(Math.random()-.5)*H*.9;p.dl=Math.random()*.9}
+    const COL=['rgba(255,70,220,','rgba(200,60,180,','rgba(80,255,220,','rgba(40,190,170,'];
+    const T0=performance.now(),DUR=11000;let tearY=-1,tearUntil=0,split=0,splitUntil=0;
+    fxClaim('glyph',DUR+300);
+    (function f(now){
+      const t=(now-T0)/1000;ctx.clearRect(0,0,W,H);
+      // timeline: gather 0-3.2s, hold 3.2-8.6s, scatter 8.6-11s
+      const scat=ease((t-8.6)/2.2),alpha=t<.4?t/.4:t>10.2?Math.max(0,(11-t)/.8):1;
+      if(t>3.2&&t<8.6){if(now>tearUntil&&Math.random()<.05){tearY=oy+Math.random()*PH;tearUntil=now+90+Math.random()*140}
+        if(now>splitUntil&&Math.random()<.04){split=3+Math.random()*7;splitUntil=now+120+Math.random()*160}}
+      const tearing=now<tearUntil,splitting=now<splitUntil;
+      const sweep=oy+((t*.45)%1)*PH,pulse=.88+.12*Math.sin(t*5);
+      const P=[new Path2D(),new Path2D(),new Path2D(),new Path2D()],PS=splitting?new Path2D():null;
+      const sz=LOW?2.1:2.4;
+      for(const p of pts){
+        const k=ease((t-p.dl)/2.2);
+        let x=p.sx+(p.tx-p.sx)*k,y=p.sy+(p.ty-p.sy)*k;
+        if(scat>0){x+=(p.ex-p.tx)*scat;y+=(p.ey-p.ty)*scat}
+        if(k>=1&&scat===0){x+=(Math.random()-.5)*.6;if(tearing&&Math.abs(y-tearY)<14)x+=24*Math.sin(y*.5)}
+        P[p.c].rect(x,y,sz,sz);
+        if(PS&&p.c<2)PS.rect(x+split,y,sz,sz);
+      }
+      for(let c=0;c<4;c++){ctx.fillStyle=COL[c]+(alpha*(c%2?.8:1)*pulse)+')';ctx.fill(P[c])}
+      if(PS){ctx.fillStyle='rgba(80,255,220,'+(alpha*.35)+')';ctx.fill(PS)}
+      // scan sweep across the locked pattern
+      if(t>3.2&&t<8.6){ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(ox,sweep-6,PW,12)}
+      if(now-T0<DUR)requestAnimationFrame(f);else{ctx.clearRect(0,0,W,H);busy=false;fxRelease('glyph')}
+    })(T0);
+  }
+  window.glyphGlitch=glyph;
+  let force=false;try{force=new URLSearchParams(location.search).has('glyph')}catch(e){}
+  const next=()=>setTimeout(()=>{glyph();next()},(120+Math.random()*120)*1000);   // every 2-4 minutes
+  setTimeout(()=>{glyph();next()},force?2000:(60+Math.random()*60)*1000);
+})();
+
 // TERMINAL TAKEOVER: every few minutes the site sinks away and a gold terminal (tmux/vim style)
 // surfaces out of the particle field for ~30s: tab bar, photo panes that keep swapping, a dithered
 // glitching portrait, live transcript from the ticker, hex dump, vitals monitor, a cut-up of ticker +
