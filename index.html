@@ -3519,7 +3519,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
   setTimeout(()=>{glyph();next()},force?2000:(60+Math.random()*60)*1000);
 })();
 
-// GHOST FILM: the user's archival dance footage (uploads/ghost-dance.mp4) plays as moving particles.
+// GHOST FILM: the user's clips (archival dance footage, and the user on the mic) play as moving particles.
 // A hidden, muted video is sampled every frame into a small grid; each cell becomes a gold dot sized
 // by its brightness (levels auto-stretched, the film is dark), covering the screen behind the page.
 // The dots stream in from scattered positions, dance with the film, tear and split now and then,
@@ -3529,21 +3529,25 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
   const cv=document.createElement('canvas');cv.id='filmCanvas';cv.setAttribute('aria-hidden','true');
   cv.style.cssText='position:fixed;inset:0;z-index:3;pointer-events:none;width:100%;height:100%;mix-blend-mode:screen';
   const anchor=document.getElementById('visionCanvas');(anchor&&anchor.parentNode?anchor.parentNode.insertBefore(cv,anchor.nextSibling):document.body.appendChild(cv));
-  const ctx=cv.getContext('2d');let busy=false,vid=null;
+  const ctx=cv.getContext('2d');let busy=false,vid=null,clip=Math.random()*2|0;
+  // the clips take turns: the archival dance footage and the user on the mic
+  const CLIPS=['uploads/ghost-dance.mp4','uploads/mic-take.mp4'];
   const LOW=matchMedia('(max-width:768px), (pointer:coarse)').matches;
   const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
   function getVid(){
-    if(vid)return vid;
-    vid=document.createElement('video');vid.src='uploads/ghost-dance.mp4';vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');vid.preload='auto';
+    const src=CLIPS[clip++%CLIPS.length];
+    if(vid){if(!vid.src.endsWith(src))vid.src=src;return vid}
+    vid=document.createElement('video');vid.src=src;vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');vid.preload='auto';
     // kept in the page (tiny, transparent) so mobile browsers keep decoding frames
     vid.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
     document.body.appendChild(vid);return vid;
   }
-  async function film(){
+  async function film(k){
     if(busy||document.hidden||window.babelRunning||window.tuiRunning)return;
+    if(typeof k==='number')clip=k;   // ?film=1 / filmGlitch(1): pick a clip
     if(!fxClaim('film',62000)){setTimeout(film,9000);return}
     busy=true;const v=getVid();
-    try{v.currentTime=0;await v.play()}catch(e){busy=false;fxRelease('film');return}
+    try{if(v.readyState<2)await new Promise((ok,no)=>{v.addEventListener('loadeddata',ok,{once:true});v.addEventListener('error',no,{once:true})});v.currentTime=0;await v.play()}catch(e){busy=false;fxRelease('film');return}
     const d=Math.min(1.5,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
     const vw=v.videoWidth||480,vh=v.videoHeight||334;
     // grid: cover the screen at the film's aspect, cropped at the edges
