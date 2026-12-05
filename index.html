@@ -3523,7 +3523,8 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
 // A hidden, muted video is sampled every frame into a small grid; each cell becomes a gold dot sized
 // by its brightness (levels auto-stretched, the film is dark), covering the screen behind the page.
 // The dots stream in from scattered positions, dance with the film, tear and split now and then,
-// and blow apart at the end. Loops for 60s, every 3-5 minutes, on the FX bus. ?film=1 runs it 2s after load.
+// and blow apart at the end. Dancers run 30s, mic takes 60s, re-cut at random the whole time (jump cuts,
+// speed ramps, mirror flips), with site colours woven in and rare siren / flame pops. ?film=1 runs it 2s after load.
 // Separate effects share this player: GHOST FILM (the archival dancers) and VOICE FILM 1 and 2 (the
 // user's two mic takes, each on its own schedule). Each has its own schedule, ?param, window hook and FX-bus name.
 function particleFilm(O){
@@ -3546,7 +3547,8 @@ function particleFilm(O){
   async function film(k){
     if(busy||document.hidden||window.babelRunning||window.tuiRunning)return;
     if(typeof k==='number')clip=k;   // ?film=1 / filmGlitch(1): pick a clip
-    if(!fxClaim(O.name,62000)){setTimeout(film,9000);return}
+    const DUR=(O.dur||60)*1000;
+    if(!fxClaim(O.name,DUR+2000)){setTimeout(film,9000);return}
     busy=true;const v=getVid();
     // iOS Safari doesn't preload video until play() is called, so start playback first, then wait
     // (with a timeout) for real frames. If autoplay is refused (Low Power Mode etc.) retry on the next tap.
@@ -3567,14 +3569,31 @@ function particleFilm(O){
     const N=cols*rows,jx=new Float32Array(N),jy=new Float32Array(N);
     for(let i=0;i<N;i++){const a=Math.random()*6.283,r=Math.max(W,H)*(.2+Math.random()*.7);jx[i]=Math.cos(a)*r;jy[i]=Math.sin(a)*r}
     const COL=['rgba(255,248,226,','rgba(236,216,160,','rgba(210,190,132,','rgba(160,140,88,'];
-    v.loop=true;   // the 18.7s film loops for the whole run
-    const DUR=60000,T0=performance.now();
+    v.loop=true;   // the clip loops for the whole run
+    const T0=performance.now();
     document.documentElement.classList.add('film-on');   // page content sinks back while it plays
     fxClaim(O.name,DUR+600);
     let lo=.05,hi=.4,tearY=-1,tearUntil=0,split=0,splitUntil=0;
+    // RANDOM EDITS: the film keeps getting re-cut while it plays (jump cuts to random points, speed
+    // ramps, mirror flips) so it never runs the same way twice
+    let nextEdit=T0+900+Math.random()*1200,flip=false;
+    // SITE COLOURS woven into the dots: a sprinkling of the site's link red, glitch cyan, magenta and
+    // signal blue (a slowly drifting ~6% of the dots), plus rare bright pops: a POLICE SIREN (a patch
+    // flashing red / blue) and a BURNING FLAME (a patch flickering orange / red, rising)
+    const ACC=['rgba(168,105,90,','rgba(80,220,230,','rgba(168,85,159,','rgba(60,110,255,'];
+    let siren=null,flame=null,nextPop=T0+3000+Math.random()*4000;
     (function f(now){
-      if(document.hidden||now-T0>DUR+400){v.pause();ctx.clearRect(0,0,W,H);busy=false;fxRelease(O.name);document.documentElement.classList.remove('film-on');return}
+      if(document.hidden||now-T0>DUR+400){v.pause();v.playbackRate=1;ctx.clearRect(0,0,W,H);busy=false;fxRelease(O.name);document.documentElement.classList.remove('film-on');return}
       const t=(now-T0)/1000,end=DUR/1000;ctx.clearRect(0,0,W,H);
+      if(now>nextEdit&&t>1.6&&t<end-2){const r=Math.random();nextEdit=now+700+Math.random()*1900;
+        if(r<.55&&isFinite(v.duration))v.currentTime=Math.random()*Math.max(.1,v.duration-.5);   // jump cut
+        else if(r<.8)v.playbackRate=[.55,.7,1,1.3,1.6][Math.random()*5|0];                         // speed ramp
+        else flip=!flip;                                                                            // mirror
+        tearY=Math.random()*rows|0;tearUntil=now+90}                                               // every edit tears a little
+      if(now>nextPop&&t>2&&t<end-2){nextPop=now+2200+Math.random()*4200;
+        const cx=Math.random()*cols,cy=Math.random()*rows,rr=Math.min(cols,rows)*(.12+Math.random()*.14);
+        if(Math.random()<.5)siren={cx,cy,rr,until:now+700+Math.random()*500};else flame={cx,cy:rows*(.45+Math.random()*.5),rr,until:now+900+Math.random()*700}}
+      const sOn=siren&&now<siren.until,fOn=flame&&now<flame.until,sRed=(now/120|0)%2===0,drift=(t*.15)|0;
       oc.drawImage(v,sx,sy,sw,sh,0,0,cols,rows);
       const px=oc.getImageData(0,0,cols,rows).data;
       // auto-levels: track the frame's dark and bright ends so the dark film still reads
@@ -3585,6 +3604,7 @@ function particleFilm(O){
       if(now>splitUntil&&Math.random()<.03){split=2+Math.random()*6;splitUntil=now+100+Math.random()*150}
       const tearing=now<tearUntil,splitting=now<splitUntil;
       const P=[new Path2D(),new Path2D(),new Path2D(),new Path2D()],PS=splitting?new Path2D():null;
+      const PA=[new Path2D(),new Path2D(),new Path2D(),new Path2D()],PSi=new Path2D(),PF=[new Path2D(),new Path2D()];
       for(let y=0;y<rows;y++){
         const tx=tearing&&Math.abs(y-tearY)<3?(Math.sin(y)*cell*4):0;
         for(let x=0;x<cols;x++){const i=y*cols+x,b=(px[i*4]/255-lo)/span;
@@ -3592,14 +3612,22 @@ function particleFilm(O){
           if(SOFT&&Math.random()<SOFT*.22)continue;
           const k=b>.72?0:b>.48?1:b>.28?2:3,s=cell*(.42+.62*Math.min(1,b));   // bigger, brighter dots
           const m=(1-inK)+outK;   // 1 = scattered, 0 = on the film
-          let X=x*cell+cell/2+tx+jx[i]*m,Y=y*cell+cell/2+jy[i]*m;
+          const gx=flip?cols-1-x:x;
+          let X=gx*cell+cell/2+tx+jx[i]*m,Y=y*cell+cell/2+jy[i]*m;
           if(SOFT){X+=(Math.random()-.5)*cell*SOFT*.9;Y+=(Math.random()-.5)*cell*SOFT*.9}
-          P[k].rect(X-s/2,Y-s/2,s,s);
+          if(sOn&&b>.35&&(gx-siren.cx)**2+(y-siren.cy)**2<siren.rr*siren.rr)PSi.rect(X-s/2,Y-s/2,s,s);
+          else if(fOn&&b>.25&&(gx-flame.cx)**2+((y-flame.cy)*.7)**2<flame.rr*flame.rr){const up=(flame.until-now)%400/400*cell*2;
+            PF[Math.random()<.55?0:1].rect(X-s/2+(Math.random()-.5)*cell*.6,Y-s/2-up,s,s)}
+          else if(((i*2654435761+drift*97)>>>0)%100<6)PA[(i+drift)&3].rect(X-s/2,Y-s/2,s,s);
+          else P[k].rect(X-s/2,Y-s/2,s,s);
           if(PS&&k<2)PS.rect(X-s/2+split,Y-s/2,s,s);
         }
       }
       for(let k=0;k<4;k++){ctx.fillStyle=COL[k]+alpha+')';ctx.fill(P[k])}
       if(PS){ctx.fillStyle='rgba(168,85,159,'+(alpha*.3)+')';ctx.fill(PS)}
+      for(let k=0;k<4;k++){ctx.fillStyle=ACC[k]+(alpha*.75)+')';ctx.fill(PA[k])}
+      if(sOn){ctx.fillStyle=sRed?'rgba(255,45,55,'+alpha+')':'rgba(45,100,255,'+alpha+')';ctx.fill(PSi)}
+      if(fOn){ctx.fillStyle='rgba(255,150,40,'+alpha+')';ctx.fill(PF[0]);ctx.fillStyle='rgba(255,70,30,'+(alpha*.9)+')';ctx.fill(PF[1])}
       requestAnimationFrame(f);
     })(T0);
   }
@@ -3608,7 +3636,7 @@ function particleFilm(O){
   const next=()=>setTimeout(()=>{film();next()},(O.every[0]+Math.random()*O.every[1])*1000);
   setTimeout(()=>{film();next()},force?2000:(O.first[0]+Math.random()*O.first[1])*1000);
 }
-particleFilm({id:'filmCanvas',name:'film',hook:'filmGlitch',param:'film',clips:['uploads/ghost-dance.mp4'],every:[180,120],first:[100,80]});            // dancers, every 3-5 min
+particleFilm({id:'filmCanvas',name:'film',hook:'filmGlitch',param:'film',clips:['uploads/ghost-dance.mp4'],dur:30,every:[180,120],first:[100,80]});            // dancers, every 3-5 min
 // the two mic takes are separate effects on their own, staggered schedules (never at the same time:
 // the FX bus makes each wait for the other)
 particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips:['uploads/mic-take.mp4'],soft:1,every:[240,120],first:[150,60]});      // mic take 1, every 4-6 min
