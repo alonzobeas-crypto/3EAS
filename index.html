@@ -3551,18 +3551,19 @@ function particleFilm(O){
     const d=Math.min(1.5,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
     const vw=v.videoWidth||480,vh=v.videoHeight||334;
     // grid: cover the screen at the film's aspect, cropped at the edges
-    const cell=Math.max(LOW?7:6,Math.min(W,H)/(LOW?62:110)),cols=Math.ceil(W/cell),rows=Math.ceil(H/cell);
+    const cell=Math.max(LOW?6:5,Math.min(W,H)/(LOW?70:125)),cols=Math.ceil(W/cell),rows=Math.ceil(H/cell);
     const sc=Math.max(cols/vw,rows/vh),sw=cols/sc,sh=rows/sc,sx=(vw-sw)/2,sy=(vh-sh)/2;
     const o=document.createElement('canvas');o.width=cols;o.height=rows;const oc=o.getContext('2d',{willReadFrequently:true});
     const N=cols*rows,jx=new Float32Array(N),jy=new Float32Array(N);
     for(let i=0;i<N;i++){const a=Math.random()*6.283,r=Math.max(W,H)*(.2+Math.random()*.7);jx[i]=Math.cos(a)*r;jy[i]=Math.sin(a)*r}
-    const COL=['rgba(246,238,212,','rgba(217,196,140,','rgba(184,168,120,','rgba(125,108,64,'];
+    const COL=['rgba(255,248,226,','rgba(236,216,160,','rgba(210,190,132,','rgba(160,140,88,'];
     v.loop=true;   // the 18.7s film loops for the whole run
     const DUR=60000,T0=performance.now();
+    document.documentElement.classList.add('film-on');   // page content sinks back while it plays
     fxClaim(O.name,DUR+600);
     let lo=.05,hi=.4,tearY=-1,tearUntil=0,split=0,splitUntil=0;
     (function f(now){
-      if(document.hidden||now-T0>DUR+400){v.pause();ctx.clearRect(0,0,W,H);busy=false;fxRelease(O.name);return}
+      if(document.hidden||now-T0>DUR+400){v.pause();ctx.clearRect(0,0,W,H);busy=false;fxRelease(O.name);document.documentElement.classList.remove('film-on');return}
       const t=(now-T0)/1000,end=DUR/1000;ctx.clearRect(0,0,W,H);
       oc.drawImage(v,sx,sy,sw,sh,0,0,cols,rows);
       const px=oc.getImageData(0,0,cols,rows).data;
@@ -3577,15 +3578,15 @@ function particleFilm(O){
       for(let y=0;y<rows;y++){
         const tx=tearing&&Math.abs(y-tearY)<3?(Math.sin(y)*cell*4):0;
         for(let x=0;x<cols;x++){const i=y*cols+x,b=(px[i*4]/255-lo)/span;
-          if(b<.18)continue;
-          const k=b>.85?0:b>.6?1:b>.38?2:3,s=cell*(.25+.6*Math.min(1,b));
+          if(b<.12)continue;
+          const k=b>.72?0:b>.48?1:b>.28?2:3,s=cell*(.42+.62*Math.min(1,b));   // bigger, brighter dots
           const m=(1-inK)+outK;   // 1 = scattered, 0 = on the film
           const X=x*cell+cell/2+tx+jx[i]*m,Y=y*cell+cell/2+jy[i]*m;
           P[k].rect(X-s/2,Y-s/2,s,s);
           if(PS&&k<2)PS.rect(X-s/2+split,Y-s/2,s,s);
         }
       }
-      for(let k=0;k<4;k++){ctx.fillStyle=COL[k]+(alpha*(k?.8:.95))+')';ctx.fill(P[k])}
+      for(let k=0;k<4;k++){ctx.fillStyle=COL[k]+alpha+')';ctx.fill(P[k])}
       if(PS){ctx.fillStyle='rgba(168,85,159,'+(alpha*.3)+')';ctx.fill(PS)}
       requestAnimationFrame(f);
     })(T0);
@@ -3615,6 +3616,9 @@ html.tui-ret body>*:not(#s1-canvas):not(#signal-glitch-canvas):not(#tuiVeil){tra
 html.tui-gone body>*:not(#s1-canvas):not(#signal-glitch-canvas):not(#tuiVeil){visibility:hidden!important}
 /* the big hero 3EAS cuts out the instant the takeover hits (no fade), and comes back as it sinks away */
 html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
+/* ghost / voice film: the page sinks back so the particle film reads (canvases are outside #scroll) */
+html.film-on #scroll,html.film-on #threads{opacity:.28;transition:opacity 1.6s ease}
+#scroll{transition:opacity 1.6s ease}
 #tuiVeil.on{display:block;animation:tuiIn 4.2s ease-in-out}
 #tuiVeil.off{animation:tuiOut 4.2s ease-in-out forwards}
 /* screen blend over a transparent background: dark areas vanish and the site's particles run
