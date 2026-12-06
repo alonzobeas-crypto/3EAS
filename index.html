@@ -3320,7 +3320,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
 
 // MARCOS SIGNAL: the Zapatista riders clip (gold particle treatment) cuts in behind the page
 // like an intercepted transmission for ~3s, then cuts out. First one ~15-25s after the first
-// gesture, then every 60-100s. Takes a turn on the FX bus; the video only loads on first use and
+// gesture, then every 3-4 minutes. Takes a turn on the FX bus; the video only loads on first use and
 // only plays while it's on screen.
 (function(){
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -3355,7 +3355,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
       setTimeout(()=>{if(!done){done=true;v.pause();busy=false;fxRelease('marcos')}},6000)}   // slow network: skip this one
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy){v.pause()}});
-  function marcosSigSchedule(first){setTimeout(()=>{marcosSig();marcosSigSchedule(false)},first?15000+Math.random()*10000:60000+Math.random()*40000)}
+  function marcosSigSchedule(first){setTimeout(()=>{marcosSig();marcosSigSchedule(false)},first?15000+Math.random()*10000:180000+Math.random()*60000)}   // then every 3-4 minutes
   window.__armMarcosSig=()=>{marcosSigSchedule(true)};
   window.triggerMarcosSig=marcosSig;   // manual: triggerMarcosSig() in the console
 })();
