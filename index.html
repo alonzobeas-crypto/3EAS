@@ -3624,7 +3624,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
     if(!fxClaim('scroll',32000)){setTimeout(run,9000);return}
     busy=true;
     const d=Math.min(1.5,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
-    const R=region(),phone=W<=820,cell=phone?6:4.5,cols=Math.round(R.w/cell),rows=Math.round(R.h/cell);
+    const R=region(),phone=W<=820,cell=phone?4.6:3.6,cols=Math.round(R.w/cell),rows=Math.round(R.h/cell);
     // the feed is drawn small (one pixel per dot) and then read back as dots
     const f=document.createElement('canvas');f.width=cols;f.height=rows;const fx=f.getContext('2d',{willReadFrequently:true});
     const veil=document.createElement('div');veil.id='scrollVeil';veil.setAttribute('aria-hidden','true');
@@ -3636,7 +3636,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
     document.documentElement.classList.add('film-on');
     const $=s=>veil.querySelector(s),cnt=[0,1,2,3,4].map(k=>$('.c'+k));
     // one "post" per card: a blank silhouette doing a loop, absurd counters, a caption
-    const mkPost=()=>({pose:Math.random()*3|0,ph:Math.random()*6.28,c:[2e3+Math.random()*9e4,50+Math.random()*900,10+Math.random()*300,30+Math.random()*800,20+Math.random()*500],
+    const mkPost=()=>({pose:Math.random()*4|0,outfit:Math.random()*4|0,hair:40+(Math.random()*50|0),lean:(Math.random()-.5)*8,ph:Math.random()*6.28,c:[2e3+Math.random()*9e4,50+Math.random()*900,10+Math.random()*300,30+Math.random()*800,20+Math.random()*500],
       rate:[400+Math.random()*4000,9+Math.random()*60,3+Math.random()*30,5+Math.random()*40,4+Math.random()*30],u:handle(),cap:pick(CAPS),big:Math.random()<.5?pick(BIG):''});
     let cur=mkPost(),nxt=mkPost(),swipeAt=performance.now()+1600+Math.random()*1400,swipeK=-1,hearts=[];
     const setText=()=>{$('.sv-user').innerHTML=cur.u+'<span>Follow</span>';$('.sv-cap').textContent=cur.cap;$('.sv-big').textContent=cur.big};
@@ -3644,20 +3644,56 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
     const glitch=el=>{const o=el.textContent;if(!o)return;const a=[...o];for(let k=0;k<3;k++){const i=Math.random()*a.length|0;if(a[i]!==' ')a[i]=GL[Math.random()*GL.length|0]}el.textContent=a.join('');setTimeout(()=>{if(el.isConnected)el.textContent=o},90)};
     const gi=setInterval(()=>{glitch(pick([$('.sv-cap'),$('.sv-user'),$('.sv-big'),$('.sv-top')]))},260);
     function drawPost(p,oy,t){
-      // silhouette: head + shoulders + torso + arms, swaying / bouncing / pointing
-      const cx=cols*.46,base=oy+rows*.95,s=rows/100,ph=t*2.4+p.ph;
-      const sway=p.pose===0?Math.sin(ph)*3*s:p.pose===1?Math.sin(ph*2)*1.2*s:Math.sin(ph*.7)*1.5*s,bob=p.pose===1?Math.abs(Math.sin(ph*2))*-2.5*s:0;
-      fx.fillStyle='#c9c9c9';
-      fx.beginPath();fx.ellipse(cx+sway*1.2,oy+rows*.33+bob,8.5*s,10.5*s,sway*.02,0,6.283);fx.fill();             // head
-      fx.beginPath();fx.moveTo(cx-20*s+sway*.6,base);fx.quadraticCurveTo(cx-21*s+sway*.6,oy+rows*.5+bob,cx+sway,oy+rows*.47+bob);
-      fx.quadraticCurveTo(cx+21*s+sway*.6,oy+rows*.5+bob,cx+20*s+sway*.6,base);fx.closePath();fx.fill();           // torso
-      fx.strokeStyle='#c9c9c9';fx.lineWidth=5*s;fx.lineCap='round';
-      const arm=(side,a)=>{const sx=cx+side*17*s+sway*.8,sy=oy+rows*.53+bob;fx.beginPath();fx.moveTo(sx,sy);
-        fx.lineTo(sx+side*Math.cos(a)*14*s,sy-Math.sin(a)*14*s);fx.stroke()};
-      if(p.pose===2){arm(1,1.1+Math.sin(ph*3)*.25);arm(-1,-1.2)}else{arm(1,-.9+Math.sin(ph)*.6);arm(-1,-.9-Math.sin(ph)*.6)}
-      // the room behind: a lamp glow and a shelf line
-      fx.fillStyle='rgba(120,120,120,.55)';fx.fillRect(cols*.08,oy+rows*.2,cols*.25,1.2*s);
-      fx.beginPath();fx.arc(cols*.82,oy+rows*.16,5*s,0,6.283);fx.fill();
+      // a generated figure (not a real person): long hair, head, neck, shoulders, waist, hips, jointed
+      // arms, an outfit and a room behind, shaded so the particles keep a physical form. Poses copy the
+      // feed's stock moves: hip sway, hair flip, reaching for the camera, the look-back over a shoulder.
+      const s=rows/100,ph=t*2.2+p.ph,cx=cols*.5+(p.lean||0)*s,Y=v=>oy+v*s,X=v=>cx+v*s;
+      const pose=p.pose,sw=pose===0?Math.sin(ph)*4:pose===1?Math.sin(ph*.8)*1.5:pose===2?Math.sin(ph*.6)*1.2:Math.sin(ph*.7)*2;
+      const bob=pose===0?Math.abs(Math.sin(ph))*-1.2:0,tilt=pose===0?Math.sin(ph)*.06:pose===1?.12+Math.sin(ph*2)*.1:pose===3?-.08:0;
+      const turn=pose===3?.72:1;                       // look-back: narrower body, head turned
+      const tone=(v,a=1)=>`rgba(${v},${v},${v},${a})`;
+      // room
+      fx.fillStyle=tone(70);fx.fillRect(X(-48),Y(8),26*s,30*s);                                  // window
+      fx.fillStyle=tone(38);fx.fillRect(X(-48),Y(22),26*s,1*s);fx.fillRect(X(-35.5),Y(8),1*s,30*s);
+      fx.fillStyle=tone(55);fx.fillRect(X(18),Y(18),30*s,1.4*s);                                 // shelf
+      for(let k=0;k<4;k++){fx.fillRect(X(20+k*6.5),Y(12-k%2*2),3.5*s,(6+k%2*2)*s)}                 // books
+      fx.beginPath();fx.arc(X(36),Y(36),5*s,0,6.283);fx.fillStyle=tone(80);fx.fill();             // lamp glow
+      const B=(x,y)=>[X(x*turn+sw*(1-y/100)*.5),Y(y+bob*(1-y/100))];   // body point with sway falling off downward
+      // hair (back mass), behind everything
+      const hf=pose===1?Math.sin(ph*2)*7:sw*.6;
+      fx.fillStyle=tone(p.hair);fx.beginPath();
+      const hx=X(sw*.5),hy=Y(30+bob);
+      fx.moveTo(hx-11*s,hy-6*s);fx.bezierCurveTo(hx-16*s+hf*s*.3,hy+18*s,hx-14*s+hf*s,hy+30*s,hx-9*s+hf*s,hy+36*s);
+      fx.lineTo(hx+9*s+hf*s,hy+36*s);fx.bezierCurveTo(hx+14*s+hf*s,hy+30*s,hx+16*s+hf*s*.3,hy+18*s,hx+11*s,hy-6*s);fx.closePath();fx.fill();
+      // torso + hips (outfit)
+      const o=p.outfit;
+      const body=(top,bottom,col)=>{const pts=[[-17,46],[-15,56],[o===0?-16:-11,68],[o===0?-17:-15,82],[o===2?-19:-16,100],[o===2?19:16,100],[o===0?17:15,82],[o===0?16:11,68],[15,56],[17,46]];
+        fx.save();fx.beginPath();fx.rect(0,Y(top),cols,(bottom-top)*s);fx.clip();
+        const g=fx.createLinearGradient(X(-17),0,X(17),0);g.addColorStop(0,tone(col*.55));g.addColorStop(.45,tone(col));g.addColorStop(1,tone(col*.5));fx.fillStyle=g;
+        fx.beginPath();pts.forEach(([x,y],k)=>{const [a,b]=B(x,y);k?fx.lineTo(a,b):fx.moveTo(a,b)});fx.closePath();fx.fill();fx.restore()};
+      const [tc,bc]=[[150,150],[205,85],[175,175],[195,110]][o];   // hoodie / top+skirt / dress / tee+jeans
+      body(40,o===1?64:o===3?72:100,tc);if(o===1||o===3)body(o===1?64:72,100,bc);
+      if(o===1){fx.fillStyle=tone(60);const [a,b]=B(-11.5,63.5);fx.fillRect(a,b,23*s*turn,1.6*s)}          // waistband
+      if(o===0){fx.strokeStyle=tone(110);fx.lineWidth=1.4*s;fx.beginPath();const [a,b]=B(-8,46),[c,d]=B(0,54),[e,f]=B(8,46);fx.moveTo(a,b);fx.quadraticCurveTo(c,d,e,f);fx.stroke()}  // hood edge
+      // neck + head (skin), face shading, hair fringe
+      fx.fillStyle=tone(185);const [nx,ny]=B(-3.2,38);fx.fillRect(nx,ny,6.4*s*turn,9*s);
+      fx.save();fx.translate(hx,hy);fx.rotate(tilt);
+      const fg=fx.createRadialGradient(-2*s*(pose===3?-1:1),-2*s,1,0,0,10*s);fg.addColorStop(0,tone(232));fg.addColorStop(1,tone(150));
+      fx.fillStyle=fg;fx.beginPath();fx.ellipse(pose===3?2*s:0,0,7*s*(pose===3?.85:1),9.2*s,0,0,6.283);fx.fill();
+      fx.fillStyle=tone(120);fx.beginPath();fx.ellipse(0,2.2*s,1*s,.5*s,0,0,6.283);fx.fill();   // a hint of a nose shadow only: no face
+      fx.fillStyle=tone(p.hair);fx.beginPath();fx.ellipse(pose===3?-3*s:0,-6.5*s,8.2*s,4.6*s,pose===3?-.3:0,Math.PI,0);fx.fill();
+      if(pose===3){fx.beginPath();fx.ellipse(-4.5*s,1*s,4*s,9*s,.15,0,6.283);fx.fill()}          // hair falling over the turned cheek
+      fx.restore();
+      // arms: shoulder > elbow > hand, sleeve colour then skin
+      const arm=(side,a1,a2,len1,len2)=>{const [sx,sy]=B(side*16,49);const ex=sx+side*Math.sin(a1)*len1*s,ey=sy+Math.cos(a1)*len1*s;
+        const hx2=ex+side*Math.sin(a2)*len2*s,hy2=ey+Math.cos(a2)*len2*s;fx.lineCap='round';
+        fx.strokeStyle=tone(o===2||o===1?190:tc*.85);fx.lineWidth=5*s;fx.beginPath();fx.moveTo(sx,sy);fx.lineTo(ex,ey);fx.stroke();
+        fx.strokeStyle=tone(o===0?tc*.8:185);fx.lineWidth=3.8*s;fx.beginPath();fx.moveTo(ex,ey);fx.lineTo(hx2,hy2);fx.stroke();
+        fx.fillStyle=tone(200);fx.beginPath();fx.arc(hx2,hy2,2.3*s,0,6.283);fx.fill()};
+      if(pose===0){arm(-1,.25+Math.sin(ph)*.1,.15,16,14);arm(1,.3-Math.sin(ph)*.1,-.9,16,12)}               // one hand on the hip
+      else if(pose===1){arm(1,2.7+Math.sin(ph*2)*.15,3.6,15,13);arm(-1,.2,.1,16,14)}                         // hand up through the hair
+      else if(pose===2){arm(1,1.25,1.6+Math.sin(ph*3)*.12,15,16);arm(-1,.3,-.9,16,12)}                      // reaching for the camera
+      else{arm(-1,.15,.05,16,14);arm(1,.35,.6,16,13)}
     }
     const T0=performance.now(),DUR=30000,COL=['rgba(255,248,226,','rgba(236,216,160,','rgba(210,190,132,','rgba(160,140,88,'];
     fxClaim('scroll',DUR+800);
