@@ -3654,8 +3654,12 @@ function particleFilm(O){
     const vw=v.videoWidth||480,vh=v.videoHeight||334;
     // grid: cover the screen at the film's aspect, cropped at the edges
     // O.soft (the user's own takes): coarser grid, dots jittered and thinned, so the figure reads soft
-    const SOFT=O.soft||0,cell=Math.max(LOW?6:5,Math.min(W,H)/(LOW?70:125))*(1+SOFT*.35),cols=Math.ceil(W/cell),rows=Math.ceil(H/cell);
+    // O.read (the Barranca clipping): a fine grid and the whole page fitted between the nav / tag and the
+    // player, so the newsprint reads; no mirror flips or speed ramps, fewer tears
+    const SOFT=O.soft||0,READ=!!O.read,cell=READ?Math.max(LOW?3.2:3,Math.min(W,H)/(LOW?125:220)):Math.max(LOW?6:5,Math.min(W,H)/(LOW?70:125))*(1+SOFT*.35),cols=Math.ceil(W/cell),rows=Math.ceil(H/cell);
     const sc=Math.max(cols/vw,rows/vh),sw=cols/sc,sh=rows/sc,sx=(vw-sw)/2,sy=(vh-sh)/2;
+    const cx0=vw*.045,cy0=vh*.035,cw=vw*.915,ch=vh*.94;   // trim the scan's white border
+    const fT=(LOW?118:96)/cell,fB=(LOW?190:120)/cell,fs=Math.min(cols*.96/cw,(rows-fT-fB)/ch),fw=cw*fs,fh=ch*fs,fx=(cols-fw)/2,fy=fT+(rows-fT-fB-fh)/2;
     const o=document.createElement('canvas');o.width=cols;o.height=rows;const oc=o.getContext('2d',{willReadFrequently:true});
     const N=cols*rows,jx=new Float32Array(N),jy=new Float32Array(N),L=new Float32Array(N);
     // O.hp (the mic takes): subtract a blurred copy of the frame so the smooth lit wall drops out
@@ -3666,6 +3670,7 @@ function particleFilm(O){
     v.loop=true;   // the clip loops for the whole run
     const T0=performance.now();
     document.documentElement.classList.add('film-on');   // page content sinks back while it plays
+    if(READ)document.documentElement.classList.add('film-read');   // ...and the 3EAS logo too, off the headline
     fxClaim(O.name,DUR+600);
     if(O.onStart)try{O.onStart(DUR)}catch(e){}
     let lo=.05,hi=.4,tearY=-1,tearUntil=0,split=0,splitUntil=0;
@@ -3678,10 +3683,11 @@ function particleFilm(O){
     const ACC=['rgba(168,105,90,','rgba(80,220,230,','rgba(168,85,159,','rgba(60,110,255,'];
     let siren=null,flame=null,nextPop=T0+5000+Math.random()*5000;
     (function f(now){
-      if(document.hidden||now-T0>DUR+400){v.pause();v.playbackRate=1;ctx.clearRect(0,0,W,H);busy=false;fxRelease(O.name);document.documentElement.classList.remove('film-on');if(O.onEnd)try{O.onEnd()}catch(e){}return}
+      if(document.hidden||now-T0>DUR+400){v.pause();v.playbackRate=1;ctx.clearRect(0,0,W,H);busy=false;fxRelease(O.name);document.documentElement.classList.remove('film-on','film-read');if(O.onEnd)try{O.onEnd()}catch(e){}return}
       const t=(now-T0)/1000,end=DUR/1000;ctx.clearRect(0,0,W,H);
       if(now>nextEdit&&t>1.6&&t<end-2){const r=Math.random();nextEdit=now+2800+Math.random()*3200;
         if(r<.55&&isFinite(v.duration))v.currentTime=Math.random()*Math.max(.1,v.duration-.5);   // jump cut
+        else if(READ){}                                                                             // the clipping: no ramps / flips
         else if(r<.8)v.playbackRate=[.6,.75,.9,1][Math.random()*4|0];                         // speed ramp
         else flip=!flip;                                                                            // mirror
         tearY=Math.random()*rows|0;tearUntil=now+90}                                               // every edit tears a little
@@ -3689,7 +3695,7 @@ function particleFilm(O){
         const cx=Math.random()*cols,cy=Math.random()*rows,rr=Math.min(cols,rows)*(.06+Math.random()*.06);
         if(Math.random()<.5)siren={cx,cy,rr,until:now+700+Math.random()*500};else flame={cx,cy:rows*(.45+Math.random()*.5),rr,until:now+900+Math.random()*700}}
       const sOn=siren&&now<siren.until,fOn=flame&&now<flame.until,sRed=(now/120|0)%2===0,drift=(t*.15)|0;
-      oc.drawImage(v,sx,sy,sw,sh,0,0,cols,rows);
+      if(READ){oc.fillStyle='#000';oc.fillRect(0,0,cols,rows);oc.drawImage(v,cx0,cy0,cw,ch,fx,fy,fw,fh)}else oc.drawImage(v,sx,sy,sw,sh,0,0,cols,rows);
       const px=oc.getImageData(0,0,cols,rows).data;
       if(O.hp){obc.drawImage(v,sx,sy,sw,sh,0,0,bw,bh);const bp=obc.getImageData(0,0,bw,bh).data;
         for(let y=0;y<rows;y++){const by=Math.min(bh-1,y*bh/rows|0);for(let x=0;x<cols;x++){const i=y*cols+x,l=px[i*4]/255,g=bp[(by*bw+Math.min(bw-1,x*bw/cols|0))*4]/255;
@@ -3699,7 +3705,7 @@ function particleFilm(O){
       let mn=1,mx=0;for(let i=0;i<N;i+=7){const b=L[i];if(b<mn)mn=b;if(b>mx)mx=b}
       lo+=(mn-lo)*.1;hi+=(Math.max(mx,lo+.15)-hi)*.1;const span=hi-lo;
       const inK=ease(t/2.8),outK=ease((t-(end-3.6))/3.6),alpha=Math.min(1,t/.8)*(1-ease((t-(end-1.2))/1.2));
-      if(now>tearUntil&&Math.random()<.04){tearY=Math.random()*rows|0;tearUntil=now+80+Math.random()*120}
+      if(now>tearUntil&&Math.random()<(READ?.015:.04)){tearY=Math.random()*rows|0;tearUntil=now+80+Math.random()*120}
       if(now>splitUntil&&Math.random()<.03){split=2+Math.random()*6;splitUntil=now+100+Math.random()*150}
       const tearing=now<tearUntil,splitting=now<splitUntil;
       const P=[new Path2D(),new Path2D(),new Path2D(),new Path2D()],PS=splitting?new Path2D():null;
@@ -3805,7 +3811,7 @@ particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads
         L[k].className=Math.random()<.15?(Math.random()<.5?'x':'y'):'';bad.set(k,1+(Math.random()*4|0))}},80);
   }
   function hide(){clearInterval(iv);if(!veil)return;const v=veil;veil=null;v.classList.remove('on');setTimeout(()=>v.remove(),1900)}
-  particleFilm({id:'gfCanvas',name:'barranca',hook:'barrancaGlitch',param:'barranca',clips:['uploads/barranca-clipping.mp4'],dur:30,every:[240,120],first:[490,60],onStart:show,onEnd:hide});
+  particleFilm({id:'gfCanvas',name:'barranca',hook:'barrancaGlitch',param:'barranca',clips:['uploads/barranca-clipping.mp4'],read:true,dur:30,every:[240,120],first:[490,60],onStart:show,onEnd:hide});
 })();
 
 // TERMINAL TAKEOVER: every few minutes the site sinks away and a gold terminal (tmux/vim style)
@@ -3830,6 +3836,7 @@ html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
 html.film-on #scroll .scene:not(#s1),html.film-on #s1>*:not(.s1-main),html.film-on .s1-main>*:not(#hw1),html.film-on #threads{filter:brightness(.3)}
 /* the big 3EAS stays on top of the film: full strength, a little brighter, glow behind it, still glitching */
 html.film-on #hw1{filter:brightness(1.18);text-shadow:0 0 22px rgba(246,238,212,.5),0 0 60px rgba(246,238,212,.22),0 0 6px rgba(0,0,0,.9)!important}
+html.film-read #hw1{opacity:.1!important;text-shadow:none!important;transition:opacity .8s}
 #tuiVeil.on{display:block;animation:tuiIn 4.2s ease-in-out}
 #tuiVeil.off{animation:tuiOut 4.2s ease-in-out forwards}
 /* screen blend over a transparent background: dark areas vanish and the site's particles run
