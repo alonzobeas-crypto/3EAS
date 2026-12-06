@@ -368,7 +368,7 @@ body{
    clip-path only, no filters on this full-screen layer. Logic: marcosSig* near the visions. */
 #marcosSig{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;visibility:hidden;mix-blend-mode:screen;background:#000}
 #marcosSig video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#marcosSig.on{visibility:visible;opacity:.8;animation:marcosSigIn .42s steps(1,end) both}
+#marcosSig.on{visibility:visible;opacity:1;animation:marcosSigIn .42s steps(1,end) both}
 #marcosSig.off{visibility:visible;animation:marcosSigOut .36s steps(1,end) both}
 #marcosSig.tick{animation:marcosSigTick .22s steps(1,end)}
 @keyframes marcosSigIn{0%{opacity:.9;clip-path:inset(38% 0 44% 0);transform:translateX(-24px)}
@@ -3339,7 +3339,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
     const canWebm=v.canPlayType('video/webm; codecs="vp9"');
     v.src=canWebm?'assets/marcos-particles.webm':'assets/marcos-particles.mp4';v.preload='auto';v.load()}
   function marcosSigOff(){wrap.classList.remove('on','tick');void wrap.offsetWidth;wrap.classList.add('off');
-    setTimeout(()=>{wrap.classList.remove('off');v.pause();busy=false;fxRelease('marcos')},380)}
+    setTimeout(()=>{wrap.classList.remove('off');v.pause();busy=false;document.documentElement.classList.remove('film-on');fxRelease('marcos')},380)}
   function marcosSig(){
     if(busy||document.hidden||window.babelRunning||window.__faceGlitchActive)return;
     if(document.documentElement.classList.contains('tui-gone'))return;
@@ -3349,7 +3349,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
       const d=isFinite(v.duration)&&v.duration?v.duration:13.5;try{v.currentTime=0}catch(e){}   // the whole clip, from the start
       const p=v.play();if(p&&p.catch)p.catch(()=>{});
       wrap.classList.remove('off');void wrap.offsetWidth;wrap.classList.add('on');
-      window.triggerSignalGlitch?.();
+      document.documentElement.classList.add('film-on');   // the page sinks back so the riders read (as the other films)
       const hold=d*1000-400;   // full length (~13s), then cuts out
       fxClaim('marcos',hold+600);   // re-claim for the real run (loading may have used up the first claim)
       for(const f of [.22,.5,.78])setTimeout(()=>{if(busy){wrap.classList.add('tick');setTimeout(()=>wrap.classList.remove('tick'),230)}},hold*f);   // a tear now and then
@@ -3361,11 +3361,13 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
       // iOS Safari ignores preload and fetches nothing until play() is called: start it (muted,
       // still hidden) so frames load; go() then seeks and shows it
       const k=v.play();if(k&&k.catch)k.catch(()=>{});
-      setTimeout(()=>{if(!done){done=true;v.pause();busy=false;fxRelease('marcos')}},6000)}   // slow network: skip this one
+      setTimeout(()=>{if(!done){done=true;v.pause();busy=false;fxRelease('marcos');setTimeout(marcosSig,30000)}},15000)}   // slow network: try again in 30s
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy){v.pause()}});
   function marcosSigSchedule(first){setTimeout(()=>{marcosSig();marcosSigSchedule(false)},first?15000+Math.random()*10000:180000+Math.random()*60000)}   // then every 3-4 minutes
-  window.__armMarcosSig=()=>{marcosSigSchedule(true)};
+  // start fetching at the first gesture so the first run (15-25s later) is ready; iOS only fetches after
+  // play(), so it plays muted and hidden for a moment, then pauses
+  window.__armMarcosSig=()=>{load();const k=v.play();if(k&&k.then)k.then(()=>{if(!busy)v.pause()}).catch(()=>{});marcosSigSchedule(true)};
   window.triggerMarcosSig=marcosSig;   // manual: triggerMarcosSig() in the console
 })();
 
