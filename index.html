@@ -3584,6 +3584,120 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
   setTimeout(()=>{glyph();next()},force?2000:(60+Math.random()*60)*1000);
 })();
 
+// THE SCROLL: a short-video feed rebuilt as a particle signal: no real people, no ads. Blank
+// silhouettes dance and swipe away one after another, hearts burst, counters run up absurdly fast,
+// captions and @user_████ handles glitch. Desktop: a phone-sized column down the left side.
+// Phone: the whole screen. 30s, every 3-4 min, on the FX bus. ?scroll=1 runs it 2s after load.
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=document.createElement('canvas');cv.id='scrollCanvas';cv.setAttribute('aria-hidden','true');
+  cv.style.cssText='position:fixed;inset:0;z-index:3;pointer-events:none;width:100%;height:100%;mix-blend-mode:screen';
+  const anchor=document.getElementById('visionCanvas');(anchor&&anchor.parentNode?anchor.parentNode.insertBefore(cv,anchor.nextSibling):document.body.appendChild(cv));
+  const ctx=cv.getContext('2d');
+  const st=document.createElement('style');st.textContent=`#scrollVeil{position:fixed;z-index:4;pointer-events:none;font-family:'VT323',monospace;color:#f2ead0;opacity:0;transition:opacity 1.4s ease;text-shadow:0 0 6px rgba(0,0,0,.95)}
+#scrollVeil.on{opacity:1}
+#scrollVeil .sv-top{position:absolute;top:2.5%;left:0;right:0;text-align:center;font-size:15px;letter-spacing:2px;color:#cbbb88}
+#scrollVeil .sv-top b{font-weight:400;color:#f2ead0;border-bottom:1px solid #f2ead0}
+#scrollVeil .sv-rail{position:absolute;right:3%;top:44%;display:flex;flex-direction:column;align-items:center;gap:1.6vh;font-size:14px}
+#scrollVeil .sv-rail i{font-style:normal;font-size:22px;line-height:1;color:#f2ead0}
+#scrollVeil .sv-rail i.h{color:#a8695a}
+#scrollVeil .sv-user{position:absolute;left:4%;bottom:15%;font-size:16px}
+#scrollVeil .sv-user span{border:1px solid rgba(242,234,208,.7);padding:0 6px;margin-left:8px;font-size:13px}
+#scrollVeil .sv-cap{position:absolute;left:4%;right:22%;bottom:9%;font-size:15px;color:#e6dcb8}
+#scrollVeil .sv-big{position:absolute;left:6%;right:6%;top:26%;text-align:center;font-size:clamp(22px,2.6vw,34px);line-height:1.05;color:#fff;letter-spacing:1px}
+#scrollVeil .sv-cmt{position:absolute;left:3%;right:3%;bottom:2.5%;border-top:1px solid rgba(203,187,136,.35);padding-top:6px;font-size:14px;color:#8c7f56}
+#scrollVeil .sv-frame{position:absolute;inset:0;border:1px solid rgba(203,187,136,.35);border-radius:22px}`;document.head.appendChild(st);
+  const CAPS=['POV: YOU ARE THE PRODUCT','WAIT FOR IT...','FOLLOW FOR PART 2','THIS CHANGED MY LIFE','NOBODY: / ME:','SOUND ON 🔊','LINK IN BIO','DAY 47 OF POSTING UNTIL IT HAPPENS','RATE MY FIT 1-10','STOP SCROLLING','GRWM FOR NOTHING','I CAN\'T BELIEVE THIS WORKED','TELL ME WITHOUT TELLING ME','THEY DON\'T WANT YOU TO KNOW THIS','WATCH TILL THE END'];
+  const BIG=['WAIT FOR IT','STOP SCROLLING','PART 2??','NO WAY 😳','THIS IS YOUR SIGN','ARE YOU STILL HERE?','KEEP SCROLLING','YOU MISSED IT','DOUBLE TAP'];
+  const pick=a=>a[Math.random()*a.length|0],GL='█▓▒░#%&$@!?';
+  const handle=()=>'@user_'+'████████'.slice(0,4+(Math.random()*5|0))+(Math.random()*999|0);
+  const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':String(n|0);
+  let busy=false;
+  // the feed stops above the jukebox player (bottom-left) so its captions and comment bar stay visible
+  function region(){const W=innerWidth,H=innerHeight,pl=document.getElementById('site-player'),nav=document.getElementById('topnav');
+    const pr=pl&&getComputedStyle(pl).display!=='none'?pl.getBoundingClientRect():null,bottom=pr&&pr.top>H*.4?pr.top-10:H-8,top=(nav?nav.getBoundingClientRect().bottom:0)+8;
+    if(W>820){const h=Math.min(bottom-top,900),w=Math.round(h*9/19.5);return {x:28,y:Math.round(top),w,h:Math.round(h)}}
+    return {x:0,y:Math.round(top),w:W,h:Math.round(bottom-top)}}
+  function run(){
+    if(busy||document.hidden||window.babelRunning||window.tuiRunning)return;
+    if(!fxClaim('scroll',32000)){setTimeout(run,9000);return}
+    busy=true;
+    const d=Math.min(1.5,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+    const R=region(),phone=W<=820,cell=phone?6:4.5,cols=Math.round(R.w/cell),rows=Math.round(R.h/cell);
+    // the feed is drawn small (one pixel per dot) and then read back as dots
+    const f=document.createElement('canvas');f.width=cols;f.height=rows;const fx=f.getContext('2d',{willReadFrequently:true});
+    const veil=document.createElement('div');veil.id='scrollVeil';veil.setAttribute('aria-hidden','true');
+    veil.style.cssText=`left:${R.x}px;top:${R.y}px;width:${R.w}px;height:${R.h}px`;
+    veil.innerHTML=`${phone?'':'<div class="sv-frame"></div>'}<div class="sv-top">FOLLOWING &nbsp; <b>FOR YOU</b></div><div class="sv-big"></div>
+<div class="sv-rail"><i class="h">♥</i><span class="c0"></span><i>◌</i><span class="c1"></span><i>⟲</i><span class="c2"></span><i>➤</i><span class="c3"></span><i>▮</i><span class="c4"></span></div>
+<div class="sv-user"></div><div class="sv-cap"></div><div class="sv-cmt">Add comment...</div>`;
+    document.body.appendChild(veil);requestAnimationFrame(()=>veil.classList.add('on'));
+    document.documentElement.classList.add('film-on');
+    const $=s=>veil.querySelector(s),cnt=[0,1,2,3,4].map(k=>$('.c'+k));
+    // one "post" per card: a blank silhouette doing a loop, absurd counters, a caption
+    const mkPost=()=>({pose:Math.random()*3|0,ph:Math.random()*6.28,c:[2e3+Math.random()*9e4,50+Math.random()*900,10+Math.random()*300,30+Math.random()*800,20+Math.random()*500],
+      rate:[400+Math.random()*4000,9+Math.random()*60,3+Math.random()*30,5+Math.random()*40,4+Math.random()*30],u:handle(),cap:pick(CAPS),big:Math.random()<.5?pick(BIG):''});
+    let cur=mkPost(),nxt=mkPost(),swipeAt=performance.now()+1600+Math.random()*1400,swipeK=-1,hearts=[];
+    const setText=()=>{$('.sv-user').innerHTML=cur.u+'<span>Follow</span>';$('.sv-cap').textContent=cur.cap;$('.sv-big').textContent=cur.big};
+    setText();
+    const glitch=el=>{const o=el.textContent;if(!o)return;const a=[...o];for(let k=0;k<3;k++){const i=Math.random()*a.length|0;if(a[i]!==' ')a[i]=GL[Math.random()*GL.length|0]}el.textContent=a.join('');setTimeout(()=>{if(el.isConnected)el.textContent=o},90)};
+    const gi=setInterval(()=>{glitch(pick([$('.sv-cap'),$('.sv-user'),$('.sv-big'),$('.sv-top')]))},260);
+    function drawPost(p,oy,t){
+      // silhouette: head + shoulders + torso + arms, swaying / bouncing / pointing
+      const cx=cols*.46,base=oy+rows*.95,s=rows/100,ph=t*2.4+p.ph;
+      const sway=p.pose===0?Math.sin(ph)*3*s:p.pose===1?Math.sin(ph*2)*1.2*s:Math.sin(ph*.7)*1.5*s,bob=p.pose===1?Math.abs(Math.sin(ph*2))*-2.5*s:0;
+      fx.fillStyle='#c9c9c9';
+      fx.beginPath();fx.ellipse(cx+sway*1.2,oy+rows*.33+bob,8.5*s,10.5*s,sway*.02,0,6.283);fx.fill();             // head
+      fx.beginPath();fx.moveTo(cx-20*s+sway*.6,base);fx.quadraticCurveTo(cx-21*s+sway*.6,oy+rows*.5+bob,cx+sway,oy+rows*.47+bob);
+      fx.quadraticCurveTo(cx+21*s+sway*.6,oy+rows*.5+bob,cx+20*s+sway*.6,base);fx.closePath();fx.fill();           // torso
+      fx.strokeStyle='#c9c9c9';fx.lineWidth=5*s;fx.lineCap='round';
+      const arm=(side,a)=>{const sx=cx+side*17*s+sway*.8,sy=oy+rows*.53+bob;fx.beginPath();fx.moveTo(sx,sy);
+        fx.lineTo(sx+side*Math.cos(a)*14*s,sy-Math.sin(a)*14*s);fx.stroke()};
+      if(p.pose===2){arm(1,1.1+Math.sin(ph*3)*.25);arm(-1,-1.2)}else{arm(1,-.9+Math.sin(ph)*.6);arm(-1,-.9-Math.sin(ph)*.6)}
+      // the room behind: a lamp glow and a shelf line
+      fx.fillStyle='rgba(120,120,120,.55)';fx.fillRect(cols*.08,oy+rows*.2,cols*.25,1.2*s);
+      fx.beginPath();fx.arc(cols*.82,oy+rows*.16,5*s,0,6.283);fx.fill();
+    }
+    const T0=performance.now(),DUR=30000,COL=['rgba(255,248,226,','rgba(236,216,160,','rgba(210,190,132,','rgba(160,140,88,'];
+    fxClaim('scroll',DUR+800);
+    let lt=T0;
+    (function frame(now){
+      if(document.hidden||now-T0>DUR){clearInterval(gi);ctx.clearRect(0,0,W,H);veil.classList.remove('on');setTimeout(()=>veil.remove(),1500);
+        document.documentElement.classList.remove('film-on');busy=false;fxRelease('scroll');return}
+      const t=(now-T0)/1000,dt=Math.min(.05,(now-lt)/1000);lt=now;
+      // swipe: hold 1.6-3s, then a quick ease up to the next post
+      if(swipeK<0&&now>swipeAt)swipeK=0;
+      let off=0;if(swipeK>=0){swipeK+=dt/.38;const e=swipeK>=1?1:1-Math.pow(1-swipeK,3);off=-e*rows;
+        if(swipeK>=1){cur=nxt;nxt=mkPost();swipeK=-1;swipeAt=now+1600+Math.random()*1400;setText();off=0}}
+      // counters run up absurdly fast
+      for(let k=0;k<5;k++){cur.c[k]+=cur.rate[k]*dt*(1+t*.15);cnt[k].textContent=fmt(cur.c[k])}
+      if(Math.random()<.05)hearts.push({x:cols*(.3+Math.random()*.4),y:rows*(.5+Math.random()*.3),v:12+Math.random()*10,life:1});
+      fx.fillStyle='#000';fx.fillRect(0,0,cols,rows);
+      drawPost(cur,off,t);if(swipeK>=0)drawPost(nxt,off+rows,t);
+      fx.fillStyle='#ffffff';for(const h of hearts){h.y-=h.v*dt*6;h.life-=dt*.8;const r=3*rows/100;
+        fx.globalAlpha=Math.max(0,h.life);fx.beginPath();fx.arc(h.x-r*.5,h.y,r*.55,0,6.283);fx.arc(h.x+r*.5,h.y,r*.55,0,6.283);fx.moveTo(h.x-r,h.y+r*.1);fx.lineTo(h.x,h.y+r*1.2);fx.lineTo(h.x+r,h.y+r*.1);fx.fill()}
+      fx.globalAlpha=1;hearts=hearts.filter(h=>h.life>0);
+      const px=fx.getImageData(0,0,cols,rows).data;
+      ctx.clearRect(0,0,W,H);
+      const alpha=Math.min(1,t/1.2)*(1-Math.max(0,(t-28.6)/1.4));
+      const P=[new Path2D(),new Path2D(),new Path2D(),new Path2D()],PR=new Path2D();
+      const tear=Math.random()<.05?Math.random()*rows|0:-9;
+      for(let y=0;y<rows;y++){const tx=Math.abs(y-tear)<3?cell*3*Math.sin(y):0;
+        for(let x=0;x<cols;x++){const i=(y*cols+x)*4,b=px[i]/255;if(b<.08)continue;
+          const s=cell*(.4+.55*b),X=R.x+x*cell+cell/2+tx+(Math.random()-.5)*.8,Y=R.y+y*cell+cell/2;
+          if(px[i]===255&&px[i+1]===255)PR.rect(X-s/2,Y-s/2,s,s);              // hearts: the site's red
+          else P[b>.72?0:b>.48?1:b>.28?2:3].rect(X-s/2,Y-s/2,s,s)}}
+      for(let k=0;k<4;k++){ctx.fillStyle=COL[k]+alpha+')';ctx.fill(P[k])}
+      ctx.fillStyle='rgba(200,80,70,'+alpha+')';ctx.fill(PR);
+      requestAnimationFrame(frame);
+    })(T0);
+  }
+  window.scrollGlitch=run;
+  let force=false;try{force=new URLSearchParams(location.search).has('scroll')}catch(e){}
+  const next=()=>setTimeout(()=>{run();next()},(180+Math.random()*60)*1000);   // every 3-4 minutes
+  setTimeout(()=>{run();next()},force?2000:(130+Math.random()*60)*1000);
+})();
+
 // GHOST FILM / VOICE FILM: the user's clips play as moving particles.
 // A hidden, muted video is sampled every frame into a small grid; each cell becomes a gold dot sized
 // by its brightness (levels auto-stretched, the film is dark), covering the screen behind the page.
