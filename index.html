@@ -9295,10 +9295,11 @@ window.parent.postMessage({type:'__edit_mode_available'},'*');
   // spSetTitle() above, in addition to this auto-interval
   window.triggerSignalGlitch = startSignal;
 
-  // THE THUNDER: the one effect outside the FX clock: it strikes at random from page load on
-  // (every 14-22s), and the first gesture can't start a second timer.
+  // THE THUNDER: the one effect outside the FX clock. It strikes as the site opens (~2.5s after load),
+  // then at random (every 14-22s); the first gesture can't start a second timer.
   let thunderArmed = false;
-  window.__armSignalGlitch = () => { if (thunderArmed) return; thunderArmed = true; scheduleNext(); };
+  window.__armSignalGlitch = () => { if (thunderArmed) return; thunderArmed = true;
+    setTimeout(() => { startSignal(); scheduleNext(); }, 2500); };
   window.__armSignalGlitch();
 })();
 </script>

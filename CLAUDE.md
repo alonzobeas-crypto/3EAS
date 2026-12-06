@@ -64,7 +64,8 @@ Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-m
   (just the particle field moving), then exactly ONE big glitch per minute. No effect keeps its own timer:
   register it with `fxClock.add(name, run)` (defined next to `fxClaim`). They play as a shuffled deck: every
   glitch runs once before any of them repeats, then the deck reshuffles. The only exception is the thunder (the
-  signal-glitch lightning, `scheduleNext` in the signal-glitch script), which strikes at random any time.
+  signal-glitch lightning, `scheduleNext` in the signal-glitch script), which strikes as the site opens
+  (~2.5s after load) and then at random any time.
   A `?param` test link may still fire its effect once a few seconds after load.
 - No `getImageData` on a canvas that's drawn every frame (GPU readback); copy canvas-to-canvas with `drawImage`.
   Small offscreen canvases that are read get `{willReadFrequently:true}`.
