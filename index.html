@@ -3568,7 +3568,7 @@ function particleFilm(O){
     const vw=v.videoWidth||480,vh=v.videoHeight||334;
     // grid: cover the screen at the film's aspect, cropped at the edges
     // O.soft (the user's own takes): coarser grid, dots jittered and thinned, so the figure reads soft
-    const SOFT=O.soft||0,cell=Math.max(LOW?6:5,Math.min(W,H)/(LOW?70:125)),cols=Math.ceil(W/cell),rows=Math.ceil(H/cell);
+    const SOFT=O.soft||0,cell=Math.max(LOW?6:5,Math.min(W,H)/(LOW?70:125))*(1+SOFT*.35),cols=Math.ceil(W/cell),rows=Math.ceil(H/cell);
     const sc=Math.max(cols/vw,rows/vh),sw=cols/sc,sh=rows/sc,sx=(vw-sw)/2,sy=(vh-sh)/2;
     const o=document.createElement('canvas');o.width=cols;o.height=rows;const oc=o.getContext('2d',{willReadFrequently:true});
     const N=cols*rows,jx=new Float32Array(N),jy=new Float32Array(N),L=new Float32Array(N);
@@ -3651,8 +3651,8 @@ function particleFilm(O){
 particleFilm({id:'filmCanvas',name:'film',hook:'filmGlitch',param:'film',clips:['uploads/ghost-dance.mp4'],dur:30,every:[240,120],first:[90,60]});             // dancers, every 4-6 min (same rate as each mic take)
 // the two mic takes are separate effects on their own, staggered schedules (never at the same time:
 // the FX bus makes each wait for the other)
-particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips:['uploads/mic-take.mp4'],soft:.45,hp:1,dur:30,every:[240,120],first:[170,60]});      // mic take 1, every 4-6 min
-particleFilm({id:'voiceCanvas2',name:'voice2',hook:'voice2Glitch',param:'mic2',clips:['uploads/mic-take-2.mp4'],soft:.45,hp:1,dur:30,every:[240,120],first:[250,60]});   // mic take 2, every 4-6 min (first runs staggered ~80s apart)
+particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips:['uploads/mic-take.mp4'],soft:.75,dur:30,every:[240,120],first:[170,60]});      // mic take 1, every 4-6 min
+particleFilm({id:'voiceCanvas2',name:'voice2',hook:'voice2Glitch',param:'mic2',clips:['uploads/mic-take-2.mp4'],soft:.75,dur:30,every:[240,120],first:[250,60]});   // mic take 2, every 4-6 min (first runs staggered ~80s apart)
 particleFilm({id:'synthCanvas',name:'synth',hook:'synthGlitch',param:'synth',clips:['uploads/synth-lights.mp4'],dur:30,every:[240,120],first:[330,60]});   // the user's synth + sequencer lights, every 4-6 min
 particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads/la-skyline.mp4'],dur:30,every:[240,120],first:[410,60]});   // the user's LA skyline (a still brought alive: night-inverted, slow push-in, drift, grain), every 4-6 min
 
