@@ -3823,11 +3823,11 @@ function particleFilm(O){
   const next=()=>setTimeout(()=>{film();next()},(O.every[0]+Math.random()*O.every[1])*1000);
   setTimeout(()=>{film();next()},force?2000:(O.first[0]+Math.random()*O.first[1])*1000);
 }
-particleFilm({id:'filmCanvas',name:'film',hook:'filmGlitch',param:'film',clips:['uploads/ghost-dance.mp4'],dur:30,every:[180,60],first:[90,60]});              // dancers, every 3-4 min (same rate as each mic take)
+particleFilm({id:'filmCanvas',name:'film',hook:'filmGlitch',param:'film',clips:['uploads/ghost-dance.mp4'],dur:30,every:[420,180],first:[90,60]});             // dancers, every 7-10 min
 // the two mic takes are separate effects on their own, staggered schedules (never at the same time:
 // the FX bus makes each wait for the other)
-particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips:['uploads/mic-take.mp4'],soft:.75,dur:30,every:[180,60],first:[170,60]});       // mic take 1, every 3-4 min
-particleFilm({id:'voiceCanvas2',name:'voice2',hook:'voice2Glitch',param:'mic2',clips:['uploads/mic-take-2.mp4'],soft:.75,dur:30,every:[180,60],first:[250,60]});    // mic take 2, every 3-4 min (first runs staggered ~80s apart)
+particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips:['uploads/mic-take.mp4'],soft:.75,dur:30,every:[420,180],first:[300,60]});      // mic take 1, every 7-10 min
+particleFilm({id:'voiceCanvas2',name:'voice2',hook:'voice2Glitch',param:'mic2',clips:['uploads/mic-take-2.mp4'],soft:.75,dur:30,every:[420,180],first:[520,60]});   // mic take 2, every 7-10 min (first runs staggered)
 particleFilm({id:'synthCanvas',name:'synth',hook:'synthGlitch',param:'synth',clips:['uploads/synth-lights.mp4'],dur:30,every:[240,120],first:[330,60]});   // the user's synth + sequencer lights, every 4-6 min
 particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads/la-skyline.mp4'],dur:30,every:[240,120],first:[410,60]});   // the user's LA skyline (a still brought alive: night-inverted, slow push-in, drift, grain), every 4-6 min
 // BARRANCA CLUB: the clipping about the user's grandfather. The clipping (inverted: ink lit, paper dark) plays as gold particles behind,
