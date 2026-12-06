@@ -3342,13 +3342,17 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
       wrap.classList.remove('off');void wrap.offsetWidth;wrap.classList.add('on');
       window.triggerSignalGlitch?.();
       const hold=2600+Math.random()*1200;
+      fxClaim('marcos',hold+600);   // re-claim for the real run (loading may have used up the first claim)
       setTimeout(()=>{if(busy){wrap.classList.add('tick');setTimeout(()=>wrap.classList.remove('tick'),230)}},hold*.5);
       setTimeout(marcosSigOff,hold);
     };
     if(v.readyState>=2)go();
     else{let done=false;const ok=()=>{if(done)return;done=true;go()};
       v.addEventListener('loadeddata',ok,{once:true});
-      setTimeout(()=>{if(!done){done=true;busy=false;fxRelease('marcos')}},6000)}   // slow network: skip this one
+      // iOS Safari ignores preload and fetches nothing until play() is called: start it (muted,
+      // still hidden) so frames load; go() then seeks and shows it
+      const k=v.play();if(k&&k.catch)k.catch(()=>{});
+      setTimeout(()=>{if(!done){done=true;v.pause();busy=false;fxRelease('marcos')}},6000)}   // slow network: skip this one
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy){v.pause()}});
   function marcosSigSchedule(first){setTimeout(()=>{marcosSig();marcosSigSchedule(false)},first?15000+Math.random()*10000:60000+Math.random()*40000)}
