@@ -3329,7 +3329,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
 
 // MARCOS SIGNAL: the Zapatista riders clip (gold particle treatment) cuts in behind the page
 // like an intercepted transmission, plays the whole clip (~13s), then cuts out. First one ~15-25s after the first
-// gesture, then every 3-4 minutes. Takes a turn on the FX bus; the video only loads on first use and
+// gesture (or ~25-35s after load), then every 3-3⅓ minutes. ?marcos=1 plays it 3s after load. Takes a turn on the FX bus; the video only loads on first use and
 // only plays while it's on screen.
 (function(){
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -3340,6 +3340,10 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
     v.src=canWebm?'assets/marcos-particles.webm':'assets/marcos-particles.mp4';v.preload='auto';v.load()}
   function marcosSigOff(){wrap.classList.remove('on','tick');void wrap.offsetWidth;wrap.classList.add('off');
     setTimeout(()=>{wrap.classList.remove('off');v.pause();busy=false;document.documentElement.classList.remove('film-on');fxRelease('marcos')},380)}
+  function stillRun(){   // the poster frame cuts in for 6s with a tear, when the video can't autoplay
+    wrap.classList.remove('off');void wrap.offsetWidth;wrap.classList.add('on');document.documentElement.classList.add('film-on');
+    fxClaim('marcos',6600);setTimeout(()=>{if(busy){wrap.classList.add('tick');setTimeout(()=>wrap.classList.remove('tick'),230)}},2600);
+    setTimeout(marcosSigOff,6000)}
   function marcosSig(){
     if(busy||document.hidden||window.babelRunning||window.__faceGlitchActive)return;
     if(document.documentElement.classList.contains('tui-gone'))return;
@@ -3360,14 +3364,21 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
       v.addEventListener('loadeddata',ok,{once:true});
       // iOS Safari ignores preload and fetches nothing until play() is called: start it (muted,
       // still hidden) so frames load; go() then seeks and shows it
-      const k=v.play();if(k&&k.catch)k.catch(()=>{});
+      // autoplay blocked (iPhone Low Power Mode): show the still frame instead, and play the real clip on the next tap
+      const k=v.play();if(k&&k.catch)k.catch(()=>{if(done)return;done=true;stillRun();
+        const tap=()=>{['touchend','click'].forEach(e=>document.removeEventListener(e,tap,true));setTimeout(marcosSig,600)};
+        ['touchend','click'].forEach(e=>document.addEventListener(e,tap,{capture:true,passive:true}))});
       setTimeout(()=>{if(!done){done=true;v.pause();busy=false;fxRelease('marcos');setTimeout(marcosSig,30000)}},15000)}   // slow network: try again in 30s
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy){v.pause()}});
-  function marcosSigSchedule(first){setTimeout(()=>{marcosSig();marcosSigSchedule(false)},first?15000+Math.random()*10000:180000+Math.random()*60000)}   // then every 3-4 minutes
-  // start fetching at the first gesture so the first run (15-25s later) is ready; iOS only fetches after
-  // play(), so it plays muted and hidden for a moment, then pauses
-  window.__armMarcosSig=()=>{load();const k=v.play();if(k&&k.then)k.then(()=>{if(!busy)v.pause()}).catch(()=>{});marcosSigSchedule(true)};
+  function marcosSigSchedule(first){setTimeout(()=>{marcosSig();marcosSigSchedule(false)},first?15000+Math.random()*10000:180000+Math.random()*20000)}   // then every 3-3⅓ minutes
+  // armed at the first gesture, or 8s after load for visitors who just watch. Fetching starts then so the
+  // first run (15-25s later) is ready; iOS only fetches after play(), so it plays muted and hidden, then pauses
+  let armed=false;
+  window.__armMarcosSig=()=>{if(armed)return;armed=true;load();const k=v.play();if(k&&k.then)k.then(()=>{if(!busy)v.pause()}).catch(()=>{});marcosSigSchedule(true)};
+  let force=false;try{force=new URLSearchParams(location.search).has('marcos')}catch(e){}
+  if(force){load();setTimeout(marcosSig,3000)}   // ?marcos=1: plays 3s after load, for checking on a device
+  setTimeout(()=>window.__armMarcosSig(),8000);
   window.triggerMarcosSig=marcosSig;   // manual: triggerMarcosSig() in the console
 })();
 
