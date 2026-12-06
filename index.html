@@ -3668,8 +3668,10 @@ html.tui-gone body>*:not(#s1-canvas):not(#signal-glitch-canvas):not(#tuiVeil){vi
 /* the big hero 3EAS cuts out the instant the takeover hits (no fade), and comes back as it sinks away */
 html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
 /* ghost / voice film: the page sinks back so the particle film reads (canvases are outside #scroll) */
-html.film-on #scroll,html.film-on #threads{opacity:.28;transition:opacity 1.6s ease}
-#scroll{transition:opacity 1.6s ease}
+/* (brightness, not opacity: an opacity rule would un-hide elements that are meant to be invisible) */
+html.film-on #scroll .scene:not(#s1),html.film-on #s1>*:not(.s1-main),html.film-on .s1-main>*:not(#hw1),html.film-on #threads{filter:brightness(.3)}
+/* the big 3EAS stays on top of the film: full strength, a little brighter, glow behind it, still glitching */
+html.film-on #hw1{filter:brightness(1.18);text-shadow:0 0 22px rgba(246,238,212,.5),0 0 60px rgba(246,238,212,.22),0 0 6px rgba(0,0,0,.9)!important}
 #tuiVeil.on{display:block;animation:tuiIn 4.2s ease-in-out}
 #tuiVeil.off{animation:tuiOut 4.2s ease-in-out forwards}
 /* screen blend over a transparent background: dark areas vanish and the site's particles run
