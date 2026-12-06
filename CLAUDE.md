@@ -62,7 +62,7 @@ Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-m
   and `fxRelease(name)` when done. A new big effect must do the same.
 - Timing rule (applies to every glitch, now and future): the site stands idle for the first minute after load
   (just the particle field moving), then exactly ONE big glitch per minute. No effect keeps its own timer:
-  register it with `fxClock.add(name, run)` (defined next to `fxClaim`). Marcos takes every 3rd minute; the
+  register it with `fxClock.add(name, run)` (defined next to `fxClaim`). Marcos takes every 3rd minute (2:00, 5:00, ...); the
   rest rotate at random, never repeating one of the last few. The only exception is the thunder (the
   signal-glitch lightning, `scheduleNext` in the signal-glitch script), which strikes at random any time.
   A `?param` test link may still fire its effect once a few seconds after load.

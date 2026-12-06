@@ -3324,7 +3324,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
 window.fxClock=(function(){
   const pool=[],recent=[];let marcos=null,slot=0;
   function pick(){
-    if(marcos&&slot%3===1)return marcos;   // minutes 1, 4, 7, ...
+    if(marcos&&slot%3===1)return marcos;   // minutes 2, 5, 8, ...
     const avoid=new Set(recent.slice(-Math.min(4,pool.length-1)));
     const c=pool.filter(e=>!avoid.has(e.name));return (c.length?c:pool)[Math.random()*(c.length||pool.length)|0]}
   function tick(){
@@ -3378,7 +3378,7 @@ window.fxClock=(function(){
       setTimeout(()=>{if(!done){done=true;v.pause();busy=false;fxRelease('marcos');setTimeout(marcosSig,30000)}},15000)}   // slow network: try again in 30s
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy){v.pause()}});
-  // on the FX clock: every 3rd minute (the first at 1:00). The clip is fetched at the first gesture, or 8s
+  // on the FX clock: every 3rd minute (2:00, 5:00, 8:00 ...). The clip is fetched at the first gesture, or 8s
   // after load, so it's ready; iOS only fetches after play(), so it plays muted and hidden, then pauses
   fxClock.add('marcos',marcosSig);
   let armed=false;
