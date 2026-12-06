@@ -3677,7 +3677,7 @@ particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads
   const wrap=t=>[...t].map(c=>c===' '?' ':'<span>'+c.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>').join('');
   function show(){
     veil=document.createElement('div');veil.id='gfVeil';veil.setAttribute('aria-hidden','true');
-    veil.innerHTML='<div class="gf"><div class="gf-k">// RECOVERED CLIPPING // BARRANCA CLUB, 138 N. SAN FERNANDO ROAD</div><div class="gf-h">'+wrap(HEAD)+'</div><div class="gf-t">'+wrap(TITLE)+'</div>'+BODY.map(p=>'<p class="gf-b">'+wrap(p)+'</p>').join('')+'</div>';
+    veil.innerHTML='<div class="gf"><div class="gf-k">// RECOVERED CLIPPING // 1984 // BARRANCA CLUB, 138 N. SAN FERNANDO ROAD</div><div class="gf-h">'+wrap(HEAD)+'</div><div class="gf-t">'+wrap(TITLE)+'</div>'+BODY.map(p=>'<p class="gf-b">'+wrap(p)+'</p>').join('')+'</div>';
     document.body.appendChild(veil);requestAnimationFrame(()=>veil.classList.add('on'));
     const L=[...veil.querySelectorAll('span')],orig=L.map(e=>e.textContent),bad=new Map();
     // every letter glitches: each tick a handful scramble for a beat (some in the site's red / cyan),
