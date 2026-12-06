@@ -3319,7 +3319,7 @@ window.fxClaim=function(name,ms){const now=performance.now(),f=window.__fx;
 window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=0};
 
 // MARCOS SIGNAL: the Zapatista riders clip (gold particle treatment) cuts in behind the page
-// like an intercepted transmission for ~3s, then cuts out. First one ~15-25s after the first
+// like an intercepted transmission, plays the whole clip (~13s), then cuts out. First one ~15-25s after the first
 // gesture, then every 3-4 minutes. Takes a turn on the FX bus; the video only loads on first use and
 // only plays while it's on screen.
 (function(){
@@ -3334,16 +3334,16 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
   function marcosSig(){
     if(busy||document.hidden||window.babelRunning||window.__faceGlitchActive)return;
     if(document.documentElement.classList.contains('tui-gone'))return;
-    if(!fxClaim('marcos',4600)){setTimeout(marcosSig,8000);return}
+    if(!fxClaim('marcos',16000)){setTimeout(marcosSig,8000);return}
     busy=true;load();
     const go=()=>{
-      const d=v.duration||13;try{v.currentTime=Math.random()*Math.max(0,d-4)}catch(e){}
+      const d=isFinite(v.duration)&&v.duration?v.duration:13.5;try{v.currentTime=0}catch(e){}   // the whole clip, from the start
       const p=v.play();if(p&&p.catch)p.catch(()=>{});
       wrap.classList.remove('off');void wrap.offsetWidth;wrap.classList.add('on');
       window.triggerSignalGlitch?.();
-      const hold=2600+Math.random()*1200;
+      const hold=d*1000-400;   // full length (~13s), then cuts out
       fxClaim('marcos',hold+600);   // re-claim for the real run (loading may have used up the first claim)
-      setTimeout(()=>{if(busy){wrap.classList.add('tick');setTimeout(()=>wrap.classList.remove('tick'),230)}},hold*.5);
+      for(const f of [.22,.5,.78])setTimeout(()=>{if(busy){wrap.classList.add('tick');setTimeout(()=>wrap.classList.remove('tick'),230)}},hold*f);   // a tear now and then
       setTimeout(marcosSigOff,hold);
     };
     if(v.readyState>=2)go();
