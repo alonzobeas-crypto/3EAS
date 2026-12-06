@@ -3622,7 +3622,11 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
   const pick=a=>a[Math.random()*a.length|0],GL='█▓▒░#%&$@!?';
   const handle=()=>'@user_'+'████████'.slice(0,4+(Math.random()*5|0))+(Math.random()*999|0);
   const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':String(n|0);
-  let busy=false;
+  let busy=false,svid=null;
+  // kept in the page (tiny, near-transparent) so iOS keeps decoding frames; muted inline, so autoplay is allowed
+  function scrollVid(){if(svid)return svid;const v=svid=document.createElement('video');v.src='uploads/scroll-feed.mp4';v.muted=true;v.loop=true;
+    v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+    v.style.cssText='position:fixed;left:0;bottom:0;width:64px;height:40px;opacity:.02;pointer-events:none;z-index:-1';document.body.appendChild(v);return v}
   // the feed stops above the jukebox player (bottom-left) so its captions and comment bar stay visible
   function region(){const W=innerWidth,H=innerHeight,pl=document.getElementById('site-player'),nav=document.getElementById('topnav');
     const pr=pl&&getComputedStyle(pl).display!=='none'?pl.getBoundingClientRect():null,bottom=pr&&pr.top>H*.4?pr.top-10:H-8,top=(nav?nav.getBoundingClientRect().bottom:0)+8;
@@ -3633,7 +3637,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
     if(!fxClaim('scroll',32000)){setTimeout(run,9000);return}
     busy=true;
     const d=Math.min(1.5,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
-    const R=region(),phone=W<=820,cell=phone?4.6:3.6,cols=Math.round(R.w/cell),rows=Math.round(R.h/cell);
+    const R=region(),phone=W<=820,cell=phone?6.4:5.2,cols=Math.round(R.w/cell),rows=Math.round(R.h/cell);
     // the feed is drawn small (one pixel per dot) and then read back as dots
     const f=document.createElement('canvas');f.width=cols;f.height=rows;const fx=f.getContext('2d',{willReadFrequently:true});
     const veil=document.createElement('div');veil.id='scrollVeil';veil.setAttribute('aria-hidden','true');
@@ -3652,7 +3656,14 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
     setText();
     const glitch=el=>{const o=el.textContent;if(!o)return;const a=[...o];for(let k=0;k<3;k++){const i=Math.random()*a.length|0;if(a[i]!==' ')a[i]=GL[Math.random()*GL.length|0]}el.textContent=a.join('');setTimeout(()=>{if(el.isConnected)el.textContent=o},90)};
     const gi=setInterval(()=>{glitch(pick([$('.sv-cap'),$('.sv-user'),$('.sv-big'),$('.sv-top')]))},260);
+    // the feed itself: the user's own screen recording of the app (curated non-sexual clips, ads cut),
+    // softened so faces dissolve into the grid. Until it has a frame, the generated figure stands in.
+    const tv=scrollVid();tv.play().catch(()=>{});
     function drawPost(p,oy,t){
+      if(tv.readyState>=2&&tv.videoWidth){const vw=tv.videoWidth,vh=tv.videoHeight,sc=Math.max(cols/vw,rows/vh),sw=cols/sc,sh=rows/sc;
+        fx.save();fx.filter='grayscale(1) blur(.7px) contrast(1.15) brightness(.93)';fx.drawImage(tv,(vw-sw)/2,(vh-sh)/2,sw,sh,0,oy,cols,rows);fx.restore();return}
+      drawFig(p,oy,t)}
+    function drawFig(p,oy,t){
       // a generated figure (not a real person): long hair, head, neck, shoulders, waist, hips, jointed
       // arms, an outfit and a room behind, shaded so the particles keep a physical form. Poses copy the
       // feed's stock moves: hip sway, hair flip, reaching for the camera, the look-back over a shoulder.
@@ -3709,7 +3720,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
     let lt=T0;
     (function frame(now){
       if(document.hidden||now-T0>DUR){clearInterval(gi);ctx.clearRect(0,0,W,H);veil.classList.remove('on');setTimeout(()=>veil.remove(),1500);
-        document.documentElement.classList.remove('film-on');busy=false;fxRelease('scroll');return}
+        document.documentElement.classList.remove('film-on');busy=false;tv.pause();fxRelease('scroll');return}
       const t=(now-T0)/1000,dt=Math.min(.05,(now-lt)/1000);lt=now;
       // swipe: hold 1.6-3s, then a quick ease up to the next post
       if(swipeK<0&&now>swipeAt)swipeK=0;
@@ -3730,7 +3741,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
       const tear=Math.random()<.05?Math.random()*rows|0:-9;
       for(let y=0;y<rows;y++){const tx=Math.abs(y-tear)<3?cell*3*Math.sin(y):0;
         for(let x=0;x<cols;x++){const i=(y*cols+x)*4,b=px[i]/255;if(b<.08)continue;
-          const s=cell*(.4+.55*b),X=R.x+x*cell+cell/2+tx+(Math.random()-.5)*.8,Y=R.y+y*cell+cell/2;
+          const s=cell*(.62+.42*b),X=R.x+x*cell+cell/2+tx+(Math.random()-.5)*.8,Y=R.y+y*cell+cell/2;
           if(px[i]===255&&px[i+1]===255)PR.rect(X-s/2,Y-s/2,s,s);              // hearts: the site's red
           else P[b>.72?0:b>.48?1:b>.28?2:3].rect(X-s/2,Y-s/2,s,s)}}
       for(let k=0;k<4;k++){ctx.fillStyle=COL[k]+alpha+')';ctx.fill(P[k])}
