@@ -1191,8 +1191,17 @@ html.cx #s6{margin-bottom:var(--cx-tail,240px)} /* keep the last row clear of th
     font-size:9px!important;letter-spacing:1px!important;padding:6px 8px!important;flex:0 0 auto!important;
   }
   #site-player>div{flex-wrap:wrap!important}
+  /* small phones: title row stays one row (▾ beside the title, title clamps to 2 lines), the four
+     controls share the width, and TWEAKS shrinks to its gear so it no longer covers STOP */
+  #site-player>div:first-child{flex-wrap:nowrap!important}
+  #site-player>div:first-child>div{flex:1 1 auto;min-width:0}
+  #sp-title{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   #sp-dot{width:7px!important;height:7px!important;flex-shrink:0}
 
+  #sp-controls{gap:6px!important;padding-right:44px}
+  #sp-controls button{flex:1 1 0!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:clip}
+  #tp-toggle{font-size:0!important;padding:8px 10px!important;gap:0!important}
+  #tp-toggle::before{content:'\2699';font-size:15px;letter-spacing:0;line-height:1}
   #sLab .lab-eyebrow{flex-direction:column;gap:1px;padding:8px 12px 3px}
   #sLab .lab-eyebrow h2{font-size:40px!important}
   #sLab .lab-eyebrow .lab-meta{text-align:left}
