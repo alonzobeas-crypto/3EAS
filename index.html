@@ -3658,7 +3658,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
     setText();
     const glitch=el=>{const o=el.textContent;if(!o)return;const a=[...o];for(let k=0;k<3;k++){const i=Math.random()*a.length|0;if(a[i]!==' ')a[i]=GL[Math.random()*GL.length|0]}el.textContent=a.join('');setTimeout(()=>{if(el.isConnected)el.textContent=o},90)};
     const gi=setInterval(()=>{glitch(pick([$('.sv-cap'),$('.sv-user'),$('.sv-big'),$('.sv-top')]))},260);
-    // the feed itself: the user's own screen recording of the app (curated non-sexual clips, ads cut),
+    // the feed itself: the user's own screen recording of the app (one continuous non-sexual stretch: ads, hustle posts),
     // softened so faces dissolve into the grid. Until it has a frame, the generated figure stands in.
     const tv=scrollVid();tv.play().catch(()=>{});
     function drawPost(p,oy,t){
