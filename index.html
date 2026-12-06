@@ -2484,17 +2484,6 @@ function showVideo2(){
 // One shared scheduler for both -- each cycle randomly picks eye or face
 // (never both) and fires roughly every 2 minutes, jittered so it doesn't
 // read as a metronome.
-function scheduleGlitchPair(){
-  const delay = 100000 + Math.random()*40000; // ~1m40s-2m20s, centered on 2min
-  setTimeout(function fire(){
-    // waits its turn behind the full-screen effects (FX bus, defined further down);
-    // holds it for as long as the reveal actually runs (eye 22s, face 10s)
-    const eye = Math.random() < .5;
-    if (window.fxClaim && !fxClaim('eye', eye ? 22500 : 10500)) { setTimeout(fire, 4000); return; }
-    if (eye) showEyeSigil(); else showVideo2();
-    scheduleGlitchPair();
-  }, delay);
-}
 
 /* ─── VOICES: multilingual word glitch ───
    "The world never stays static" -- a small hero readout that flickers
@@ -3327,6 +3316,24 @@ window.fxClaim=function(name,ms){const now=performance.now(),f=window.__fx;
   if(f&&f.until>now&&f.name!==name)return false;window.__fx={name,until:now+ms};return true};
 window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=0};
 
+// FX CLOCK: the one schedule for the big effects. The site stands idle for the first minute (just the
+// particle field moving), then exactly one big glitch per minute, one at a time. Each effect registers
+// here instead of keeping its own timer: fxClock.add(name, run). Marcos takes every 3rd minute; the rest
+// rotate at random, never repeating one of the last few. The thunder (signal-glitch lightning) is the
+// one exception: it keeps its own random timer and can strike at any time.
+window.fxClock=(function(){
+  const pool=[],recent=[];let marcos=null,slot=0;
+  function pick(){
+    if(marcos&&slot%3===1)return marcos;   // minutes 1, 4, 7, ...
+    const avoid=new Set(recent.slice(-Math.min(4,pool.length-1)));
+    const c=pool.filter(e=>!avoid.has(e.name));return (c.length?c:pool)[Math.random()*(c.length||pool.length)|0]}
+  function tick(){
+    if(!document.hidden){const e=pick();if(e){recent.push(e.name);if(recent.length>8)recent.shift();try{e.run()}catch(err){}}slot++}
+    setTimeout(tick,60000)}
+  setTimeout(tick,60000);
+  return {add(name,run){if(name==='marcos')marcos={name,run};else pool.push({name,run})}}
+})();
+
 // MARCOS SIGNAL: the Zapatista riders clip (gold particle treatment) cuts in behind the page
 // like an intercepted transmission, plays the whole clip (~13s), then cuts out. First one ~15-25s after the first
 // gesture (or ~25-35s after load), then every 3-3⅓ minutes. ?marcos=1 plays it 3s after load. Takes a turn on the FX bus; the video only loads on first use and
@@ -3371,11 +3378,11 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
       setTimeout(()=>{if(!done){done=true;v.pause();busy=false;fxRelease('marcos');setTimeout(marcosSig,30000)}},15000)}   // slow network: try again in 30s
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy){v.pause()}});
-  function marcosSigSchedule(first){setTimeout(()=>{marcosSig();marcosSigSchedule(false)},first?15000+Math.random()*10000:180000+Math.random()*20000)}   // then every 3-3⅓ minutes
-  // armed at the first gesture, or 8s after load for visitors who just watch. Fetching starts then so the
-  // first run (15-25s later) is ready; iOS only fetches after play(), so it plays muted and hidden, then pauses
+  // on the FX clock: every 3rd minute (the first at 1:00). The clip is fetched at the first gesture, or 8s
+  // after load, so it's ready; iOS only fetches after play(), so it plays muted and hidden, then pauses
+  fxClock.add('marcos',marcosSig);
   let armed=false;
-  window.__armMarcosSig=()=>{if(armed)return;armed=true;load();const k=v.play();if(k&&k.then)k.then(()=>{if(!busy)v.pause()}).catch(()=>{});marcosSigSchedule(true)};
+  window.__armMarcosSig=()=>{if(armed)return;armed=true;load();const k=v.play();if(k&&k.then)k.then(()=>{if(!busy)v.pause()}).catch(()=>{})};
   let force=false;try{force=new URLSearchParams(location.search).has('marcos')}catch(e){}
   if(force){load();setTimeout(marcosSig,3000)}   // ?marcos=1: plays 3s after load, for checking on a device
   setTimeout(()=>window.__armMarcosSig(),8000);
@@ -3531,8 +3538,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
     }
     requestAnimationFrame(frame);
   }
-  const next=()=>setTimeout(()=>{vision();next()},45000+Math.random()*55000);
-  setTimeout(()=>{vision();next()},20000+Math.random()*20000);
+  fxClock.add('vision',vision);
   window.visionGlitch=vision;
 })();
 
@@ -3603,8 +3609,7 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
   }
   window.glyphGlitch=glyph;
   let force=false;try{force=new URLSearchParams(location.search).has('glyph')}catch(e){}
-  const next=()=>setTimeout(()=>{glyph();next()},(120+Math.random()*120)*1000);   // every 2-4 minutes
-  setTimeout(()=>{glyph();next()},force?2000:(60+Math.random()*60)*1000);
+  fxClock.add('glyph',glyph);if(force)setTimeout(glyph,2000);
 })();
 
 // GHOST FILM / VOICE FILM: the user's clips play as moving particles.
@@ -3729,8 +3734,7 @@ function particleFilm(O){
   }
   window[O.hook]=film;
   let force=false;try{force=new URLSearchParams(location.search).has(O.param)}catch(e){}
-  const next=()=>setTimeout(()=>{film();next()},(O.every[0]+Math.random()*O.every[1])*1000);
-  setTimeout(()=>{film();next()},force?2000:(O.first[0]+Math.random()*O.first[1])*1000);
+  fxClock.add(O.name,()=>film());if(force)setTimeout(()=>film(),2000);
 }
 particleFilm({id:'filmCanvas',name:'film',hook:'filmGlitch',param:'film',clips:['uploads/ghost-dance.mp4'],dur:30,every:[420,180],first:[90,60]});             // dancers, every 7-10 min
 // the two mic takes are separate effects on their own, staggered schedules (never at the same time:
@@ -3739,8 +3743,8 @@ particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips
 particleFilm({id:'voiceCanvas2',name:'voice2',hook:'voice2Glitch',param:'mic2',clips:['uploads/mic-take-2.mp4'],soft:.75,dur:30,every:[420,180],first:[520,60]});   // mic take 2, every 7-10 min (first runs staggered)
 particleFilm({id:'synthCanvas',name:'synth',hook:'synthGlitch',param:'synth',clips:['uploads/synth-lights.mp4'],dur:30,every:[240,120],first:[330,60]});   // the user's synth + sequencer lights, every 4-6 min
 particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads/la-skyline.mp4'],dur:30,every:[240,120],first:[410,60]});   // the user's LA skyline (a still brought alive: night-inverted, slow push-in, drift, grain), every 4-6 min
-// BARRANCA CLUB: the clipping about the user's grandfather. The clipping (inverted: ink lit, paper dark) plays as gold particles behind,
-// and its words are set over it in full, every letter glitching (scrambling and resolving) the whole time.
+// BARRANCA CLUB: the clipping about the user's grandfather. The clipping itself (inverted: ink lit, paper dark) plays as gold
+// particles, full strength; a recovered-file tag with the 1984 date sits on top, every letter glitching the whole time.
 (function(){
   const HEAD='Patron also wounded',TITLE='Lincoln Heights bar owner killed for refusing service';
   const BODY=["The owner of a Lincoln Heights bar was shot to death and a patron was wounded early Saturday following an altercation at Barranca Club, 138 N. San Fernando Road, Hollenbeck Division police reported.",
@@ -3776,19 +3780,21 @@ particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads
 #gfVeil .gf-b{font-size:clamp(13px,1.3vw,16px);line-height:1.3;margin:0 0 8px;text-align:justify;hyphens:auto;text-indent:1em;color:#2a2318}
 #gfVeil .gf-b:first-child{text-indent:0;columns:auto}
 #gfVeil span.x{color:#a8392a}#gfVeil span.y{color:#1f6e86}
+#gfVeil .gf-tag{position:absolute;top:66px;left:0;right:0;text-align:center;font-family:'VT323',monospace;font-size:clamp(14px,1.6vw,20px);letter-spacing:3px;color:#f2ead0;text-shadow:0 0 6px rgba(0,0,0,.95);padding:0 12px}
 @media(max-width:600px){#gfVeil{padding:62px 10px 150px;align-items:flex-start}#gfVeil .gf{padding:12px 14px}#gfVeil .gf-cols{columns:1}#gfVeil .gf-b{font-size:13px;line-height:1.25;margin-bottom:6px}#gfVeil .gf-t{font-size:27px;margin-bottom:8px}#gfVeil .gf-k{font-size:11px}}`;document.head.appendChild(st);
   let veil=null,iv=0;
   const GL='█▓▒░#%&$@!?/<>0123456789ABCDEFXΞ¥§ÆØ';
   const wrap=t=>[...t].map(c=>c===' '?' ':'<span>'+c.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>').join('');
   function show(){
     veil=document.createElement('div');veil.id='gfVeil';veil.setAttribute('aria-hidden','true');
-    veil.innerHTML='<div class="gf"><div class="gf-k">// RECOVERED CLIPPING // 1984 // BARRANCA CLUB, 138 N. SAN FERNANDO ROAD</div><div class="gf-h">'+wrap(HEAD)+'</div><div class="gf-t">'+wrap(TITLE)+'</div><div class="gf-cols">'+BODY.map(p=>'<p class="gf-b">'+wrap(p)+'</p>').join('')+'</div></div>';
+    // the clipping itself is the particles now; only the recovered-file tag sits on top, glitching
+    veil.innerHTML='<div class="gf-tag">'+wrap('// RECOVERED CLIPPING // 1984 // BARRANCA CLUB, 138 N. SAN FERNANDO ROAD')+'</div>';
     document.body.appendChild(veil);requestAnimationFrame(()=>veil.classList.add('on'));
     const L=[...veil.querySelectorAll('span')],orig=L.map(e=>e.textContent),bad=new Map();
     // torn edges: a ragged outline, different every time
-    const g=veil.querySelector('.gf'),rag=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n*100,(Math.random()*7).toFixed(1)));
+    const g=veil.querySelector('.gf');if(g){const rag=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n*100,(Math.random()*7).toFixed(1)));
     g.style.clipPath='polygon('+[...rag(26,(p,j)=>`${p}% ${j}px`),...rag(18,(p,j)=>`calc(100% - ${j}px) ${p}%`),
-      ...rag(26,(p,j)=>`${100-p}% calc(100% - ${j}px)`),...rag(18,(p,j)=>`${j}px ${100-p}%`)].join(',')+')';
+      ...rag(26,(p,j)=>`${100-p}% calc(100% - ${j}px)`),...rag(18,(p,j)=>`${j}px ${100-p}%`)].join(',')+')'}
     // uneven ink: faded runs, a few letters riding off the line
     let fade=0;L.forEach(e=>{if(Math.random()<.02)fade=4+(Math.random()*10|0);
       if(fade>0){fade--;e.style.opacity=(.45+Math.random()*.3).toFixed(2)}else if(Math.random()<.12)e.style.opacity=(.7+Math.random()*.25).toFixed(2);
@@ -3801,7 +3807,7 @@ particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads
         L[k].className=Math.random()<.15?(Math.random()<.5?'x':'y'):'';bad.set(k,1+(Math.random()*4|0))}},80);
   }
   function hide(){clearInterval(iv);if(!veil)return;const v=veil;veil=null;v.classList.remove('on');setTimeout(()=>v.remove(),1900)}
-  particleFilm({id:'gfCanvas',name:'barranca',hook:'barrancaGlitch',param:'barranca',clips:['uploads/barranca-clipping.mp4'],soft:.3,dur:30,every:[240,120],first:[490,60],onStart:show,onEnd:hide});
+  particleFilm({id:'gfCanvas',name:'barranca',hook:'barrancaGlitch',param:'barranca',clips:['uploads/barranca-clipping.mp4'],dur:30,every:[240,120],first:[490,60],onStart:show,onEnd:hide});
 })();
 
 // TERMINAL TAKEOVER: every few minutes the site sinks away and a gold terminal (tmux/vim style)
@@ -4321,8 +4327,7 @@ html.film-on #hw1{filter:brightness(1.18);text-shadow:0 0 22px rgba(246,238,212,
   }
   window.tuiTakeover=takeover;
   let force=false;try{force=new URLSearchParams(location.search).has('tui')}catch(e){}
-  const next=()=>setTimeout(()=>{takeover();next()},(180+Math.random()*180)*1000);   // every 3–6 minutes
-  setTimeout(()=>{takeover();next()},force?2500:(90+Math.random()*90)*1000);
+  fxClock.add('tui',takeover);if(force)setTimeout(takeover,2500);
 })();
 
 // Babel glitch: every minute or two, the whole page (every line of text, nav,
@@ -4418,8 +4423,7 @@ html.film-on #hw1{filter:brightness(1.18);text-shadow:0 0 22px rgba(246,238,212,
       window.babelRunning=false;if(window.fxRelease)fxRelease('babel');
     },1900);
   }
-  const next=()=>setTimeout(()=>{babel();next()},70000+Math.random()*70000);
-  next();
+  fxClock.add('babel',babel);
   window.babelGlitch=babel;
 })();
 
@@ -7684,6 +7688,9 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   // (site-wide shake, matrix rain, hacked-screen takeover, the eye sigil,
   // and the separate SIGNAL GLITCH canvas below) arms on the same first
   // real gesture the jukebox itself waits for.
+  // shake, matrix rain, hacked screen and the eye / face reveal run on the FX clock (one big glitch a minute)
+  fxClock.add('shake',siteGlitch);fxClock.add('rain',()=>runMatrixRain());fxClock.add('hacked',hackedScreenGlitch);
+  fxClock.add('eye',()=>{const eye=Math.random()<.5;if(window.fxClaim&&!fxClaim('eye',eye?22500:10500))return;if(eye)showEyeSigil();else showVideo2()});
   function armAutoGlitches(){
     // A scroll event can fire on load with no real interaction behind it
     // (browser scroll-position restoration, a layout reflow, a mobile
@@ -7695,10 +7702,6 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     document.removeEventListener('touchstart',armAutoGlitches);
     document.removeEventListener('wheel',armAutoGlitches);
     document.removeEventListener('pointerdown',armAutoGlitches);
-    setInterval(siteGlitch,84000);
-    setInterval(runMatrixRain,55000);
-    setInterval(hackedScreenGlitch,140000);
-    scheduleGlitchPair();
     // ?eye in the URL: show the eye 2s after the first tap, for checking
     // its placement without waiting out the ~2 min scheduler.
     if(new URLSearchParams(location.search).has('eye'))setTimeout(showEyeSigil,2000);
@@ -9294,9 +9297,11 @@ window.parent.postMessage({type:'__edit_mode_available'},'*');
   // spSetTitle() above, in addition to this auto-interval
   window.triggerSignalGlitch = startSignal;
 
-  // Doesn't start on page load — armed by the same first-gesture gate (in
-  // the main script) that arms the other auto-glitches and the jukebox.
-  window.__armSignalGlitch = scheduleNext;
+  // THE THUNDER: the one effect outside the FX clock: it strikes at random from page load on
+  // (every 14-22s), and the first gesture can't start a second timer.
+  let thunderArmed = false;
+  window.__armSignalGlitch = () => { if (thunderArmed) return; thunderArmed = true; scheduleNext(); };
+  window.__armSignalGlitch();
 })();
 </script>
 <!-- ═══ A.I. BABY — chat panel (trigger moved into #topnav; styles in #aib-style, backend in /worker) ═══ -->
