@@ -3366,7 +3366,8 @@ window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   // mask.jpg: the Guy Fawkes mask. It dissolves into dots, pulls back together into the
   // mask, holds, then dissolves for good (REFORM below); the others dissolve once.
-  const SRC=['assets/visions/stele-cables.jpg','assets/visions/temple-server.jpg','assets/visions/mask.jpg','assets/visions/collage-face.jpg'];
+  // (collage-face.jpg, the user's portrait, removed from the rotation: it read as a blob)
+  const SRC=['assets/visions/stele-cables.jpg','assets/visions/temple-server.jpg','assets/visions/mask.jpg'];
   const REFORM=/mask|collage-face/;   // collage-face.jpg: the collage portrait, same dissolve-and-restructure cycle
   const cv=document.getElementById('visionCanvas');if(!cv)return;
   const ctx=cv.getContext('2d');
