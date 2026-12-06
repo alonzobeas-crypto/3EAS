@@ -3581,6 +3581,7 @@ function particleFilm(O){
     const T0=performance.now();
     document.documentElement.classList.add('film-on');   // page content sinks back while it plays
     fxClaim(O.name,DUR+600);
+    if(O.onStart)try{O.onStart(DUR)}catch(e){}
     let lo=.05,hi=.4,tearY=-1,tearUntil=0,split=0,splitUntil=0;
     // RANDOM EDITS: the film keeps getting re-cut while it plays (jump cuts to random points, speed
     // ramps, mirror flips) so it never runs the same way twice
@@ -3591,7 +3592,7 @@ function particleFilm(O){
     const ACC=['rgba(168,105,90,','rgba(80,220,230,','rgba(168,85,159,','rgba(60,110,255,'];
     let siren=null,flame=null,nextPop=T0+5000+Math.random()*5000;
     (function f(now){
-      if(document.hidden||now-T0>DUR+400){v.pause();v.playbackRate=1;ctx.clearRect(0,0,W,H);busy=false;fxRelease(O.name);document.documentElement.classList.remove('film-on');return}
+      if(document.hidden||now-T0>DUR+400){v.pause();v.playbackRate=1;ctx.clearRect(0,0,W,H);busy=false;fxRelease(O.name);document.documentElement.classList.remove('film-on');if(O.onEnd)try{O.onEnd()}catch(e){}return}
       const t=(now-T0)/1000,end=DUR/1000;ctx.clearRect(0,0,W,H);
       if(now>nextEdit&&t>1.6&&t<end-2){const r=Math.random();nextEdit=now+2800+Math.random()*3200;
         if(r<.55&&isFinite(v.duration))v.currentTime=Math.random()*Math.max(.1,v.duration-.5);   // jump cut
@@ -3655,6 +3656,40 @@ particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips
 particleFilm({id:'voiceCanvas2',name:'voice2',hook:'voice2Glitch',param:'mic2',clips:['uploads/mic-take-2.mp4'],soft:.75,dur:30,every:[240,120],first:[250,60]});   // mic take 2, every 4-6 min (first runs staggered ~80s apart)
 particleFilm({id:'synthCanvas',name:'synth',hook:'synthGlitch',param:'synth',clips:['uploads/synth-lights.mp4'],dur:30,every:[240,120],first:[330,60]});   // the user's synth + sequencer lights, every 4-6 min
 particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads/la-skyline.mp4'],dur:30,every:[240,120],first:[410,60]});   // the user's LA skyline (a still brought alive: night-inverted, slow push-in, drift, grain), every 4-6 min
+// BARRANCA CLUB: the clipping about the user's grandfather. The clipping (inverted: ink lit, paper dark) plays as gold particles behind,
+// and its words are set over it in full, every letter glitching (scrambling and resolving) the whole time.
+(function(){
+  const HEAD='PATRON ALSO WOUNDED',TITLE='LINCOLN HEIGHTS BAR OWNER KILLED FOR REFUSING SERVICE';
+  const BODY=["The owner of a Lincoln Heights bar was shot to death and a patron was wounded early Saturday following an altercation at Barranca Club, 138 N. San Fernando Road, Hollenbeck Division police reported.",
+    "One count of murder and one count of assault with a deadly weapon each were filed against two East Los Angeles men Monday in connection with the shooting, according to Detective Bob Suter, Hollenbeck homicide coordinator.",
+    "Suter said an earlier incident that occurred after Javier Fernandez, 18, and Gustavo Alvarez, 20, first entered the bar, ultimately led to the shooting that left Jesus Beas, 52, of Highland Park, the bar owner, dead, and Luis Sanchez, 50, of Lincoln Heights, a patron, wounded."];
+  const st=document.createElement('style');st.textContent=`#gfVeil{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:70px 18px 90px;opacity:0;transition:opacity 1.8s ease}
+#gfVeil.on{opacity:1}
+#gfVeil .gf{max-width:780px;background:rgba(3,4,3,.74);padding:18px 22px;box-shadow:0 0 40px 20px rgba(3,4,3,.6);font-family:'VT323',monospace;color:#f2ead0;text-shadow:0 0 10px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,1)}
+#gfVeil .gf-k{font-size:clamp(13px,1.5vw,17px);letter-spacing:3px;color:#cbbb88}
+#gfVeil .gf-h{font-size:clamp(17px,2.2vw,26px);letter-spacing:2px;color:#a8695a;border-bottom:1px solid rgba(203,187,136,.5);padding-bottom:4px;margin:8px 0 6px}
+#gfVeil .gf-t{font-size:clamp(30px,5.2vw,64px);line-height:.95;letter-spacing:1px;margin:0 0 14px}
+#gfVeil .gf-b{font-size:clamp(14px,1.55vw,20px);line-height:1.3;margin:0 0 10px;color:#e6dcb8}
+#gfVeil span.x{color:#a8695a}#gfVeil span.y{color:#50dce6}
+@media(max-width:600px){#gfVeil{padding:62px 10px 150px;align-items:flex-start}#gfVeil .gf{padding:12px 14px}#gfVeil .gf-b{font-size:13px;line-height:1.25;margin-bottom:7px}#gfVeil .gf-t{font-size:27px;margin-bottom:9px}#gfVeil .gf-k{font-size:11px;letter-spacing:2px}}`;document.head.appendChild(st);
+  let veil=null,iv=0;
+  const GL='█▓▒░#%&$@!?/<>0123456789ABCDEFXΞ¥§ÆØ';
+  const wrap=t=>[...t].map(c=>c===' '?' ':'<span>'+c.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>').join('');
+  function show(){
+    veil=document.createElement('div');veil.id='gfVeil';veil.setAttribute('aria-hidden','true');
+    veil.innerHTML='<div class="gf"><div class="gf-k">// RECOVERED CLIPPING // BARRANCA CLUB, 138 N. SAN FERNANDO ROAD</div><div class="gf-h">'+wrap(HEAD)+'</div><div class="gf-t">'+wrap(TITLE)+'</div>'+BODY.map(p=>'<p class="gf-b">'+wrap(p)+'</p>').join('')+'</div>';
+    document.body.appendChild(veil);requestAnimationFrame(()=>veil.classList.add('on'));
+    const L=[...veil.querySelectorAll('span')],orig=L.map(e=>e.textContent),bad=new Map();
+    // every letter glitches: each tick a handful scramble for a beat (some in the site's red / cyan),
+    // and the scrambled ones resolve back; over a few seconds every letter has broken
+    iv=setInterval(()=>{for(const [k,n] of bad){if(n<=1){L[k].textContent=orig[k];L[k].className='';bad.delete(k)}else bad.set(k,n-1)}
+      const m=Math.max(4,L.length*.035|0);for(let q=0;q<m;q++){const k=Math.random()*L.length|0;
+        L[k].textContent=Math.random()<.5?GL[Math.random()*GL.length|0]:(Math.random()<.5?orig[k].toLowerCase():orig[k].toUpperCase());
+        L[k].className=Math.random()<.15?(Math.random()<.5?'x':'y'):'';bad.set(k,1+(Math.random()*4|0))}},80);
+  }
+  function hide(){clearInterval(iv);if(!veil)return;const v=veil;veil=null;v.classList.remove('on');setTimeout(()=>v.remove(),1900)}
+  particleFilm({id:'gfCanvas',name:'barranca',hook:'barrancaGlitch',param:'barranca',clips:['uploads/barranca-clipping.mp4'],soft:.3,dur:30,every:[240,120],first:[490,60],onStart:show,onEnd:hide});
+})();
 
 // TERMINAL TAKEOVER: every few minutes the site sinks away and a gold terminal (tmux/vim style)
 // surfaces out of the particle field for ~30s: tab bar, photo panes that keep swapping, a dithered
