@@ -3659,25 +3659,31 @@ particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads
 // BARRANCA CLUB: the clipping about the user's grandfather. The clipping (inverted: ink lit, paper dark) plays as gold particles behind,
 // and its words are set over it in full, every letter glitching (scrambling and resolving) the whole time.
 (function(){
-  const HEAD='PATRON ALSO WOUNDED',TITLE='LINCOLN HEIGHTS BAR OWNER KILLED FOR REFUSING SERVICE';
+  const HEAD='Patron also wounded',TITLE='Lincoln Heights bar owner killed for refusing service';
   const BODY=["The owner of a Lincoln Heights bar was shot to death and a patron was wounded early Saturday following an altercation at Barranca Club, 138 N. San Fernando Road, Hollenbeck Division police reported.",
     "One count of murder and one count of assault with a deadly weapon each were filed against two East Los Angeles men Monday in connection with the shooting, according to Detective Bob Suter, Hollenbeck homicide coordinator.",
     "Suter said an earlier incident that occurred after Javier Fernandez, 18, and Gustavo Alvarez, 20, first entered the bar, ultimately led to the shooting that left Jesus Beas, 52, of Highland Park, the bar owner, dead, and Luis Sanchez, 50, of Lincoln Heights, a patron, wounded."];
   const st=document.createElement('style');st.textContent=`#gfVeil{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:70px 18px 90px;opacity:0;transition:opacity 1.8s ease}
 #gfVeil.on{opacity:1}
-#gfVeil .gf{max-width:780px;background:rgba(3,4,3,.74);padding:18px 22px;box-shadow:0 0 40px 20px rgba(3,4,3,.6);font-family:'VT323',monospace;color:#f2ead0;text-shadow:0 0 10px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,1)}
-#gfVeil .gf-k{font-size:clamp(13px,1.5vw,17px);letter-spacing:3px;color:#cbbb88}
-#gfVeil .gf-h{font-size:clamp(17px,2.2vw,26px);letter-spacing:2px;color:#a8695a;border-bottom:1px solid rgba(203,187,136,.5);padding-bottom:4px;margin:8px 0 6px}
-#gfVeil .gf-t{font-size:clamp(30px,5.2vw,64px);line-height:.95;letter-spacing:1px;margin:0 0 14px}
-#gfVeil .gf-b{font-size:clamp(14px,1.55vw,20px);line-height:1.3;margin:0 0 10px;color:#e6dcb8}
-#gfVeil span.x{color:#a8695a}#gfVeil span.y{color:#50dce6}
-@media(max-width:600px){#gfVeil{padding:62px 10px 150px;align-items:flex-start}#gfVeil .gf{padding:12px 14px}#gfVeil .gf-b{font-size:13px;line-height:1.25;margin-bottom:7px}#gfVeil .gf-t{font-size:27px;margin-bottom:9px}#gfVeil .gf-k{font-size:11px;letter-spacing:2px}}`;document.head.appendChild(st);
+#gfVeil .gf{max-width:720px;position:relative;font-family:Georgia,'Times New Roman',Times,serif;color:#2a2318;padding:20px 26px 18px;
+  background:radial-gradient(ellipse at 30% 20%,rgba(255,250,232,.5),transparent 60%),linear-gradient(170deg,#ece2c6,#ddd0aa 55%,#cfc095);
+  box-shadow:0 0 0 1px rgba(90,70,40,.35),0 10px 50px rgba(0,0,0,.85);transform:rotate(-.6deg);filter:sepia(.25) contrast(1.05)}
+#gfVeil .gf::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+  background:repeating-linear-gradient(0deg,rgba(120,95,50,.08) 0 1px,transparent 1px 3px),radial-gradient(circle at 80% 85%,rgba(140,105,50,.35),transparent 45%)}
+#gfVeil .gf-k{font-family:'VT323',monospace;font-size:clamp(12px,1.3vw,15px);letter-spacing:2px;color:#7a5e34;margin-bottom:6px}
+#gfVeil .gf-h{font-size:clamp(18px,2.3vw,28px);font-weight:700;font-style:italic;letter-spacing:.3px;color:#1f1a12;border-bottom:3px double #2a2318;padding-bottom:2px;margin:0 0 8px}
+#gfVeil .gf-t{font-size:clamp(30px,4.6vw,58px);font-weight:700;line-height:1.02;letter-spacing:-.5px;color:#1c1710;margin:0 0 12px}
+#gfVeil .gf-cols{columns:2;column-gap:22px;column-rule:1px solid rgba(42,35,24,.35)}
+#gfVeil .gf-b{font-size:clamp(13px,1.3vw,16px);line-height:1.3;margin:0 0 8px;text-align:justify;hyphens:auto;text-indent:1em;color:#2a2318}
+#gfVeil .gf-b:first-child{text-indent:0;columns:auto}
+#gfVeil span.x{color:#a8392a}#gfVeil span.y{color:#1f6e86}
+@media(max-width:600px){#gfVeil{padding:62px 10px 150px;align-items:flex-start}#gfVeil .gf{padding:12px 14px}#gfVeil .gf-cols{columns:1}#gfVeil .gf-b{font-size:13px;line-height:1.25;margin-bottom:6px}#gfVeil .gf-t{font-size:27px;margin-bottom:8px}#gfVeil .gf-k{font-size:11px}}`;document.head.appendChild(st);
   let veil=null,iv=0;
   const GL='█▓▒░#%&$@!?/<>0123456789ABCDEFXΞ¥§ÆØ';
   const wrap=t=>[...t].map(c=>c===' '?' ':'<span>'+c.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>').join('');
   function show(){
     veil=document.createElement('div');veil.id='gfVeil';veil.setAttribute('aria-hidden','true');
-    veil.innerHTML='<div class="gf"><div class="gf-k">// RECOVERED CLIPPING // 1984 // BARRANCA CLUB, 138 N. SAN FERNANDO ROAD</div><div class="gf-h">'+wrap(HEAD)+'</div><div class="gf-t">'+wrap(TITLE)+'</div>'+BODY.map(p=>'<p class="gf-b">'+wrap(p)+'</p>').join('')+'</div>';
+    veil.innerHTML='<div class="gf"><div class="gf-k">// RECOVERED CLIPPING // 1984 // BARRANCA CLUB, 138 N. SAN FERNANDO ROAD</div><div class="gf-h">'+wrap(HEAD)+'</div><div class="gf-t">'+wrap(TITLE)+'</div><div class="gf-cols">'+BODY.map(p=>'<p class="gf-b">'+wrap(p)+'</p>').join('')+'</div></div>';
     document.body.appendChild(veil);requestAnimationFrame(()=>veil.classList.add('on'));
     const L=[...veil.querySelectorAll('span')],orig=L.map(e=>e.textContent),bad=new Map();
     // every letter glitches: each tick a handful scramble for a beat (some in the site's red / cyan),
