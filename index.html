@@ -363,6 +363,23 @@ body{
 #s1{justify-content:center;align-items:center;text-align:center;padding:0 60px}
 #s1-canvas{position:fixed;inset:0;z-index:1;pointer-events:none}
 #visionCanvas{position:fixed;inset:0;z-index:3;pointer-events:none;width:100%;height:100%;mix-blend-mode:screen}
+/* MARCOS SIGNAL: the Zapatista riders clip cuts in behind the page like an intercepted
+   transmission (hard cut, slice tears, jitter), holds a few seconds, cuts out. Opacity/transform/
+   clip-path only, no filters on this full-screen layer. Logic: marcosSig* near the visions. */
+#marcosSig{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;visibility:hidden;mix-blend-mode:screen;background:#000}
+#marcosSig video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#marcosSig.on{visibility:visible;opacity:.8;animation:marcosSigIn .42s steps(1,end) both}
+#marcosSig.off{visibility:visible;animation:marcosSigOut .36s steps(1,end) both}
+#marcosSig.tick{animation:marcosSigTick .22s steps(1,end)}
+@keyframes marcosSigIn{0%{opacity:.9;clip-path:inset(38% 0 44% 0);transform:translateX(-24px)}
+ 14%{opacity:0}28%{opacity:.85;clip-path:inset(0 0 62% 0);transform:translateX(18px)}
+ 42%{opacity:.4;clip-path:inset(55% 0 8% 0);transform:translateX(-10px)}
+ 57%{opacity:0}71%{opacity:.9;clip-path:inset(12% 0 20% 0);transform:translateX(6px)}
+ 85%{opacity:.7;clip-path:inset(0);transform:translateX(-3px)}100%{opacity:.8;clip-path:inset(0);transform:none}}
+@keyframes marcosSigOut{0%{opacity:.8;clip-path:inset(0)}20%{opacity:.9;clip-path:inset(20% 0 30% 0);transform:translateX(20px)}
+ 40%{opacity:0}60%{opacity:.6;clip-path:inset(46% 0 40% 0);transform:translateX(-30px)}80%{opacity:.3;clip-path:inset(49% 0 49% 0);transform:scaleY(.4)}100%{opacity:0;clip-path:inset(50% 0 50% 0)}}
+@keyframes marcosSigTick{0%{clip-path:inset(30% 0 52% 0);transform:translateX(-14px)}50%{clip-path:inset(60% 0 22% 0);transform:translateX(10px)}100%{clip-path:inset(0);transform:none}}
+@media (prefers-reduced-motion:reduce){#marcosSig{display:none}}
 /* One particle in the ambient hero field pulses red->blue (the site's own
    legacy signal colors, #a8695a/#0ff, already used for the ticker's links
    and the corruption-glitch cyan) instead of the field's usual tan. Find
@@ -1461,6 +1478,7 @@ html.cx #s6{margin-bottom:var(--cx-tail,240px)} /* keep the last row clear of th
 <div id="hackedGlitch"><div id="hackedGlitchText"></div></div>
 <canvas id="s1-canvas"></canvas>
 <canvas id="visionCanvas" aria-hidden="true"></canvas>
+<div id="marcosSig" aria-hidden="true"><video muted loop playsinline preload="none" poster="assets/marcos-particles-poster.jpg" disablepictureinpicture></video></div>
 <div id="threads" aria-hidden="true">
   <div class="tech-v"></div>
   <div class="tech-h"></div>
@@ -3299,6 +3317,44 @@ loadDispatch();
 window.fxClaim=function(name,ms){const now=performance.now(),f=window.__fx;
   if(f&&f.until>now&&f.name!==name)return false;window.__fx={name,until:now+ms};return true};
 window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=0};
+
+// MARCOS SIGNAL: the Zapatista riders clip (gold particle treatment) cuts in behind the page
+// like an intercepted transmission for ~3s, then cuts out. First one ~15-25s after the first
+// gesture, then every 60-100s. Takes a turn on the FX bus; the video only loads on first use and
+// only plays while it's on screen.
+(function(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const wrap=document.getElementById('marcosSig');if(!wrap)return;
+  const v=wrap.querySelector('video');let loaded=false,busy=false;
+  function load(){if(loaded)return;loaded=true;
+    const canWebm=v.canPlayType('video/webm; codecs="vp9"');
+    v.src=canWebm?'assets/marcos-particles.webm':'assets/marcos-particles.mp4';v.preload='auto';v.load()}
+  function marcosSigOff(){wrap.classList.remove('on','tick');void wrap.offsetWidth;wrap.classList.add('off');
+    setTimeout(()=>{wrap.classList.remove('off');v.pause();busy=false;fxRelease('marcos')},380)}
+  function marcosSig(){
+    if(busy||document.hidden||window.babelRunning||window.__faceGlitchActive)return;
+    if(document.documentElement.classList.contains('tui-gone'))return;
+    if(!fxClaim('marcos',4600)){setTimeout(marcosSig,8000);return}
+    busy=true;load();
+    const go=()=>{
+      const d=v.duration||13;try{v.currentTime=Math.random()*Math.max(0,d-4)}catch(e){}
+      const p=v.play();if(p&&p.catch)p.catch(()=>{});
+      wrap.classList.remove('off');void wrap.offsetWidth;wrap.classList.add('on');
+      window.triggerSignalGlitch?.();
+      const hold=2600+Math.random()*1200;
+      setTimeout(()=>{if(busy){wrap.classList.add('tick');setTimeout(()=>wrap.classList.remove('tick'),230)}},hold*.5);
+      setTimeout(marcosSigOff,hold);
+    };
+    if(v.readyState>=2)go();
+    else{let done=false;const ok=()=>{if(done)return;done=true;go()};
+      v.addEventListener('loadeddata',ok,{once:true});
+      setTimeout(()=>{if(!done){done=true;busy=false;fxRelease('marcos')}},6000)}   // slow network: skip this one
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy){v.pause()}});
+  function marcosSigSchedule(first){setTimeout(()=>{marcosSig();marcosSigSchedule(false)},first?15000+Math.random()*10000:60000+Math.random()*40000)}
+  window.__armMarcosSig=()=>{marcosSigSchedule(true)};
+  window.triggerMarcosSig=marcosSig;   // manual: triggerMarcosSig() in the console
+})();
 
 // Visions: every minute or so one of the artifact images glitches in behind the
 // page, turns into gold dots, and drifts apart into the particle field. <5s.
@@ -7596,6 +7652,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     // its placement without waiting out the ~2 min scheduler.
     if(new URLSearchParams(location.search).has('eye'))setTimeout(showEyeSigil,2000);
     if(typeof window.__armSignalGlitch==='function')window.__armSignalGlitch();
+    if(typeof window.__armMarcosSig==='function')window.__armMarcosSig();
     if(typeof window.__armTitleFlash==='function')window.__armTitleFlash();
   }
   document.addEventListener('click',armAutoGlitches,{once:true});
