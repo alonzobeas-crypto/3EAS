@@ -3675,7 +3675,7 @@ function particleFilm(O){
     for(let i=0;i<N;i++){const a=Math.random()*6.283,r=Math.max(W,H)*(.1+Math.random()*.35);jx[i]=Math.cos(a)*r;jy[i]=Math.sin(a)*r}
     const dIn=FADE?new Float32Array(N).map(()=>.3+Math.random()*2.6):null,dOut=FADE?new Float32Array(N).map(()=>.3+Math.random()*2.6):null;
     const COL=['rgba(255,248,226,','rgba(236,216,160,','rgba(210,190,132,','rgba(160,140,88,'];
-    v.loop=true;   // the clip loops for the whole run
+    v.loop=!O.whole;   // the clip loops for the whole run (O.whole: plays once, holds its last frame)
     const T0=performance.now();
     document.documentElement.classList.add('film-on');   // page content sinks back while it plays
     if(READ)document.documentElement.classList.add('film-read');   // ...and the 3EAS logo too, off the headline
@@ -3693,7 +3693,8 @@ function particleFilm(O){
     (function f(now){
       if(document.hidden||now-T0>DUR+400){v.pause();v.playbackRate=1;ctx.clearRect(0,0,W,H);busy=false;fxRelease(O.name);document.documentElement.classList.remove('film-on','film-read');if(O.onEnd)try{O.onEnd()}catch(e){}return}
       const t=(now-T0)/1000,end=DUR/1000;ctx.clearRect(0,0,W,H);
-      if(now>nextEdit&&t>1.6&&t<end-2){const r=Math.random();nextEdit=now+2800+Math.random()*3200;
+      if(!O.whole&&now>nextEdit&&t>1.6&&t<end-2){const r=Math.random();   // O.whole (the hawks): no edits, the clip runs once start to finish
+        nextEdit=now+2800+Math.random()*3200;
         if(r<.55&&isFinite(v.duration))v.currentTime=Math.random()*Math.max(.1,v.duration-.5);   // jump cut
         else if(READ){}                                                                             // the clipping: no ramps / flips
         else if(r<.8||O.under)v.playbackRate=[.6,.75,.9,1][Math.random()*4|0];                         // speed ramp
@@ -3789,7 +3790,8 @@ particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips
 particleFilm({id:'voiceCanvas2',name:'voice2',hook:'voice2Glitch',param:'mic2',clips:['uploads/mic-take-2.mp4'],soft:.75,dur:30,every:[420,180],first:[520,60]});   // mic take 2, every 7-10 min (first runs staggered)
 particleFilm({id:'synthCanvas',name:'synth',hook:'synthGlitch',param:'synth',clips:['uploads/synth-lights.mp4'],rot:true,fit:true,dur:30,every:[240,120],first:[330,60]});   // the user's synth + sequencer lights, every 4-6 min
 particleFilm({id:'faceCanvas',name:'face',hook:'faceGlitch',param:'face',clips:['uploads/hero-overlay.mp4'],color:true,dur:20});   // the headdress face, in the film's own colours
-particleFilm({id:'hawkCanvas',name:'hawk',hook:'hawkGlitch',param:'hawk',clips:['uploads/hawk.mp4'],soft:.75,hp:true,fit:true,fade:true,under:true,dur:30});   // the hawk: the wide shot, whole frame on every screen, edges only (the soft sky / trees drop out), fades in out of the sky
+particleFilm({id:'hawkCanvas',name:'hawk',hook:'hawkGlitch',param:'hawk',clips:['uploads/hawk.mp4'],soft:.75,hp:true,fit:true,fade:true,under:true,whole:true,dur:14.4});
+particleFilm({id:'hawkCanvas2',name:'hawk2',hook:'hawk2Glitch',param:'hawk2',clips:['uploads/hawk-2.mp4'],soft:.75,hp:true,fit:true,fade:true,under:true,whole:true,dur:14.4});   // the same flight mirrored: flies the other way, its own card in the deck   // the hawk: the wide shot, whole frame on every screen, edges only (the soft sky / trees drop out), fades in out of the sky
 particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads/la-skyline.mp4'],dur:30,every:[240,120],first:[410,60]});   // the user's LA skyline (a still brought alive: night-inverted, slow push-in, drift, grain), every 4-6 min
 // BARRANCA CLUB: the clipping about the user's grandfather. The clipping itself (inverted: ink lit, paper dark) plays as gold
 // particles, full strength; a recovered-file tag with the 1984 date sits on top, every letter glitching the whole time.
