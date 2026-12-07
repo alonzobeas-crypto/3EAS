@@ -2116,9 +2116,9 @@ function drawHP(){
   for(let i=0;i<BANDS;i++){hx.strokeStyle=`rgba(184,168,120,${(.26*(i+.5)/BANDS).toFixed(3)})`;hx.stroke(paths[i]);}
   if(window.__socReady)drawSoc(band);   // the social particles (defined just below; the loop's first frame runs before them)
 }
-// ═══ SOCIAL SIGNALS: two extra particles in the field, one pulsing Instagram's colours, one TikTok's. A slow colour
-// pulse that quickens with the jukebox (pulse rate, glow and drift all follow the music's level / bass). When the
-// music is stopped they drift to a halt and open into their logos, made of dots; click / tap a logo to open the profile.
+// ═══ SOCIAL SIGNALS: two extra particles in the field, one breathing Instagram's colours, one TikTok's: a slow colour
+// pulse, drift a little quicker with the jukebox. Hover a particle: it stops and its logo pops up, made of particles
+// (click it for the profile). On touch: tap the particle to pop the logo, tap the logo to open the profile.
 const SOC=[
   {k:'ig',url:'https://instagram.com/3eascortex',pal:[[254,218,117],[250,126,30],[214,41,118],[150,47,191],[79,91,213]]},
   {k:'tt',url:'https://www.tiktok.com/@3eascortex',pal:[[37,244,238],[254,44,85]]}
@@ -2135,15 +2135,16 @@ function socPts(k){   // the nav icons rasterised once; every other lit pixel be
   P.links=[];for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])<.13)P.links.push([i,j]);
   return P}
 SOC.forEach((s,i)=>{s.x=hw*(i?.8:.2);s.y=hh*(.25+Math.random()*.35);s.vx=0;s.vy=0;s.wa=Math.random()*6.28;s.ph=Math.random()*6;s.open=1;s.pts=socPts(s.k)});
-function socMusic(){try{return (typeof spA!=='undefined'&&!spA.paused)||(typeof spB!=='undefined'&&!spB.paused)}catch(e){return false}}
 function socMix(pal,t){t=((t%1)+1)%1*pal.length;const i=t|0,f=t-i,a=pal[i],b=pal[(i+1)%pal.length];return [a[0]+(b[0]-a[0])*f|0,a[1]+(b[1]-a[1])*f|0,a[2]+(b[2]-a[2])*f|0]}
-const SOC_LOGO=()=>hw>768?84:64;
+const SOC_LOGO=()=>hw>768?54:48;
 let socHot=-1;
 function drawSoc(band){
-  const on=socMusic(),lv=band.level,st=heroStep,LOGO=SOC_LOGO();
+  const lv=band.level,st=heroStep,LOGO=SOC_LOGO(),now=performance.now();
   SOC.forEach((s,i)=>{
-    s.open+=((on?0:1)-s.open)*.04*st;                          // music stopped -> logo opens
-    s.ph+=(.008+lv*.11+band.bass*.08)*st;                      // slow pulse, quickens with the music
+    const want=socHot===i||now<(s.tapUntil||0);
+    s.open+=((want?1:0)-s.open)*(want?.14:.07)*st;            // hover (or a tap) pops the logo
+    if(want){s.vx*=.6;s.vy*=.6}                                 // ...and the particle stops
+    s.ph+=(.0035+lv*.01+band.bass*.006)*st;                    // a slow breathe; only a touch quicker with the music
     const roam=1-Math.min(1,s.open*1.6);
     s.wa+=(Math.random()-.5)*.3;const kick=(.006+band.bass*.06+lv*.03)*roam;
     s.vx+=Math.cos(s.wa)*kick;s.vy+=Math.sin(s.wa)*kick;
@@ -2154,9 +2155,9 @@ function drawSoc(band){
     const mg=LOGO*.75,top=hh*.14,bot=hh*.68;
     if(s.x<mg){s.x=mg;s.vx=Math.abs(s.vx)}else if(s.x>hw-mg){s.x=hw-mg;s.vx=-Math.abs(s.vx)}
     if(s.y<top){s.y=top;s.vy=Math.abs(s.vy)}else if(s.y>bot){s.y=bot;s.vy=-Math.abs(s.vy)}
-    const pulse=(Math.sin(s.ph*2.2)+1)/2,c=socMix(s.pal,s.ph*.16),a=.55+pulse*.45;
+    const pulse=(Math.sin(s.ph*1.6)+1)/2,c=socMix(s.pal,s.ph*.12),a=.65+pulse*.3;
     // the particle itself: a glowing core (shrinks away as the logo opens)
-    const core=(2.4+band.bass*4+pulse*1.2)*(1-s.open*.75),glowR=core*(4.5+pulse*3+lv*4);
+    const core=(2.4+band.bass*1.2+pulse*.6)*(1-s.open*.75),glowR=core*(4.5+pulse*1.5+lv*1.5);
     const g=hx.createRadialGradient(s.x,s.y,0,s.x,s.y,glowR);
     g.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${a*.5})`);g.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);
     hx.fillStyle=g;hx.beginPath();hx.arc(s.x,s.y,glowR,0,6.283);hx.fill();
@@ -2164,7 +2165,7 @@ function drawSoc(band){
     if(s.open<.03)return;
     // the logo, made of particles like the field: round dots that fly out of the core into the icon, wobble a little,
     // and are strung together with thin network lines; colours flow through the palette
-    const E=s.open*s.open*(3-2*s.open),L=LOGO*(socHot===i?1.08:1)*E,R=(hw>768?2:1.6)*(1+band.bass*.6);
+    const E=s.open*s.open*(3-2*s.open),L=LOGO*(socHot===i?1.08:1)*E,R=(hw>768?1.5:1.35)*(1+band.bass*.25);
     const B=s.k==='ig'?6:1,D=Array.from({length:B},()=>new Path2D()),XY=[];
     for(const [u,v,w,r] of s.pts){
       const jx=Math.cos(w+s.ph)*((1-E)*LOGO*.5+.9),jy=Math.sin(w*1.3+s.ph)*((1-E)*LOGO*.5+.9);
@@ -2185,7 +2186,7 @@ function socHit(x,y){   // an open logo: its box; a roaming particle: a generous
   for(let i=0;i<SOC.length;i++){const s=SOC[i];
     if(s.open>.5?(Math.abs(x-s.x)<L&&Math.abs(y-s.y)<L):Math.hypot(x-s.x,y-s.y)<rr)return i}
   return -1}
-document.addEventListener('mousemove',e=>{socHot=socHit(e.clientX,e.clientY)},{passive:true});   // hover: the logo swells a little (the site draws its own cursor)
+document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')socHot=socHit(e.clientX,e.clientY)},{passive:true});   // hover (a real mouse only; touch taps send fake moves): pops the logo
 // pointerup, not click: iOS Safari never fires click for a tap on plain page background, so taps never reached a click
 // listener. A tap = pointer down and up within 12px / 600ms; it counts as a user gesture, so the new tab is allowed.
 let socDown=null,socFired=0;
@@ -2193,7 +2194,9 @@ function socSkip(t){return t&&t.closest&&t.closest('a,button,input,textarea,sele
 document.addEventListener('pointerdown',e=>{socDown=socSkip(e.target)?null:{x:e.clientX,y:e.clientY,t:performance.now()}},{passive:true,capture:true});
 document.addEventListener('pointerup',e=>{const d=socDown;socDown=null;if(!d||socSkip(e.target))return;
   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||performance.now()-d.t>600)return;
-  const h=socHit(d.x,d.y);if(h<0)return;socFired=performance.now();window.open(SOC[h].url,'_blank','noopener')},{capture:true});
+  const h=socHit(d.x,d.y);if(h<0)return;socFired=performance.now();
+  if(e.pointerType!=='mouse'&&SOC[h].open<.5){SOC[h].tapUntil=socFired+5000;return}   // touch: first tap pops the logo
+  window.open(SOC[h].url,'_blank','noopener')},{capture:true});
 document.addEventListener('click',e=>{if(performance.now()-socFired<800){e.preventDefault();e.stopPropagation()}},{capture:true});   // swallow the click that follows
 window.__socReady=true;
 // Click/tap the pulsing legacy particle to stop it in place -- generous
