@@ -73,7 +73,7 @@ export const LINKS = [
   },
   {
     "key": "INSTAGRAM",
-    "url": "https://instagram.com/zo.losangeles"
+    "url": "https://instagram.com/3eascortex"
   },
   {
     "key": "TIKTOK",
