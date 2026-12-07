@@ -3707,7 +3707,10 @@ function particleFilm(O){
         const art=O.draw?Math.min(1,Math.max(0,(t-3.5)/2))*(now<tearUntil?.15:1):0;
         if(art<1){oc.globalAlpha=1-art;oc.drawImage(v,cx0,cy0,cw,ch,fx,fy,fw,fh)}
         if(art>0){oc.globalAlpha=art;O.draw(oc,cols*.03,fT,cols*.94,rows-fT-fB,cell,now)}
-        oc.globalAlpha=1}else oc.drawImage(v,sx,sy,sw,sh,0,0,cols,rows);
+        oc.globalAlpha=1}
+      else if(O.fit){oc.fillStyle='#000';oc.fillRect(0,0,cols,rows);   // O.fit: whole frame fits between nav and player (no crop)
+        const s=Math.min(cols*.98/vw,(rows-fT-fB)/vh),w=vw*s,h=vh*s;oc.drawImage(v,(cols-w)/2,fT+(rows-fT-fB-h)/2,w,h)}
+      else oc.drawImage(v,sx,sy,sw,sh,0,0,cols,rows);
       const px=oc.getImageData(0,0,cols,rows).data;
       if(O.hp){obc.drawImage(v,sx,sy,sw,sh,0,0,bw,bh);const bp=obc.getImageData(0,0,bw,bh).data;
         for(let y=0;y<rows;y++){const by=Math.min(bh-1,y*bh/rows|0);for(let x=0;x<cols;x++){const i=y*cols+x,l=px[i*4]/255,g=bp[(by*bw+Math.min(bw-1,x*bw/cols|0))*4]/255;
@@ -3759,7 +3762,7 @@ particleFilm({id:'filmCanvas',name:'film',hook:'filmGlitch',param:'film',clips:[
 // the FX bus makes each wait for the other)
 particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips:['uploads/mic-take.mp4'],soft:.75,dur:30,every:[420,180],first:[300,60]});      // mic take 1, every 7-10 min
 particleFilm({id:'voiceCanvas2',name:'voice2',hook:'voice2Glitch',param:'mic2',clips:['uploads/mic-take-2.mp4'],soft:.75,dur:30,every:[420,180],first:[520,60]});   // mic take 2, every 7-10 min (first runs staggered)
-particleFilm({id:'synthCanvas',name:'synth',hook:'synthGlitch',param:'synth',clips:['uploads/synth-lights.mp4'],rot:true,dur:30,every:[240,120],first:[330,60]});   // the user's synth + sequencer lights, every 4-6 min
+particleFilm({id:'synthCanvas',name:'synth',hook:'synthGlitch',param:'synth',clips:['uploads/synth-lights.mp4'],rot:true,fit:true,dur:30,every:[240,120],first:[330,60]});   // the user's synth + sequencer lights, every 4-6 min
 particleFilm({id:'faceCanvas',name:'face',hook:'faceGlitch',param:'face',clips:['uploads/hero-overlay.mp4'],color:true,dur:20});   // the headdress face, in the film's own colours
 particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads/la-skyline.mp4'],dur:30,every:[240,120],first:[410,60]});   // the user's LA skyline (a still brought alive: night-inverted, slow push-in, drift, grain), every 4-6 min
 // BARRANCA CLUB: the clipping about the user's grandfather. The clipping itself (inverted: ink lit, paper dark) plays as gold
