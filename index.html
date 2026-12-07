@@ -2180,12 +2180,21 @@ function drawSoc(band){
       hx.fillStyle=`rgba(240,240,240,${la})`;hx.fill(D[0])}
   })
 }
-function socHit(x,y){const L=SOC_LOGO()*.62;for(let i=0;i<SOC.length;i++){const s=SOC[i];if(s.open>.6&&Math.abs(x-s.x)<L&&Math.abs(y-s.y)<L)return i}return -1}
-document.addEventListener('mousemove',e=>{const h=socHit(e.clientX,e.clientY);if(h!==socHot){socHot=h;document.body.style.cursor=h>=0?'pointer':''}},{passive:true});
-document.addEventListener('click',e=>{
-  if(e.target.closest&&e.target.closest('a,button,input,textarea,select,label,[role=button],#topnav,#aibPanel'))return;
-  const h=socHit(e.clientX,e.clientY);if(h<0)return;
-  window.open(SOC[h].url,'_blank','noopener')});
+function socHit(x,y){   // an open logo: its box; a roaming particle: a generous circle (it's only a few px across)
+  const L=SOC_LOGO()*.62,rr=hw>768?30:36;
+  for(let i=0;i<SOC.length;i++){const s=SOC[i];
+    if(s.open>.5?(Math.abs(x-s.x)<L&&Math.abs(y-s.y)<L):Math.hypot(x-s.x,y-s.y)<rr)return i}
+  return -1}
+document.addEventListener('mousemove',e=>{socHot=socHit(e.clientX,e.clientY)},{passive:true});   // hover: the logo swells a little (the site draws its own cursor)
+// pointerup, not click: iOS Safari never fires click for a tap on plain page background, so taps never reached a click
+// listener. A tap = pointer down and up within 12px / 600ms; it counts as a user gesture, so the new tab is allowed.
+let socDown=null,socFired=0;
+function socSkip(t){return t&&t.closest&&t.closest('a,button,input,textarea,select,label,[role=button],#topnav,#aibPanel')}
+document.addEventListener('pointerdown',e=>{socDown=socSkip(e.target)?null:{x:e.clientX,y:e.clientY,t:performance.now()}},{passive:true,capture:true});
+document.addEventListener('pointerup',e=>{const d=socDown;socDown=null;if(!d||socSkip(e.target))return;
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||performance.now()-d.t>600)return;
+  const h=socHit(d.x,d.y);if(h<0)return;socFired=performance.now();window.open(SOC[h].url,'_blank','noopener')},{capture:true});
+document.addEventListener('click',e=>{if(performance.now()-socFired<800){e.preventDefault();e.stopPropagation()}},{capture:true});   // swallow the click that follows
 window.__socReady=true;
 // Click/tap the pulsing legacy particle to stop it in place -- generous
 // hit radius since the dot itself renders only a few px across.
