@@ -3754,10 +3754,11 @@ function particleFilm(O){
     })(T0);
   }
   window[O.hook]=film;
-  let force=false;try{force=new URLSearchParams(location.search).has(O.param)}catch(e){}
-  fxClock.add(O.name,()=>film());if(force)setTimeout(()=>film(),2000);
+  let force=false,pick;try{const q=new URLSearchParams(location.search);force=q.has(O.param);pick=parseInt(q.get(O.param),10)-1}catch(e){}
+  if(!(pick>=0&&pick<CLIPS.length))pick=undefined;   // ?film=2 plays the 2nd clip; ?film=1 / bare ?film the 1st
+  fxClock.add(O.name,()=>film());if(force)setTimeout(()=>film(pick),2000);
 }
-particleFilm({id:'filmCanvas',name:'film',hook:'filmGlitch',param:'film',clips:['uploads/ghost-dance.mp4'],dur:30,every:[420,180],first:[90,60]});             // dancers, every 7-10 min
+particleFilm({id:'filmCanvas',name:'film',hook:'filmGlitch',param:'film',clips:['uploads/ghost-dance.mp4','uploads/ghost-dance-2.mp4'],dur:30,every:[420,180],first:[90,60]});             // dancers, every 7-10 min
 // the two mic takes are separate effects on their own, staggered schedules (never at the same time:
 // the FX bus makes each wait for the other)
 particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips:['uploads/mic-take.mp4'],soft:.75,dur:30,every:[420,180],first:[300,60]});      // mic take 1, every 7-10 min
