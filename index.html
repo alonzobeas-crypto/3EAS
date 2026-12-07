@@ -2129,12 +2129,15 @@ function socPts(k){   // the nav icons rasterised once; every other lit pixel be
   if(k==='ig'){c.stroke(new Path2D('M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z'));c.beginPath();c.arc(12,12,4.5,0,7);c.stroke();c.beginPath();c.arc(17.4,6.6,1.5,0,7);c.fill()}
   else{c.stroke(new Path2D('M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5'));c.stroke(new Path2D('M14 3c.4 2.6 2.2 4.4 5 4.6'))}
   const d=c.getImageData(0,0,n,n).data,P=[];
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(d[(y*n+x)*4+3]>110&&!((x+y)&1))P.push([x/n,y/n,Math.random()*6.28]);
+  const C=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(d[(y*n+x)*4+3]>110)C.push([x/n,y/n]);
+  for(let i=C.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[C[i],C[j]]=[C[j],C[i]]}
+  for(const q of C)if(P.every(p=>Math.hypot(p[0]-q[0],p[1]-q[1])>.068))P.push([q[0],q[1],Math.random()*6.28,.55+Math.random()*.75]);   // spaced, like the field
+  P.links=[];for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])<.13)P.links.push([i,j]);
   return P}
 SOC.forEach((s,i)=>{s.x=hw*(i?.8:.2);s.y=hh*(.25+Math.random()*.35);s.vx=0;s.vy=0;s.wa=Math.random()*6.28;s.ph=Math.random()*6;s.open=1;s.pts=socPts(s.k)});
 function socMusic(){try{return (typeof spA!=='undefined'&&!spA.paused)||(typeof spB!=='undefined'&&!spB.paused)}catch(e){return false}}
 function socMix(pal,t){t=((t%1)+1)%1*pal.length;const i=t|0,f=t-i,a=pal[i],b=pal[(i+1)%pal.length];return [a[0]+(b[0]-a[0])*f|0,a[1]+(b[1]-a[1])*f|0,a[2]+(b[2]-a[2])*f|0]}
-const SOC_LOGO=()=>hw>768?68:56;
+const SOC_LOGO=()=>hw>768?84:64;
 let socHot=-1;
 function drawSoc(band){
   const on=socMusic(),lv=band.level,st=heroStep,LOGO=SOC_LOGO();
@@ -2159,18 +2162,22 @@ function drawSoc(band){
     hx.fillStyle=g;hx.beginPath();hx.arc(s.x,s.y,glowR,0,6.283);hx.fill();
     hx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${Math.min(1,a+.2)})`;hx.beginPath();hx.arc(s.x,s.y,core,0,6.283);hx.fill();
     if(s.open<.03)return;
-    // the logo: dots fly out from the particle into the icon; colours flow through the palette
-    const E=s.open*s.open*(3-2*s.open),L=LOGO*(socHot===i?1.08:1)*E,ds=(hw>768?2.1:1.9)*Math.max(.4,E);
-    const B=s.k==='ig'?6:3,P=Array.from({length:B},()=>new Path2D());
-    for(const [u,v,w] of s.pts){
-      const jx=Math.cos(w+s.ph)*(1-E)*LOGO*.5,jy=Math.sin(w+s.ph)*(1-E)*LOGO*.5;
-      const X=s.x+(u-.5)*L+jx,Y=s.y+(v-.5)*L+jy;
-      if(s.k==='ig'){const b=Math.min(B-1,(((u+(1-v))/2+s.ph*.08)%1+1)%1*B|0);P[b].rect(X-ds/2,Y-ds/2,ds,ds)}
-      else{P[0].rect(X-ds/2-1.4,Y-ds/2,ds,ds);P[1].rect(X-ds/2+1.4,Y-ds/2,ds,ds);P[2].rect(X-ds/2,Y-ds/2,ds,ds)}
-    }
-    const la=E*(.6+pulse*.4);
-    if(s.k==='ig')for(let b=0;b<B;b++){const q=socMix(s.pal,b/B+s.ph*.05);hx.fillStyle=`rgba(${q[0]},${q[1]},${q[2]},${la})`;hx.fill(P[b])}
-    else{hx.fillStyle=`rgba(37,244,238,${la*(.5+pulse*.5)})`;hx.fill(P[0]);hx.fillStyle=`rgba(254,44,85,${la*(1-pulse*.5)})`;hx.fill(P[1]);hx.fillStyle=`rgba(240,240,240,${la})`;hx.fill(P[2])}
+    // the logo, made of particles like the field: round dots that fly out of the core into the icon, wobble a little,
+    // and are strung together with thin network lines; colours flow through the palette
+    const E=s.open*s.open*(3-2*s.open),L=LOGO*(socHot===i?1.08:1)*E,R=(hw>768?2:1.6)*(1+band.bass*.6);
+    const B=s.k==='ig'?6:1,D=Array.from({length:B},()=>new Path2D()),XY=[];
+    for(const [u,v,w,r] of s.pts){
+      const jx=Math.cos(w+s.ph)*((1-E)*LOGO*.5+.9),jy=Math.sin(w*1.3+s.ph)*((1-E)*LOGO*.5+.9);
+      const X=s.x+(u-.5)*L+jx,Y=s.y+(v-.5)*L+jy,rr=r*R*Math.max(.35,E);XY.push(X,Y);
+      const b=s.k==='ig'?Math.min(B-1,(((u+(1-v))/2+s.ph*.08)%1+1)%1*B|0):0;
+      D[b].moveTo(X+rr,Y);D[b].arc(X,Y,rr,0,6.283)}
+    const ln=new Path2D();for(const [p,q] of s.pts.links){ln.moveTo(XY[p*2],XY[p*2+1]);ln.lineTo(XY[q*2],XY[q*2+1])}
+    const la=E*(.78+pulse*.22),lc=socMix(s.pal,s.ph*.16);
+    hx.lineWidth=1;hx.strokeStyle=`rgba(${lc[0]},${lc[1]},${lc[2]},${la*.6})`;hx.stroke(ln);
+    if(s.k==='ig')for(let b=0;b<B;b++){const q=socMix(s.pal,b/B+s.ph*.05);hx.fillStyle=`rgba(${q[0]},${q[1]},${q[2]},${la})`;hx.fill(D[b])}
+    else{const sh=1.5+band.bass*3;hx.save();hx.translate(-sh,0);hx.fillStyle=`rgba(37,244,238,${la*(.45+pulse*.5)})`;hx.fill(D[0]);
+      hx.translate(sh*2,0);hx.fillStyle=`rgba(254,44,85,${la*(.95-pulse*.5)})`;hx.fill(D[0]);hx.restore();
+      hx.fillStyle=`rgba(240,240,240,${la})`;hx.fill(D[0])}
   })
 }
 function socHit(x,y){const L=SOC_LOGO()*.62;for(let i=0;i<SOC.length;i++){const s=SOC[i];if(s.open>.6&&Math.abs(x-s.x)<L&&Math.abs(y-s.y)<L)return i}return -1}
