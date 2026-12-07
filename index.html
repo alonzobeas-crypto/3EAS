@@ -7754,7 +7754,9 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   // and the separate SIGNAL GLITCH canvas below) arms on the same first
   // real gesture the jukebox itself waits for.
   // shake, matrix rain, hacked screen and the eye / face reveal run on the FX clock (one big glitch a minute)
-  fxClock.add('shake',siteGlitch);fxClock.add('rain',()=>runMatrixRain());fxClock.add('hacked',hackedScreenGlitch);
+  fxClock.add('shake',siteGlitch);fxClock.add('hacked',hackedScreenGlitch);
+  // MATRIX RAIN: off the clock, random like the thunder (first fall 15-60s after load, then every 25-75s; skipped if another big effect holds the bus)
+  (function rainLoop(first){setTimeout(()=>{if(!document.hidden)runMatrixRain();rainLoop()},first?15000+Math.random()*45000:25000+Math.random()*50000)})(true);
   fxClock.add('eye',()=>{if(window.fxClaim&&!fxClaim('eye',22500))return;showEyeSigil()});   // the face now runs as a particle film ('face')
   function armAutoGlitches(){
     // A scroll event can fire on load with no real interaction behind it
