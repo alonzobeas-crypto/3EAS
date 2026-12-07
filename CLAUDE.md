@@ -57,7 +57,7 @@ are pronounced in Latin American Spanish (espeak es-419) within the same voice; 
 Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-made take can replace the MP3.
 
 ## Performance (big effects)
-- The full-screen effects (visions, glyph signal, Marcos signal, ghost film, voice film 1 + 2, synth film, LA film, Barranca clipping, terminal takeover, Babel, site shake, matrix rain, hacked screen, eye/face reveal)
+- The full-screen effects (visions, glyph signal, Marcos signal, ghost film, voice film 1 + 2, synth film, LA film, Barranca clipping, face film, terminal takeover, Babel, site shake, matrix rain, hacked screen, eye reveal)
   take turns through the FX bus: call `fxClaim(name, ms)` before starting (false = something else is up: skip or retry)
   and `fxRelease(name)` when done. A new big effect must do the same.
 - Timing rule (applies to every glitch, now and future): the site stands idle for the first minute after load
