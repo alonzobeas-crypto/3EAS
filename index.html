@@ -3659,6 +3659,8 @@ function particleFilm(O){
     // O.color (the face): each dot takes the film's own colour (sepia / bronze / gold), quantised into a
     // few hundred buckets so a frame still fills one Path2D per colour, not one fillStyle per dot
     const COLOR=!!O.color;
+    // O.fade (the hawk): no fly-in from the sides; each dot surfaces on its own beat, like stars coming out, and sinks back the same way
+    const FADE=!!O.fade;
     const SOFT=O.soft||0,READ=!!O.read,cell=READ?(O.draw?(LOW?2:2.6):Math.max(LOW?3.2:3,Math.min(W,H)/(LOW?125:220))):Math.max(LOW?6:5,Math.min(W,H)/(LOW?70:125))*(1+SOFT*.35),cols=Math.ceil(W/cell),rows=Math.ceil(H/cell);
     const sc=Math.max(cols/vw,rows/vh),sw=cols/sc,sh=rows/sc,sx=(vw-sw)/2,sy=(vh-sh)/2;
     const cx0=vw*.045,cy0=vh*.035,cw=vw*.915,ch=vh*.94;   // trim the scan's white border
@@ -3671,6 +3673,7 @@ function particleFilm(O){
     // and edges and objects (the mic, face, hands) stand out
     const bw=Math.max(2,Math.ceil(cols/9)),bh=Math.max(2,Math.ceil(rows/9)),ob=document.createElement('canvas');ob.width=bw;ob.height=bh;const obc=ob.getContext('2d',{willReadFrequently:true});
     for(let i=0;i<N;i++){const a=Math.random()*6.283,r=Math.max(W,H)*(.1+Math.random()*.35);jx[i]=Math.cos(a)*r;jy[i]=Math.sin(a)*r}
+    const dIn=FADE?new Float32Array(N).map(()=>.3+Math.random()*2.6):null,dOut=FADE?new Float32Array(N).map(()=>.3+Math.random()*2.6):null;
     const COL=['rgba(255,248,226,','rgba(236,216,160,','rgba(210,190,132,','rgba(160,140,88,'];
     v.loop=true;   // the clip loops for the whole run
     const T0=performance.now();
@@ -3678,7 +3681,7 @@ function particleFilm(O){
     if(READ)document.documentElement.classList.add('film-read');   // ...and the 3EAS logo too, off the headline
     fxClaim(O.name,DUR+600);
     if(O.onStart)try{O.onStart(DUR)}catch(e){}
-    let lo=.05,hi=.4,tearY=-1,tearUntil=0,split=0,splitUntil=0;
+    let fr=null,hk=null,lo=.05,hi=.4,tearY=-1,tearUntil=0,split=0,splitUntil=0;
     // RANDOM EDITS: the film keeps getting re-cut while it plays (jump cuts to random points, speed
     // ramps, mirror flips) so it never runs the same way twice
     let nextEdit=T0+3000+Math.random()*2000,flip=false;
@@ -3709,10 +3712,25 @@ function particleFilm(O){
         if(art>0){oc.globalAlpha=art;O.draw(oc,cols*.03,fT,cols*.94,rows-fT-fB,cell,now)}
         oc.globalAlpha=1}
       else if(O.fit){oc.fillStyle='#000';oc.fillRect(0,0,cols,rows);   // O.fit: whole frame fits between nav and player (no crop)
-        const s=Math.min(cols*.98/vw,(rows-fT-fB)/vh),w=vw*s,h=vh*s;oc.drawImage(v,(cols-w)/2,fT+(rows-fT-fB-h)/2,w,h)}
+        const s=Math.min(cols*.98/vw,(rows-fT-fB)/vh),w=vw*s,h=vh*s;oc.drawImage(v,(cols-w)/2,fT+(rows-fT-fB-h)/2,w,h);fr=[Math.ceil((cols-w)/2),Math.ceil(fT+(rows-fT-fB-h)/2),Math.floor(w)-1,Math.floor(h)-1]}
       else oc.drawImage(v,sx,sy,sw,sh,0,0,cols,rows);
       const px=oc.getImageData(0,0,cols,rows).data;
-      if(O.hp){obc.drawImage(v,sx,sy,sw,sh,0,0,bw,bh);const bp=obc.getImageData(0,0,bw,bh).data;
+      if(O.hp&&fr){const [x0,y0,w0,h0]=fr,K=3,w3=w0*K,h3=h0*K;
+        // fit + hp (the hawk): fine detail only. The frame is read at 3x the dot grid, a soft copy (shrunk 5x and
+        // stretched back) is subtracted, and the difference is pooled per dot and smoothed over its neighbours:
+        // the sharp bird lights up, the out-of-focus sky and treeline drop out, the frame edge never shows
+        if(!hk){const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d',{willReadFrequently:true})]};
+          hk={hi:mk(w3,h3),lo:mk(Math.max(2,Math.ceil(w3/5)),Math.max(2,Math.ceil(h3/5))),up:mk(w3,h3),E:new Float32Array(w0*h0),F:new Float32Array(w0*h0)}}
+        const [hc,hx]=hk.hi,[lc,lx]=hk.lo,[,ux]=hk.up,E=hk.E,F=hk.F;
+        hx.drawImage(v,0,0,w3,h3);lx.drawImage(hc,0,0,lc.width,lc.height);ux.drawImage(lc,0,0,w3,h3);
+        const a=hx.getImageData(0,0,w3,h3).data,bl=ux.getImageData(0,0,w3,h3).data;E.fill(0);
+        for(let y=0;y<h3;y++){const ro=(y/K|0)*w0;for(let x=0;x<w3;x++){const j=(y*w3+x)*4+1;E[ro+(x/K|0)]+=Math.abs(a[j]-bl[j])}}
+        for(let y=0;y<h0;y++)for(let x=0;x<w0;x++){let sm=0,n=0;
+          for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=h0)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=w0)continue;sm+=E[yy*w0+xx];n++}}
+          F[y*w0+x]=sm/n}
+        L.fill(0);const nrm=4/(255*K*K);
+        for(let y=0;y<h0;y++)for(let x=0;x<w0;x++)L[(y0+y)*cols+x0+x]=F[y*w0+x]*nrm}
+      else if(O.hp){obc.drawImage(o,0,0,cols,rows,0,0,bw,bh);const bp=obc.getImageData(0,0,bw,bh).data;
         for(let y=0;y<rows;y++){const by=Math.min(bh-1,y*bh/rows|0);for(let x=0;x<cols;x++){const i=y*cols+x,l=px[i*4]/255,g=bp[(by*bw+Math.min(bw-1,x*bw/cols|0))*4]/255;
           L[i]=Math.max(0,l-g)*2.2+l*.55-g*.35}}}
       else for(let i=0;i<N;i++)L[i]=px[i*4]/255;
@@ -3730,8 +3748,9 @@ function particleFilm(O){
         for(let x=0;x<cols;x++){const i=y*cols+x,b=(L[i]-lo)/span;
           if(b<.12)continue;
           if(SOFT&&Math.random()<SOFT*.22)continue;
-          const k=b>.72?0:b>.48?1:b>.28?2:3,s=cell*(.42+.62*Math.min(1,b));   // bigger, brighter dots
-          const m=(1-inK)+outK;   // 1 = scattered, 0 = on the film
+          const k=b>.72?0:b>.48?1:b>.28?2:3;let s=cell*(.42+.62*Math.min(1,b));   // bigger, brighter dots
+          const m=FADE?0:(1-inK)+outK;   // 1 = scattered, 0 = on the film
+          if(FADE){const a=Math.min(1,(t-dIn[i])/1.1,(end-t-dOut[i])/1.1);if(a<=0)continue;s*=a}
           const gx=flip?cols-1-x:x;
           let X=gx*cell+cell/2+tx+jx[i]*m,Y=y*cell+cell/2+jy[i]*m;
           if(SOFT){X+=(Math.random()-.5)*cell*SOFT*.9;Y+=(Math.random()-.5)*cell*SOFT*.9}
@@ -3765,6 +3784,7 @@ particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips
 particleFilm({id:'voiceCanvas2',name:'voice2',hook:'voice2Glitch',param:'mic2',clips:['uploads/mic-take-2.mp4'],soft:.75,dur:30,every:[420,180],first:[520,60]});   // mic take 2, every 7-10 min (first runs staggered)
 particleFilm({id:'synthCanvas',name:'synth',hook:'synthGlitch',param:'synth',clips:['uploads/synth-lights.mp4'],rot:true,fit:true,dur:30,every:[240,120],first:[330,60]});   // the user's synth + sequencer lights, every 4-6 min
 particleFilm({id:'faceCanvas',name:'face',hook:'faceGlitch',param:'face',clips:['uploads/hero-overlay.mp4'],color:true,dur:20});   // the headdress face, in the film's own colours
+particleFilm({id:'hawkCanvas',name:'hawk',hook:'hawkGlitch',param:'hawk',clips:['uploads/hawk.mp4'],soft:.75,hp:true,fit:true,fade:true,dur:30});   // the hawk: upright on every screen, edges only (the soft sky / trees drop out), fades in out of the sky
 particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads/la-skyline.mp4'],dur:30,every:[240,120],first:[410,60]});   // the user's LA skyline (a still brought alive: night-inverted, slow push-in, drift, grain), every 4-6 min
 // BARRANCA CLUB: the clipping about the user's grandfather. The clipping itself (inverted: ink lit, paper dark) plays as gold
 // particles, full strength; a recovered-file tag with the 1984 date sits on top, every letter glitching the whole time.
