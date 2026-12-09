@@ -77,6 +77,13 @@ Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-m
 - While the takeover is up the page under it is `visibility:hidden` (`html.tui-gone`) and its videos are paused.
 - Measure before/after with old and new served side by side (A/B in one browser session); single runs are noisy.
 
+## Ask particle (talking face)
+A third social particle (`SOC` entry `ask`, red/bone) opens an ASK ME ANYTHING box on hover/tap (`#askBox`, `askUI` script at the end
+of `index.html`). A question brings up 3EAS's face in particles (`#askFace`) that types the answer with a moving mouth and Max Headroom
+stutters. Face = `uploads/face-standin.jpg` (two 240x280 frames stacked: mouth shut, mouth open); swap the file to change the face.
+Answers come from the A.I. BABY Worker via `window.aibAsk`; with no Worker it answers with an `OFFAIR` line. It's user-started, so it
+takes the FX bus outright. Test: `?ask=your+question`.
+
 ## Locked client previews
 `carnivision/` is a password-locked client preview at 3eascortex.com/carnivision/. Its HTML is AES-encrypted by
 `scripts/lock-page.mjs` because this repo is public. Never commit a client's readable source or the password here;

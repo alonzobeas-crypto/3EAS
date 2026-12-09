@@ -2124,11 +2124,14 @@ function drawHP(){
 // ═══ SOCIAL SIGNALS: two extra particles in the field, one breathing Instagram's colours, one TikTok's: a slow colour
 // pulse, drift a little quicker with the jukebox. Hover a particle: it stops and its logo pops up, made of particles
 // (click it for the profile). On touch: tap the particle to pop the logo, tap the logo to open the profile.
+// A third one, red/bone, is the ASK particle: hover (or tap) it and an ASK ME ANYTHING box comes out (askUI).
 const SOC=[
   {k:'ig',url:'https://instagram.com/3eascortex',pal:[[254,218,117],[250,126,30],[214,41,118],[150,47,191],[79,91,213]]},
-  {k:'tt',url:'https://www.tiktok.com/@3eascortex',pal:[[37,244,238],[254,44,85]]}
+  {k:'tt',url:'https://www.tiktok.com/@3eascortex',pal:[[37,244,238],[254,44,85]]},
+  {k:'ask',pal:[[255,58,40],[242,234,208],[200,20,60]]}   // ASK ME ANYTHING: hover it, a box comes out; type, and the face answers (askUI, end of page)
 ];
 function socPts(k){   // the nav icons rasterised once; every other lit pixel becomes a dot (0..1 coords)
+  if(k==='ask'){const P=[];P.links=[];return P}   // no logo: the ask particle opens a box instead
   const n=40,o=document.createElement('canvas');o.width=o.height=n;const c=o.getContext('2d',{willReadFrequently:true});
   c.scale(n/24,n/24);c.lineWidth=2.2;c.lineCap=c.lineJoin='round';c.strokeStyle=c.fillStyle='#fff';
   if(k==='ig'){c.stroke(new Path2D('M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z'));c.beginPath();c.arc(12,12,4.5,0,7);c.stroke();c.beginPath();c.arc(17.4,6.6,1.5,0,7);c.fill()}
@@ -2139,22 +2142,22 @@ function socPts(k){   // the nav icons rasterised once; every other lit pixel be
   for(const q of C)if(P.every(p=>Math.hypot(p[0]-q[0],p[1]-q[1])>.068))P.push([q[0],q[1],Math.random()*6.28,.55+Math.random()*.75]);   // spaced, like the field
   P.links=[];for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])<.13)P.links.push([i,j]);
   return P}
-SOC.forEach((s,i)=>{s.x=hw*(i?.8:.2);s.y=hh*(.25+Math.random()*.35);s.vx=0;s.vy=0;s.wa=Math.random()*6.28;s.ph=Math.random()*6;s.open=1;s.pts=socPts(s.k)});
+SOC.forEach((s,i)=>{s.x=hw*[.2,.8,.62][i];s.y=hh*(.25+Math.random()*.35);s.vx=0;s.vy=0;s.wa=Math.random()*6.28;s.ph=Math.random()*6;s.open=1;s.pts=socPts(s.k)});
 function socMix(pal,t){t=((t%1)+1)%1*pal.length;const i=t|0,f=t-i,a=pal[i],b=pal[(i+1)%pal.length];return [a[0]+(b[0]-a[0])*f|0,a[1]+(b[1]-a[1])*f|0,a[2]+(b[2]-a[2])*f|0]}
 const SOC_LOGO=()=>hw>768?54:48;
 let socHot=-1;
 function drawSoc(band){
   const lv=band.level,st=heroStep,LOGO=SOC_LOGO(),now=performance.now();
   SOC.forEach((s,i)=>{
-    const want=socHot===i||now<(s.tapUntil||0);
+    const want=socHot===i||now<(s.tapUntil||0)||(s.k==='ask'&&window.askUI&&askUI.hold());
     s.open+=((want?1:0)-s.open)*(want?.14:.07)*st;            // hover (or a tap) pops the logo
     if(want){s.vx*=.6;s.vy*=.6}                                 // ...and the particle stops
     s.ph+=(.0035+lv*.01+band.bass*.006)*st;                    // a slow breathe; only a touch quicker with the music
     const roam=1-Math.min(1,s.open*1.6);
     s.wa+=(Math.random()-.5)*.3;const kick=(.006+band.bass*.06+lv*.03)*roam;
     s.vx+=Math.cos(s.wa)*kick;s.vy+=Math.sin(s.wa)*kick;
-    const o=SOC[1-i],dx=s.x-o.x,dy=s.y-o.y,dd=Math.hypot(dx,dy)||1;   // keep the two apart
-    if(dd<LOGO*2.2){s.vx+=dx/dd*.05;s.vy+=dy/dd*.05}
+    for(const o of SOC){if(o===s)continue;const dx=s.x-o.x,dy=s.y-o.y,dd=Math.hypot(dx,dy)||1;   // keep them apart
+      if(dd<LOGO*2.2){s.vx+=dx/dd*.05;s.vy+=dy/dd*.05}}
     s.vx*=.97;s.vy*=.97;const cap=.35+lv*3.4,sp=Math.hypot(s.vx,s.vy);if(sp>cap){s.vx*=cap/sp;s.vy*=cap/sp}
     s.x+=s.vx*st*(.15+roam*.85);s.y+=s.vy*st*(.15+roam*.85);
     const mg=LOGO*.75,top=hh*.14,bot=hh*.68;
@@ -2167,6 +2170,7 @@ function drawSoc(band){
     g.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${a*.5})`);g.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);
     hx.fillStyle=g;hx.beginPath();hx.arc(s.x,s.y,glowR,0,6.283);hx.fill();
     hx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${Math.min(1,a+.2)})`;hx.beginPath();hx.arc(s.x,s.y,core,0,6.283);hx.fill();
+    if(s.k==='ask'){if(window.askUI)askUI.place(s.x,s.y,s.open);return}   // its box is HTML (it holds a text field)
     if(s.open<.03)return;
     // the logo, made of particles like the field: round dots that fly out of the core into the icon, wobble a little,
     // and are strung together with thin network lines; colours flow through the palette
@@ -2200,6 +2204,7 @@ document.addEventListener('pointerdown',e=>{socDown=socSkip(e.target)?null:{x:e.
 document.addEventListener('pointerup',e=>{const d=socDown;socDown=null;if(!d||socSkip(e.target))return;
   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||performance.now()-d.t>600)return;
   const h=socHit(d.x,d.y);if(h<0)return;socFired=performance.now();
+  if(SOC[h].k==='ask'){if(window.askUI)askUI.open();return}   // the ask particle: open its box and put the cursor in it
   if(e.pointerType!=='mouse'&&SOC[h].open<.5){SOC[h].tapUntil=socFired+5000;return}   // touch: first tap pops the logo
   window.open(SOC[h].url,'_blank','noopener')},{capture:true});
 document.addEventListener('click',e=>{if(performance.now()-socFired<800){e.preventDefault();e.stopPropagation()}},{capture:true});   // swallow the click that follows
@@ -9992,6 +9997,16 @@ window.parent.postMessage({type:'__edit_mode_available'},'*');
     sx.fillStyle=g;sx.fillRect(beam-W*.08,0,W*.08,H);
   }
 
+  // Bridge for the ASK particle's face (askUI, end of page): same carrier, its own short memory.
+  // Runs the reply's actions (scene jumps, tracks) like the panel does. Absent while the Worker isn't set.
+  window.aibAsk=async function(messages){
+    const res=await fetch(ENDPOINT+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:messages.slice(-MAX_HISTORY)})});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw apiErr(res,data);
+    aibRunActions(data.actions);
+    return String(data.text||'');
+  };
+
   // Occasional nudge on the closed trigger so it reads as a live signal.
   setInterval(()=>{if(!panel.classList.contains('open')&&Math.random()<.35){trig.classList.remove('aib-nudge');void trig.offsetWidth;trig.classList.add('aib-nudge')}},6000);
 })();
@@ -10046,6 +10061,186 @@ window.parent.postMessage({type:'__edit_mode_available'},'*');
   const nav=document.getElementById('topnav');if(!nav)return;
   [['a[title="Instagram"]','ig'],['a[title="TikTok"]','tt']].forEach(([sel,k])=>{const a=nav.querySelector(sel);if(!a)return;
     a.addEventListener('mouseenter',()=>enter(a,k));a.addEventListener('mouseleave',leave)});
+})();
+</script>
+<!-- ═══ ASK ME ANYTHING: the red/bone particle in the field (SOC 'ask'). Hover or tap it and a small box comes out. Type a question:
+     3EAS's face comes up out of the static, made of particles, and answers (the text types out under it, the mouth moves with
+     the letters, Max Headroom stutters). Face = uploads/face-standin.jpg: two frames stacked (mouth shut / mouth open), a stand-in
+     cut from mic take 2 until a front-facing clip exists. Answers come from the A.I. BABY Worker (window.aibAsk); while no Worker
+     is set it answers with one of the OFFAIR lines. User-started, so it takes the FX bus outright for as long as it's up. ═══ -->
+<style>
+#askBox{position:fixed;left:0;top:0;z-index:950;width:260px;padding:9px 10px 10px;background:rgba(0,0,0,.88);border:1px solid rgba(255,58,40,.55);
+  font-family:var(--mono);color:var(--fg);opacity:0;pointer-events:none;transition:opacity .18s steps(3,end)}
+#askBox.on{opacity:1;pointer-events:auto}
+#askBox .ask-h{font-size:11px;letter-spacing:3px;white-space:nowrap;color:#ff3a28;margin-bottom:7px;display:flex;justify-content:space-between}
+#askBox .ask-h i{font-style:normal;color:var(--dim2);letter-spacing:2px}
+#askBox form{display:flex;gap:6px}
+#askBox input{flex:1;min-width:0;background:transparent;border:none;border-bottom:1px solid var(--border-mid);border-radius:0;color:var(--hot);font:16px var(--mono);letter-spacing:1px;padding:4px 0;outline:none;caret-color:#ff3a28}
+#askBox input:focus{border-bottom-color:#ff3a28}
+#askBox button{background:none;border:1px solid var(--border-mid);color:var(--dim2);font:11px var(--mono);letter-spacing:2px;padding:0 8px}
+#askBox button:hover{color:#ff3a28;border-color:#ff3a28}
+#askFace{position:fixed;inset:0;z-index:8800;pointer-events:none;opacity:0;transition:opacity .35s ease}
+#askFace.on{opacity:1;pointer-events:auto}
+#askFace canvas{position:absolute;inset:0;width:100%;height:100%}
+#askCap{position:absolute;left:50%;top:70%;transform:translateX(-50%);width:min(640px,calc(100vw - 32px));text-align:center;font:clamp(14px,1.6vw,18px)/1.5 var(--mono);
+  letter-spacing:1px;color:var(--hot);text-shadow:-1px 0 rgba(255,40,60,.55),1px 0 rgba(37,220,238,.45);max-height:28vh;overflow:hidden}
+#askCap .q{display:block;font-size:11px;letter-spacing:3px;color:var(--dim2);margin-bottom:8px;text-transform:uppercase;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#askCap .k{display:inline-block;width:.55em;height:1em;background:#ff3a28;vertical-align:-2px;animation:askK .7s steps(1) infinite}
+@keyframes askK{50%{opacity:0}}
+#askX{position:absolute;top:70px;right:18px;background:none;border:1px solid var(--border-mid);color:var(--dim2);font:12px var(--mono);letter-spacing:2px;padding:5px 9px}
+#askX:hover{color:#ff3a28;border-color:#ff3a28}
+</style>
+<div id="askBox" role="dialog" aria-label="Ask 3EAS"><div class="ask-h">ASK ME ANYTHING<i>// 3EAS</i></div>
+  <form autocomplete="off"><input type="text" maxlength="300" spellcheck="false" enterkeyhint="send" aria-label="Your question"><button type="submit">TX</button></form></div>
+<div id="askFace" aria-live="polite"><canvas></canvas><div id="askCap"></div><button id="askX" type="button" aria-label="Close">✕</button></div>
+<script>
+(function(){
+  const box=document.getElementById('askBox'),form=box.querySelector('form'),inp=box.querySelector('input'),
+        wrap=document.getElementById('askFace'),cv=wrap.querySelector('canvas'),cx=cv.getContext('2d'),
+        cap=document.getElementById('askCap'),xb=document.getElementById('askX');
+  const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,FINE=matchMedia('(pointer:fine)').matches;
+  const OFFAIR=[
+    "The tower's still dark. I'm wiring the transmitter in the basement. Ask me again when the red light's on.",
+    "You caught me between frequencies. The carrier isn't broadcasting yet. Keep the dial right here.",
+    "Static on my end. The line opens soon. Until then, let the music talk for me."];
+  const hist=[];
+  let over=false,pinned=0,shown=false,busy=false,bh=70;
+
+  // ── THE BOX ──────────────────────────────────────────────────────────────
+  box.addEventListener('pointerenter',()=>{over=true});box.addEventListener('pointerleave',()=>{over=false});
+  ['keydown','keyup','keypress'].forEach(t=>box.addEventListener(t,e=>{   // typing here must not drive the site's scene keys
+    if(e.key==='Escape'&&t==='keydown'){inp.value='';inp.blur();pinned=0;over=false}
+    e.stopPropagation()}));
+  inp.addEventListener('pointerdown',()=>{pinned=performance.now()+20000});
+  // hold = keep the particle still and the box out: mouse on the box, just tapped open, or a question half typed
+  function hold(){return !busy&&(over||performance.now()<pinned||inp.value.trim()!=='')}
+  function place(x,y,open,hot){   // called every frame by the field (drawSoc) with the ask particle's spot
+    const now=performance.now();if(hot)pinned=Math.max(pinned,now+700);   // a short grace to cross from the particle to the box
+    const on=open>.45&&!busy;
+    if(on!==shown){shown=on;box.classList.toggle('on',on);
+      if(on){bh=box.offsetHeight||70;if(!img.src)img.src='uploads/face-standin.jpg';if(FINE)inp.focus({preventScroll:true})}
+      else if(document.activeElement===inp)inp.blur()}
+    if(!on)return;
+    const W=innerWidth;let L=x+18,T=y-bh/2;if(L+260>W-10)L=x-18-260;
+    L=Math.max(10,Math.min(W-270,L));T=Math.max(62,Math.min(innerHeight-bh-90,T));
+    box.style.transform='translate('+(L|0)+'px,'+(T|0)+'px)';
+  }
+  let refocus=0;
+  function open(){pinned=refocus=performance.now()+20000;inp.focus({preventScroll:true});refocus=performance.now()}   // a tap on the particle (inside the gesture, so phones raise the keyboard)
+  // a touch tap's compat mousedown lands on the page and takes the focus back; put it in the field again on the click that follows
+  addEventListener('click',()=>{if(performance.now()-refocus<800&&document.activeElement!==inp)inp.focus({preventScroll:true})},true);
+  form.addEventListener('submit',e=>{e.preventDefault();const q=inp.value.trim();if(!q||busy)return;
+    inp.value='';inp.blur();over=false;pinned=0;run(q)});
+  window.askUI={hold,place,open};
+
+  // ── THE FACE ─────────────────────────────────────────────────────────────
+  // The stand-in image is read once into two brightness grids (mouth shut, mouth open); each frame blends them by the
+  // mouth level, so nothing is read back from a canvas while it runs.
+  const GW=84,GH=98,MY=.56;   // grid, and the mouth line (fraction of the face height): rows below it drop with the jaw
+  let F=null;const img=new Image();img.decoding='async';
+  function prep(){
+    if(F)return F;if(!img.complete||!img.naturalWidth)return null;
+    const o=document.createElement('canvas');o.width=GW;o.height=GH*2;const c=o.getContext('2d',{willReadFrequently:true});
+    c.drawImage(img,0,0,GW,GH*2);const d=c.getImageData(0,0,GW,GH*2).data,N=GW*GH;
+    const A=new Float32Array(N),B=new Float32Array(N);let mx=.01;
+    for(let k=0;k<N;k++){const i=k*4,j=(k+N)*4;A[k]=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255;B[k]=(d[j]*.3+d[j+1]*.59+d[j+2]*.11)/255;mx=Math.max(mx,A[k],B[k])}
+    for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){   // stretch, then feather it into the dark
+      const k=y*GW+x,dx=(x/GW-.5)/.52,dy=(y/GH-.46)/.56,e=Math.max(0,Math.min(1,(1-Math.hypot(dx,dy))/.32));   // an oval vignette: no square edges
+      A[k]=Math.pow(A[k]/mx,.85)*e;B[k]=Math.pow(B[k]/mx,.85)*e}
+    const sx=new Float32Array(N),sy=new Float32Array(N),ph=new Float32Array(N),dl=new Float32Array(N);
+    for(let k=0;k<N;k++){const a=Math.random()*6.283,r=.6+Math.random()*.8;sx[k]=Math.cos(a)*r;sy[k]=Math.sin(a)*r;ph[k]=Math.random()*6.283;dl[k]=Math.random()*.45}
+    return F={A,B,sx,sy,ph,dl}}
+  const COLS=[[150,132,96],[184,168,120],[203,187,136],[226,214,178],[242,234,208],[255,250,238]];
+  let capT=null,raf=0,ph='',pt=0,t0=0,text='',shown_='',idx=0,nextCh=0,holdUntil=0,m=0,gl=null,nextGl=0,req=0;
+  function size(){const d=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);return d}
+  let dpr=1;
+  function setPh(p){ph=p;pt=performance.now()}
+  function frame(now){
+    raf=requestAnimationFrame(frame);
+    const W=cv.width,H=cv.height,f=prep(),el=(now-pt)/1000;
+    cx.clearRect(0,0,W,H);
+    // the dark behind it
+    const bgA=ph==='out'?Math.max(0,.93*(1-el/.9)):Math.min(.93,(now-t0)/500*.93);
+    cx.fillStyle='rgba(0,0,0,'+bgA.toFixed(3)+')';cx.fillRect(0,0,W,H);
+    if(!f)return;
+    // ── text + mouth
+    if(ph==='in'&&el>(RM?.1:1.1))setPh(text?'talk':'wait');
+    if(ph==='wait'&&text)setPh('talk');
+    let mt=0;
+    if(ph==='talk'){
+      if(now>=nextCh&&idx<text.length){
+        const ch=text[idx++];shown_+=ch;
+        if(!RM&&/[a-z]/i.test(ch)&&!/[A-Za-z']/.test(shown_[shown_.length-2]||' ')&&Math.random()<.09){   // Max Headroom: a word catches on its first letter (w-w-word)
+          shown_+='-'+ch+'-'+ch;const y0=.2+Math.random()*.5;gl={until:now+260,dx:(Math.random()-.5)*.12,y0,y1:y0+.15,sc:1.04,ch:1}}
+        nextCh=now+(/[.,!?;:]/.test(ch)?190:/\s/.test(ch)?60:38)+Math.random()*18;
+        capT.textContent=shown_;
+      }
+      const ch=text[idx-1]||' ';mt=now<nextCh+40&&idx<=text.length?(/[aeiouy]/i.test(ch)?.85+Math.random()*.15:/[a-z]/i.test(ch)?.35+Math.random()*.25:0):0;
+      if(idx>=text.length){mt=0;if(!holdUntil){holdUntil=now+Math.max(3500,text.length*28);cap.querySelector('.k').style.display='none'}else if(now>holdUntil)setPh('out')}
+    }else if(ph==='wait')mt=Math.random()<.02?.3:0;
+    if(!(gl&&gl.frz&&now<gl.until))m+=(mt-m)*.38;
+    if(ph==='out'&&el>.9){close();return}
+    // ── glitches: slice shifts, jumps, freezes, chroma
+    if(!RM&&(ph==='talk'||ph==='wait')&&now>nextGl){
+      const r=Math.random();
+      gl=r<.45?{until:now+90+Math.random()*140,dx:(Math.random()-.5)*.18,y0:Math.random(),y1:0,ch:1}
+        :r<.75?{until:now+110+Math.random()*120,jx:(Math.random()-.5)*.06,jy:(Math.random()-.5)*.04,sc:1.02+Math.random()*.05,ch:1}
+        :{until:now+160+Math.random()*200,frz:1,ch:Math.random()<.5};
+      if(gl.y0!==undefined)gl.y1=Math.min(1,gl.y0+.05+Math.random()*.16);
+      nextGl=now+(ph==='talk'?350+Math.random()*1100:900+Math.random()*1800);
+    }
+    const G=gl&&now<gl.until?gl:null;
+    // ── layout
+    const phone=innerWidth<=768,top=(phone?70:66)*dpr;
+    let fh=Math.min(H*(phone?.46:.56),W*(phone?1.0:.5)/.857),fw=fh*.857;
+    const sc=G&&G.sc?G.sc:1;fh*=sc;fw*=sc;
+    const ox=(W-fw)/2+(G&&G.jx?G.jx*fw:0),oy=top+(G&&G.jy?G.jy*fh:0),cell=fw/GW;
+    cap.style.top=((top+fh/sc)/dpr+10)+'px';
+    // ── assemble (fly in from the static / scatter back out)
+    const fly=ph==='in'&&!RM?el/1.1:ph==='out'?1-el/.9:1,out=ph==='out';
+    const P=COLS.map(()=>new Path2D()),N=GW*GH,t=now/1000,R=W*.6;
+    for(let k=0;k<N;k++){
+      let b=f.A[k]*(1-m)+f.B[k]*m;if(b<.09)continue;
+      const x=k%GW,y=(k/GW)|0,yf=y/GH;
+      let X=ox+(x+.5)*cell,Y=oy+(y+.5)*cell;
+      if(yf>MY)Y+=m*cell*2.4*Math.min(1,(yf-MY)/.08);             // the jaw drops
+      if(G&&G.dx&&yf>=G.y0&&yf<=G.y1)X+=G.dx*fw;                    // a torn slice
+      X+=Math.sin(t*2.1+f.ph[k])*cell*.18;Y+=Math.cos(t*1.7+f.ph[k])*cell*.18;
+      let s=1;
+      if(fly<1){const q=Math.max(0,Math.min(1,(fly-f.dl[k])/(1-.45)));const e=out?q:q*q*(3-2*q);
+        const fx=W/2+f.sx[k]*R,fy=H/2+f.sy[k]*R;X=fx+(X-fx)*e;Y=fy+(Y-fy)*e;s=.4+.6*e;if(out)b*=e}
+      const lv=Math.min(5,b*6|0),rr=cell*(.16+.36*b)*s;
+      P[lv].moveTo(X+rr,Y);P[lv].arc(X,Y,rr,0,6.283)}
+    if(G&&G.ch){const d=(4+Math.random()*6)*dpr;
+      cx.save();cx.globalCompositeOperation='lighter';
+      cx.translate(-d,0);cx.fillStyle='rgba(255,40,60,.35)';for(let i=2;i<6;i++)cx.fill(P[i]);
+      cx.translate(2*d,0);cx.fillStyle='rgba(37,220,238,.3)';for(let i=2;i<6;i++)cx.fill(P[i]);cx.restore()}
+    for(let i=0;i<6;i++){const c=COLS[i];cx.fillStyle='rgba('+c[0]+','+c[1]+','+c[2]+','+(.55+i*.09).toFixed(2)+')';cx.fill(P[i])}
+    // a slow roll bar down the face
+    const ry=oy+((t*.35)%1.3-.15)*fh;cx.fillStyle='rgba(242,234,208,.05)';cx.fillRect(ox,ry,fw,fh*.06);
+  }
+  function close(){
+    cancelAnimationFrame(raf);raf=0;wrap.classList.remove('on');cap.textContent='';ph='';busy=false;
+    document.removeEventListener('keydown',esc,true);if(window.fxRelease)fxRelease('askface')}
+  function esc(e){if(e.key==='Escape'&&busy){e.stopPropagation();if(ph!=='out')setPh('out')}}
+  function end(){if(busy&&ph!=='out')setPh('out')}
+  xb.addEventListener('click',e=>{e.stopPropagation();end()});
+  wrap.addEventListener('pointerdown',e=>{if(e.target!==xb&&ph==='talk'&&idx>=text.length)end()});   // once it's done talking, a tap anywhere sends it off
+  function run(q){
+    if(busy)return;busy=true;
+    if(!img.src)img.src='uploads/face-standin.jpg';
+    window.__fx={name:'askface',until:performance.now()+120000};   // user-started: it takes the bus outright
+    dpr=size();t0=performance.now();setPh('in');text='';shown_='';idx=0;holdUntil=0;m=0;gl=null;nextGl=0;
+    cap.innerHTML='<span class="q"></span><span></span><span class="k"></span>';cap.firstChild.textContent='> '+q;capT=cap.children[1];
+    wrap.classList.add('on');document.addEventListener('keydown',esc,true);
+    if(!raf)raf=requestAnimationFrame(frame);
+    hist.push({role:'user',content:q});const my=++req;
+    const p=window.aibAsk?window.aibAsk(hist):new Promise(r=>setTimeout(()=>r(OFFAIR[Math.random()*OFFAIR.length|0]),900+Math.random()*700));
+    p.then(a=>{if(my!==req||!busy)return;a=a.trim()||'...';hist.push({role:'assistant',content:a});text=a},
+           e=>{if(my!==req||!busy)return;hist.pop();text=(e&&e.aibMsg)||'SIGNAL LOST. TRY ME AGAIN.'});
+  }
+  addEventListener('resize',()=>{if(raf)dpr=size()});
+  if(/[?&]ask=/.test(location.search))setTimeout(()=>run(decodeURIComponent((location.search.match(/[?&]ask=([^&]*)/)||[])[1]||'').replace(/\+/g,' ')||'who are you'),3000);
 })();
 </script>
 </body>
