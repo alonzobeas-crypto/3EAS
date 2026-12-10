@@ -128,6 +128,15 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:61;
 .lk .stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:400px;position:relative}
 .lk:nth-child(1) .stage{min-height:720px}
 .lk:only-child .stage{min-height:620px}
+/* photo look + the fit shot beside it */
+.lk.photo{grid-column:span 8;grid-row:auto;cursor:default;background:#262524}
+.lk.photo .side,.lk.photo .num{display:none}
+.lk.photo .stage{min-height:0;padding:52px 14px 14px;background:none}
+.lk .pair img.ph{display:block;width:100%;height:auto;filter:drop-shadow(0 20px 26px rgba(0,0,0,.6))}
+.lkm{grid-column:span 4;position:relative;margin:0;overflow:hidden;background:#0e0e0d}
+.lkm img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%} /* fills the card's height instead of setting it */
+.lkm figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:40px 18px 16px;background:linear-gradient(transparent,rgba(7,7,7,.88))}
+.lkm figcaption .lbl{color:var(--ink)}
 .lk:nth-child(4) .stage{min-height:520px}
 .lk svg.tee{width:min(78%,560px);height:auto;filter:drop-shadow(0 30px 36px rgba(0,0,0,.8));transition:opacity .45s,transform .6s cubic-bezier(.2,.7,.2,1)}
 .lk .back{position:absolute;opacity:0;transform:scale(.96)}
@@ -253,7 +262,7 @@ footer .big{width:94vw;aspect-ratio:3317/747;margin:24px auto -6vw;background:li
   /* lookbook: swipe carousel */
   .look{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .look::-webkit-scrollbar{display:none}
-  .lk,.lk:nth-child(n){flex:0 0 84vw;scroll-snap-align:center;grid-column:auto;grid-row:auto}
+  .lk,.lk:nth-child(n),.lkm{flex:0 0 84vw;scroll-snap-align:center;grid-column:auto;grid-row:auto}
   .lk .stage,.lk:nth-child(n) .stage{min-height:0;aspect-ratio:1/1.08}
   .lk svg.tee{width:96%}
   .lk .num{display:none}
@@ -316,7 +325,7 @@ footer .big{width:94vw;aspect-ratio:3317/747;margin:24px auto -6vw;background:li
 </div>
 
 <section class="sec" id="lookbook">
-  <div class="sh"><h2>Drop 001</h2><span class="lbl only-lg">Hover or tap to see the back</span><span class="lbl only-sm">Tap to see the back</span></div>
+  <div class="sh"><h2>Drop 001</h2><span class="lbl only-lg">Suciopath / Suciapath</span><span class="lbl only-sm">Swipe for the fit →</span></div>
   <div class="look" id="look"></div>
   <div class="dots only-sm" id="dots" aria-hidden="true"></div>
   <div class="ribbon" id="ribbon" aria-hidden="true"></div>
@@ -375,7 +384,10 @@ footer .big{width:94vw;aspect-ratio:3317/747;margin:24px auto -6vw;background:li
   // ---- DROP 001: edit here. status: "soon" | "live" | "gone"; add url when live ----
   var DROP=[
     // the logo tee, two versions in one box: Suciopath + Suciapath (front = the logo, back = Los Angeles)
-    {name:'Suciopath / Suciapath', variants:['Suciopath','Suciapath'], price:40, cw:'Black / bone ink', tee:'#141414', ink:'#ece7dc', front:'logoFront', back:'logoBack', status:'soon'}
+    {name:'Suciopath / Suciapath', variants:['Suciopath','Suciapath'], price:40, cw:'Black / bone ink', tee:'#141414', ink:'#ece7dc', front:'logoFront', back:'logoBack', status:'soon',
+     // product photos (site's black-and-grey treatment). The Suciapath shot is a mockup made from the Suciopath photo until the real one is shot.
+     photos:{Suciopath:'assets/shop/suciopath-tee.jpg', Suciapath:'assets/shop/suciapath-tee.jpg'},
+     fit:{src:'assets/shop/antiq-suciopath.jpg', who:'DJ Antiq', what:'Wearing Suciopath'}}
   ];
   var BODY='M95 40 L60 55 L18 95 L45 130 L72 112 L72 272 L228 272 L228 112 L255 130 L282 95 L240 55 L205 40 C195 62 175 72 150 72 C125 72 105 62 95 40Z';
   var BACKNECK='M95 40 C112 50 130 54 150 54 C170 54 188 50 205 40';
@@ -410,15 +422,19 @@ footer .big{width:94vw;aspect-ratio:3317/747;margin:24px auto -6vw;background:li
   look.innerHTML=DROP.map(function(d,i){
     var n=('0'+(i+1)).slice(-2);
     var cta=d.status==='live'&&d.url?'<a class="lbl" href="'+d.url+'" style="color:var(--ink)">Buy ↗</a>':'<span class="lbl"'+(d.status==='gone'?' style="color:var(--stain)"':'')+'>'+BADGE[d.status]+'</span>';
-    return '<article class="lk'+(d.variants?' pairlk':'')+'" tabindex="0"><div class="tag"><span class="lbl">Look '+n+'</span><span class="lbl side"></span></div>'+
-      '<div class="stage">'+(d.variants
+    return '<article class="lk'+(d.variants?' pairlk':'')+(d.photos?' photo':'')+'" tabindex="0"><div class="tag"><span class="lbl">Look '+n+'</span><span class="lbl side"></span></div>'+
+      '<div class="stage">'+(d.photos
+        ? '<div class="pair">'+d.variants.map(function(w){return '<div class="one"><img class="ph" loading="lazy" src="'+d.photos[w]+'" alt="'+w+' tee, black with bone ink"><span class="cap">'+w+'</span></div>';}).join('')+'</div>'
+        : d.variants
         ? '<div class="pair">'+d.variants.map(function(w,k){return '<div class="one">'+tee(d,i+'v'+k,'front',w)+tee(d,i+'v'+k,'back',w)+'<span class="cap">'+w+'</span></div>';}).join('')+'</div>'
         : tee(d,i,'front')+tee(d,i,'back'))+'</div><span class="num" aria-hidden="true">'+n+'</span>'+
       '<div class="meta"><div><div class="nm">'+d.name+'</div>'+
       '<div class="cw"><span class="sw" style="background:'+d.tee+'"></span><span class="mono">'+d.cw+'</span></div></div>'+
       '<div><div class="px">$'+d.price+'</div><div class="sz mono">S M L XL XXL</div><div style="text-align:right;margin-top:6px">'+cta+'</div></div></div></article>';
+  }).join('')+DROP.filter(function(d){return d.fit;}).map(function(d){ // editorial panel: the tee being worn
+    return '<figure class="lkm"><img loading="lazy" src="'+d.fit.src+'" alt="'+d.fit.who+' wearing the '+d.variants[0]+' tee"><figcaption><span class="lbl">'+d.fit.who+'</span><span class="lbl">'+d.fit.what+'</span></figcaption></figure>';
   }).join('');
-  Array.prototype.forEach.call(look.querySelectorAll('.lk'),function(el){
+  Array.prototype.forEach.call(look.querySelectorAll('.lk:not(.photo)'),function(el){
     function t(e){ if(e.target.closest('a'))return; el.classList.toggle('flip'); }
     el.addEventListener('click',t);
     el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();el.classList.toggle('flip');} });
@@ -426,8 +442,9 @@ footer .big{width:94vw;aspect-ratio:3317/747;margin:24px auto -6vw;background:li
 
   // phone carousel dots
   var dots=document.getElementById('dots');
-  if(DROP.length<2) dots.style.display='none';
-  dots.innerHTML=DROP.map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>';}).join('');
+  var slides=Array.prototype.slice.call(look.children);
+  if(slides.length<2) dots.style.display='none';
+  dots.innerHTML=slides.map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>';}).join('');
   look.addEventListener('scroll',function(){
     var w=look.firstElementChild.getBoundingClientRect().width+12, k=Math.round(look.scrollLeft/w);
     Array.prototype.forEach.call(dots.children,function(d,i){d.classList.toggle('on',i===k);});
