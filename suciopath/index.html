@@ -86,6 +86,11 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:61;
 .byline{position:relative;margin-top:22px;font-family:var(--script);font-size:clamp(50px,6.6vw,88px);line-height:.8;color:var(--ink);transform:rotate(-3deg)}
 .byline .by{color:var(--g2);font-size:.62em;margin-right:.08em}
 .byline+.under{margin-top:34px}
+/* his Instagram, front and centre in the hero */
+.ig{position:relative;margin-top:26px;display:inline-flex;align-items:center;gap:10px;padding:10px 18px 10px 14px;border:1px solid var(--g3);border-radius:40px;
+  font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:var(--ink);background:rgba(7,7,7,.45);backdrop-filter:blur(4px);transition:border-color .2s,background .2s}
+.ig svg{width:20px;height:20px}
+.ig:hover{border-color:var(--ink);background:rgba(194,58,34,.85)}
 .under .hecho{font-size:11px;letter-spacing:.36em;color:var(--g1)}
 .under .dot{color:var(--stain);font-size:10px}
 .corner{position:absolute;bottom:20px;display:flex;flex-direction:column;gap:6px}
@@ -227,6 +232,15 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:61;
 .btn.solid:hover{background:transparent;color:var(--ink)}
 
 /* footer: oversized cut-off wordmark */
+/* familia: links to SELEXIONES + 3EAS CORTEX */
+.fam{max-width:1400px;margin:0 auto;padding:10px 20px 70px}
+.fam-h{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.fl{position:relative;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:24px;padding:22px 4px;border-bottom:1px solid var(--line);overflow:hidden}
+.fl .nm{font-family:var(--wide);font-stretch:125%;font-weight:700;letter-spacing:.02em;font-size:clamp(34px,5vw,76px);line-height:1; /* sister brands keep their own type; Old English stays SUCIOPATH's */ color:var(--g1);transition:transform .35s cubic-bezier(.2,.7,.2,1),color .3s}
+.fl .go{font-stretch:125%;font-weight:600;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--g2)}
+.fl::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--stain);transform:scaleY(0);transition:transform .3s}
+@media(hover:hover){.fl:hover .nm{transform:translateX(14px);color:var(--ink)}.fl:hover .go{color:var(--ink)}.fl:hover::before{transform:scaleY(1)}}
+@media(max-width:720px){.fam{padding:0 16px 50px}.fl{grid-template-columns:1fr auto;gap:6px 12px;padding:18px 2px}.fl .nm{grid-column:1/-1;font-size:8.6vw;white-space:nowrap}}
 footer{border-top:1px solid var(--line);overflow:hidden}
 footer .links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:22px 20px}
 footer .links a:hover{color:var(--ink)}
@@ -248,6 +262,7 @@ footer .big{width:94vw;aspect-ratio:3317/747;margin:24px auto -6vw;background:li
   .mark{width:90vw}
   .byline{font-size:52px;margin-top:16px}
   .byline+.under{margin-top:26px}
+  .ig{margin-top:22px;font-size:12px;padding:9px 16px 9px 12px}
   .drip{width:88vw;height:26px}
   .under{margin-top:16px;gap:9px}.under .rule{width:18px}.under .hecho{font-size:9px;letter-spacing:.26em}
   .scroll{bottom:26px}
@@ -314,6 +329,10 @@ footer .big{width:94vw;aspect-ratio:3317/747;margin:24px auto -6vw;background:li
   </svg>
   <div class="byline"><span class="by">by</span> DJ Antiq</div>
   <div class="under"><span class="rule"></span><span class="lbl hecho">Hecho en Los Angeles</span><span class="dot">✦</span><span class="lbl hecho">Est. 1975</span><span class="rule"></span></div>
+  <a class="ig" href="https://www.instagram.com/dj_antiq/" target="_blank" rel="noopener" aria-label="DJ Antiq on Instagram">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg>
+    <span>@dj_antiq</span>
+  </a>
   <div class="corner l"><span class="lbl">Drop 001</span><span class="mono">FW26 / Tees + Archivo</span></div>
   <div class="corner r"><span class="lbl">DJ Antiq</span><span class="mono" id="clock">LA --:--:--</span></div>
   <div class="scroll"><a href="#lookbook">View Lookbook</a></div>
@@ -365,6 +384,12 @@ footer .big{width:94vw;aspect-ratio:3317/747;margin:24px auto -6vw;background:li
 </main>
 
 <div class="sig"><span class="lbl">Created by</span><span class="who">DJ Antiq</span></div>
+<!-- sister signals -->
+<nav class="fam" aria-label="Familia">
+  <div class="lbl fam-h">Familia</div>
+  <a class="fl" href="https://selexiones.com" target="_blank" rel="noopener"><span class="nm">SELEXIONES</span><span class="lbl">Radio / Los Angeles</span><span class="go">Tune in ↗</span></a>
+  <a class="fl" href="https://3eascortex.com" target="_blank" rel="noopener"><span class="nm">3EAS CORTEX</span><span class="lbl">Signal / Home base</span><span class="go">Enter ↗</span></a>
+</nav>
 <footer>
   <div class="links mono"><span>Suciopath © <span id="yr">2026</span> / Hecho en Los Angeles / Est. 1975</span><a href="https://www.mixcloud.com/anthony-antiq-salda%C3%B1a/" target="_blank" rel="noopener">Mixcloud</a><a href="https://3eascortex.com/">Broadcast through 3EAS Cortex</a></div>
   <div class="big wm" aria-hidden="true"></div>
