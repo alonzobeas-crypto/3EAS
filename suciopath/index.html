@@ -54,24 +54,24 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:61;
 .nav .l,.nav .r{display:flex;gap:26px}
 .nav .r{justify-content:flex-end}
 .nav a.lbl:hover{color:var(--ink)}
-.nav .logo{font-family:var(--old);font-size:30px;line-height:1}
+.nav .logo{display:block;width:150px;aspect-ratio:3317/747;background:var(--ink)}
 @media(max-width:720px){.nav .l a:not(:first-child),.nav .r a:not(:last-child){display:none}.signal .hide-sm{display:none}}
 
 /* hero: dimensional blackletter */
 .hero{position:relative;height:calc(100svh - 92px);min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 .rays{position:absolute;left:50%;top:48%;width:1700px;height:1700px;transform:translate(-50%,-50%);opacity:.5;pointer-events:none}
 .smoke{position:absolute;left:-10%;top:-10%;width:120%;height:120%;opacity:.16;pointer-events:none}
-.mark{position:relative;isolation:isolate;font-family:var(--old);font-weight:normal;font-size:clamp(76px,17.5vw,270px);line-height:1;white-space:nowrap}
-.mark span{display:block;padding-top:.18em;margin-top:-.18em}
+/* official SUCIOPATH logo (assets/wordmark.svg, traced from the brand file) used as a mask, so it can wear the chrome finish */
+.mark{position:relative;width:min(80vw,1120px);aspect-ratio:3317/747;margin:0;
+  filter:drop-shadow(1px 1px 0 #2f2e2c) drop-shadow(1px 1px 0 #262524) drop-shadow(1px 1px 0 #1f1e1d) drop-shadow(1px 1px 0 #181817) drop-shadow(2px 2px 0 #121211) drop-shadow(6px 10px 22px rgba(0,0,0,.9))}
+.mark .fg,.mark .gl,.wm{-webkit-mask:url(assets/wordmark.svg) center/contain no-repeat;mask:url(assets/wordmark.svg) center/contain no-repeat}
+.mark .fg,.mark .gl{position:absolute;inset:0}
 /* chrome face */
-.mark .fg{background:linear-gradient(180deg,#fff 0%,#e9e7e2 34%,#9c9a95 49%,#4a4846 51%,#cfcdc8 60%,#8d8b86 82%,#f4f2ee 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.6px rgba(255,255,255,.35)}
-/* extrude: stacked shadows behind the chrome, like hand-shaded tattoo lettering */
-.mark .sh,.mark .gl{position:absolute;left:0;top:0}
-.mark .sh{z-index:-1;color:#3a3937;text-shadow:1px 1px 0 #2f2e2c,2px 2px 0 #272625,3px 3px 0 #201f1e,4px 4px 0 #1a1918,5px 5px 0 #141413,6px 6px 0 #0e0e0d,8px 10px 26px rgba(0,0,0,.95)}
+.mark .fg{background:linear-gradient(180deg,#fff 0%,#e9e7e2 34%,#9c9a95 49%,#4a4846 51%,#cfcdc8 60%,#8d8b86 82%,#f4f2ee 100%)}
 /* glitch flash (3EAS layer) */
-.mark .gl{color:var(--stain);mix-blend-mode:screen;opacity:0;pointer-events:none}
+.mark .gl{background:var(--stain);mix-blend-mode:screen;opacity:0;pointer-events:none}
 .mark.glitch .gl{animation:gl .38s steps(2) 1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @keyframes gl{0%{opacity:.9;transform:translate(6px,-2px);clip-path:inset(12% 0 58% 0)}50%{opacity:.8;transform:translate(-5px,2px);clip-path:inset(55% 0 18% 0)}100%{opacity:0}}
 .drip{width:min(74vw,1000px);height:38px;margin-top:-.4vw;opacity:.9}
 .under{margin-top:18px;display:flex;align-items:center;gap:22px}
@@ -217,7 +217,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:61;
 footer{border-top:1px solid var(--line);overflow:hidden}
 footer .links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:22px 20px}
 footer .links a:hover{color:var(--ink)}
-footer .big{font-family:var(--old);font-size:24vw;line-height:.72;padding-top:.32em;text-align:center;color:var(--g5);-webkit-text-stroke:1px var(--g4);margin-bottom:-4vw;user-select:none}
+footer .big{width:94vw;aspect-ratio:3317/747;margin:24px auto -6vw;background:linear-gradient(180deg,#1d1d1c,#0c0c0b);user-select:none}
 
 /* ---------- phone ---------- */
 .only-sm{display:none}
@@ -228,11 +228,11 @@ footer .big{font-family:var(--old);font-size:24vw;line-height:.72;padding-top:.3
   .only-lg{display:none}.only-sm{display:block}.dots.only-sm{display:flex}
   .signal{padding:7px 16px}
   .nav{padding:12px 16px}
-  .nav .logo{font-size:28px}
+  .nav .logo{width:128px}
   .nav .lbl{font-size:10px;padding:10px 0}
   /* hero: let the wordmark own the screen */
   .hero{height:calc(100svh - 96px);min-height:520px;padding-bottom:70px}
-  .mark{font-size:21.5vw}
+  .mark{width:90vw}
   .byline{font-size:52px;margin-top:16px}
   .byline+.under{margin-top:26px}
   .drip{width:88vw;height:26px}
@@ -284,7 +284,7 @@ footer .big{font-family:var(--old);font-size:24vw;line-height:.72;padding-top:.3
 </div>
 <header class="nav">
   <div class="l"><a class="lbl" href="#lookbook">Drop 001</a><a class="lbl" href="#mixes">Mixes</a><a class="lbl" href="#archivo">Archivo</a></div>
-  <a class="logo" href="#top" aria-label="Suciopath">Suciopath</a>
+  <a class="logo wm" href="#top" aria-label="Suciopath"></a>
   <div class="r"><a class="lbl" href="https://www.mixcloud.com/anthony-antiq-salda%C3%B1a/" target="_blank" rel="noopener">Mixcloud</a><a class="lbl" href="https://www.instagram.com/dj_antiq/" target="_blank" rel="noopener">Instagram</a><a class="lbl" href="#frecuencia">The List</a></div>
 </header>
 
@@ -292,7 +292,7 @@ footer .big{font-family:var(--old);font-size:24vw;line-height:.72;padding-top:.3
 <div class="hero">
   <svg class="smoke" aria-hidden="true"><rect width="100%" height="100%" filter="url(#smokeF)"/></svg>
   <svg class="rays" viewBox="-850 -850 1700 1700" id="rays" aria-hidden="true"></svg>
-  <h1 class="mark" id="mark"><span class="sh" aria-hidden="true">Suciopath</span><span class="fg">Suciopath</span><span class="gl" aria-hidden="true">Suciopath</span></h1>
+  <h1 class="mark" id="mark"><span class="sr">Suciopath</span><span class="fg" aria-hidden="true"></span><span class="gl" aria-hidden="true"></span></h1>
   <svg class="drip" viewBox="0 0 1000 38" preserveAspectRatio="none" aria-hidden="true">
     <path fill="#1a1918" stroke="#4a4846" stroke-width=".8" d="M0 0h1000v3c-14 0-16 5-18 12s-5 8-7 0-5-12-38-12-28 20-32 27-8 7-9-1-3-26-50-26-74 3-98 3-15 15-17 19-7 2-7-5 0-15-62-15-110 5-148 5-12 24-17 31-7 7-8-3-3-31-50-31-98 2-134 2-20 10-22 13-5 0-6-3-8-12-74-12-62 7-86 7-10 18-15 23-7 5-7-5S95 3 0 3z"/>
     <circle cx="566" cy="33" r="3.2" fill="#c23a22"/>
@@ -352,7 +352,7 @@ footer .big{font-family:var(--old);font-size:24vw;line-height:.72;padding-top:.3
 <div class="sig"><span class="lbl">Created by</span><span class="who">DJ Antiq</span></div>
 <footer>
   <div class="links mono"><span>Suciopath © <span id="yr">2026</span> / Hecho en Los Angeles / Est. 1975</span><a href="https://www.mixcloud.com/anthony-antiq-salda%C3%B1a/" target="_blank" rel="noopener">Mixcloud</a><a href="/">Broadcast through 3EAS Cortex</a></div>
-  <div class="big" aria-hidden="true">Suciopath</div>
+  <div class="big wm" aria-hidden="true"></div>
 </footer>
 
 <script>
