@@ -10099,10 +10099,7 @@ window.parent.postMessage({type:'__edit_mode_available'},'*');
         wrap=document.getElementById('askFace'),cv=wrap.querySelector('canvas'),cx=cv.getContext('2d'),
         cap=document.getElementById('askCap'),xb=document.getElementById('askX');
   const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,FINE=matchMedia('(pointer:fine)').matches;
-  const OFFAIR=[
-    "The tower's still dark. I'm wiring the transmitter in the basement. Ask me again when the red light's on.",
-    "You caught me between frequencies. The carrier isn't broadcasting yet. Keep the dial right here.",
-    "Static on my end. The line opens soon. Until then, let the music talk for me."];
+  const OFFAIR=["I'll talk to you when my DNA calibrates. Or something. In 2027. In an Aztec timeline."];
   const hist=[];
   let over=false,pinned=0,shown=false,busy=false,bh=70;
 
@@ -10170,7 +10167,7 @@ window.parent.postMessage({type:'__edit_mode_available'},'*');
     if(ph==='talk'){
       if(now>=nextCh&&idx<text.length){
         const ch=text[idx++];shown_+=ch;
-        if(!RM&&/[a-z]/i.test(ch)&&!/[A-Za-z']/.test(shown_[shown_.length-2]||' ')&&Math.random()<.09){   // Max Headroom: a word catches on its first letter (w-w-word)
+        if(!RM&&/[a-z]/i.test(ch)&&!/[A-Za-z']/.test(shown_[shown_.length-2]||' ')&&Math.random()<.16){   // Max Headroom: a word catches on its first letter (w-w-word)
           shown_+='-'+ch+'-'+ch;const y0=.2+Math.random()*.5;gl={until:now+260,dx:(Math.random()-.5)*.12,y0,y1:y0+.15,sc:1.04,ch:1}}
         nextCh=now+(/[.,!?;:]/.test(ch)?190:/\s/.test(ch)?60:38)+Math.random()*18;
         capT.textContent=shown_;
@@ -10180,14 +10177,16 @@ window.parent.postMessage({type:'__edit_mode_available'},'*');
     }else if(ph==='wait')mt=Math.random()<.02?.3:0;
     if(!(gl&&gl.frz&&now<gl.until))m+=(mt-m)*.38;
     if(ph==='out'&&el>.9){close();return}
-    // ── glitches: slice shifts, jumps, freezes, chroma
+    // ── glitches: slice shifts, VHS tears, interlace, dropouts, jumps, freezes, chroma
     if(!RM&&(ph==='talk'||ph==='wait')&&now>nextGl){
-      const r=Math.random();
-      gl=r<.45?{until:now+90+Math.random()*140,dx:(Math.random()-.5)*.18,y0:Math.random(),y1:0,ch:1}
-        :r<.75?{until:now+110+Math.random()*120,jx:(Math.random()-.5)*.06,jy:(Math.random()-.5)*.04,sc:1.02+Math.random()*.05,ch:1}
-        :{until:now+160+Math.random()*200,frz:1,ch:Math.random()<.5};
-      if(gl.y0!==undefined)gl.y1=Math.min(1,gl.y0+.05+Math.random()*.16);
-      nextGl=now+(ph==='talk'?350+Math.random()*1100:900+Math.random()*1800);
+      const r=Math.random(),u=now+80+Math.random()*170;
+      if(r<.28){const y0=Math.random();gl={until:u,dx:(Math.random()-.5)*.32,y0,y1:Math.min(1,y0+.05+Math.random()*.2),ch:1}}
+      else if(r<.48){gl={until:u,bands:Array.from({length:3+Math.random()*4|0},()=>{const y0=Math.random();return [y0,y0+.02+Math.random()*.07,(Math.random()-.5)*.4]}),ch:1}}   // a VHS tear: several torn bands
+      else if(r<.6){gl={until:u,il:(.03+Math.random()*.06)*(Math.random()<.5?-1:1),ch:1}}   // interlace: every other row slides
+      else if(r<.7){const y0=Math.random();gl={until:u,drop:[y0,y0+.08+Math.random()*.25],ch:1}}   // a band of signal drops out
+      else if(r<.86){gl={until:u,jx:(Math.random()-.5)*.1,jy:(Math.random()-.5)*.06,sc:1.02+Math.random()*.09,ch:1}}
+      else gl={until:now+160+Math.random()*240,frz:1,ch:1};
+      nextGl=now+(ph==='talk'?140+Math.random()*480:350+Math.random()*700);
     }
     const G=gl&&now<gl.until?gl:null;
     // ── layout
@@ -10204,17 +10203,20 @@ window.parent.postMessage({type:'__edit_mode_available'},'*');
       const x=k%GW,y=(k/GW)|0,yf=y/GH;
       let X=ox+(x+.5)*cell,Y=oy+(y+.5)*cell;
       if(yf>MY)Y+=m*cell*2.4*Math.min(1,(yf-MY)/.08);             // the jaw drops
-      if(G&&G.dx&&yf>=G.y0&&yf<=G.y1)X+=G.dx*fw;                    // a torn slice
+      if(G){if(G.dx&&yf>=G.y0&&yf<=G.y1)X+=G.dx*fw;                // a torn slice
+        if(G.bands)for(const q of G.bands)if(yf>=q[0]&&yf<=q[1])X+=q[2]*fw;
+        if(G.il&&y&1)X+=G.il*fw;
+        if(G.drop&&yf>=G.drop[0]&&yf<=G.drop[1])continue}
       X+=Math.sin(t*2.1+f.ph[k])*cell*.18;Y+=Math.cos(t*1.7+f.ph[k])*cell*.18;
       let s=1;
       if(fly<1){const q=Math.max(0,Math.min(1,(fly-f.dl[k])/(1-.45)));const e=out?q:q*q*(3-2*q);
         const fx=W/2+f.sx[k]*R,fy=H/2+f.sy[k]*R;X=fx+(X-fx)*e;Y=fy+(Y-fy)*e;s=.4+.6*e;if(out)b*=e}
       const lv=Math.min(5,b*6|0),rr=cell*(.16+.36*b)*s;
       P[lv].moveTo(X+rr,Y);P[lv].arc(X,Y,rr,0,6.283)}
-    if(G&&G.ch){const d=(4+Math.random()*6)*dpr;
+    {const d=(G&&G.ch?6+Math.random()*14:1.5+Math.random()*1.5)*dpr,a=G&&G.ch?1:.45;   // a faint red/cyan split always; a wide one in a glitch
       cx.save();cx.globalCompositeOperation='lighter';
-      cx.translate(-d,0);cx.fillStyle='rgba(255,40,60,.35)';for(let i=2;i<6;i++)cx.fill(P[i]);
-      cx.translate(2*d,0);cx.fillStyle='rgba(37,220,238,.3)';for(let i=2;i<6;i++)cx.fill(P[i]);cx.restore()}
+      cx.translate(-d,0);cx.fillStyle='rgba(255,40,60,'+(.4*a)+')';for(let i=2;i<6;i++)cx.fill(P[i]);
+      cx.translate(2*d,0);cx.fillStyle='rgba(37,220,238,'+(.34*a)+')';for(let i=2;i<6;i++)cx.fill(P[i]);cx.restore()}
     for(let i=0;i<6;i++){const c=COLS[i];cx.fillStyle='rgba('+c[0]+','+c[1]+','+c[2]+','+(.55+i*.09).toFixed(2)+')';cx.fill(P[i])}
     // a slow roll bar down the face
     const ry=oy+((t*.35)%1.3-.15)*fh;cx.fillStyle='rgba(242,234,208,.05)';cx.fillRect(ox,ry,fw,fh*.06);
