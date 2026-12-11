@@ -1117,6 +1117,9 @@ html.cx #s6{margin-bottom:var(--cx-tail,240px)} /* keep the last row clear of th
   .tb-support,.tb-subscribe{padding:0 9px;font-size:12px;letter-spacing:1.5px;overflow:hidden;text-overflow:ellipsis}
   .tb-support .n,.tb-subscribe .n{display:none}
   #topnav{padding:0;height:62px}
+  /* the clock costs ~90px: on narrow phones it pushed SUBSCRIBE / SUPPORT into clipped stubs ("SUBSCRIB SUPPOR'") */
+  @media(max-width:440px){.tb-right{display:none}.tb-support,.tb-subscribe{padding:0 8px;letter-spacing:1px}}
+  @media(max-width:360px){.tb-brand{padding:0 10px!important;letter-spacing:1px!important}.tb-support,.tb-subscribe{padding:0 6px;font-size:11px}a[title="Instagram"],a[title="TikTok"]{width:34px!important}}
   .tb-brand{font-size:18px;padding:0 14px;letter-spacing:2px}
   .tb-right{font-size:12px;letter-spacing:1px;padding:0 8px;gap:5px}
   a[title="Instagram"],a[title="TikTok"]{width:38px!important}
@@ -1200,6 +1203,8 @@ html.cx #s6{margin-bottom:var(--cx-tail,240px)} /* keep the last row clear of th
 
   #sp-controls{gap:6px!important;padding-right:44px}
   #sp-controls button{flex:1 1 0!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:clip}
+  #sp-controls button{min-height:32px}              /* were 24px tall: too small a target for a thumb */
+  #sp-toggle{min-width:30px!important;min-height:30px!important}
   #tp-toggle{font-size:0!important;padding:8px 10px!important;gap:0!important}
   #tp-toggle::before{content:'\2699';font-size:15px;letter-spacing:0;line-height:1}
   #sLab .lab-eyebrow{flex-direction:column;gap:1px;padding:8px 12px 3px}
@@ -1576,8 +1581,8 @@ html.cx #s6{margin-bottom:var(--cx-tail,240px)} /* keep the last row clear of th
     <div class="tech-cross tc-top"></div><div class="tech-cross tc-mid"></div><div class="tech-cross tc-bot"></div>
     <div class="tech-bracket-tr"></div><div class="tech-bracket-br"></div>
     <div class="tech-hazard"></div>
-    <div class="s1-eye" id="s1eye"><video id="eye-src" src="uploads/eye-glitch.mp4" autoplay muted loop playsinline preload="auto"></video><video class="v-r" src="uploads/eye-glitch.mp4" autoplay muted loop playsinline preload="auto"></video><video class="v-b" src="uploads/eye-glitch.mp4" autoplay muted loop playsinline preload="auto"></video><div class="s1-eye2"><video src="uploads/eye-glitch.mp4" muted loop playsinline preload="none"></video></div><div class="s1-ring2"></div><div class="s1-ring3"></div><canvas class="dreamscan-canvas" id="dreamscan-eye"></canvas></div>
-    <div class="s1-video2" id="s1video2"><video id="video2-src" src="uploads/hero-overlay.mp4" muted playsinline preload="auto"></video><canvas class="dreamscan-canvas" id="dreamscan-video2"></canvas></div>
+    <div class="s1-eye" id="s1eye"><video id="eye-src" src="uploads/eye-glitch-web.mp4" autoplay muted loop playsinline preload="auto"></video><video class="v-r" src="uploads/eye-glitch-web.mp4" autoplay muted loop playsinline preload="auto"></video><video class="v-b" src="uploads/eye-glitch-web.mp4" autoplay muted loop playsinline preload="auto"></video><div class="s1-eye2"><video src="uploads/eye-glitch-web.mp4" muted loop playsinline preload="none"></video></div><div class="s1-ring2"></div><div class="s1-ring3"></div><canvas class="dreamscan-canvas" id="dreamscan-eye"></canvas></div>
+    <div class="s1-video2" id="s1video2"><video id="video2-src" src="uploads/hero-overlay-web.mp4" muted playsinline preload="auto"></video><canvas class="dreamscan-canvas" id="dreamscan-video2"></canvas></div>
     <a id="feedDoor" href="/feed/" aria-label="Signal feed"><canvas aria-hidden="true"></canvas><span class="fd-label">SIGNAL FEED</span></a>
     <div class="s1-coords">SYS// 3EAS-001 // LINCOLN HEIGHTS, NELA // 34.0590°N 118.2321°W // ▮</div>
     <div class="s1-main" style="padding:0 60px;position:relative;z-index:10">
@@ -3894,7 +3899,7 @@ particleFilm({id:'filmCanvas',name:'film',hook:'filmGlitch',param:'film',clips:[
 particleFilm({id:'voiceCanvas',name:'voice',hook:'voiceGlitch',param:'mic',clips:['uploads/mic-take.mp4'],soft:.75,dur:30,every:[420,180],first:[300,60]});      // mic take 1, every 7-10 min
 particleFilm({id:'voiceCanvas2',name:'voice2',hook:'voice2Glitch',param:'mic2',clips:['uploads/mic-take-2.mp4'],soft:.75,dur:30,every:[420,180],first:[520,60]});   // mic take 2, every 7-10 min (first runs staggered)
 particleFilm({id:'synthCanvas',name:'synth',hook:'synthGlitch',param:'synth',clips:['uploads/synth-lights.mp4'],rot:true,fit:true,dur:30,every:[240,120],first:[330,60]});   // the user's synth + sequencer lights, every 4-6 min
-particleFilm({id:'faceCanvas',name:'face',hook:'faceGlitch',param:'face',clips:['uploads/hero-overlay.mp4'],color:true,dur:20});   // the headdress face, in the film's own colours
+particleFilm({id:'faceCanvas',name:'face',hook:'faceGlitch',param:'face',clips:['uploads/hero-overlay-web.mp4'],color:true,dur:20});   // the headdress face, in the film's own colours
 particleFilm({id:'hawkCanvas',name:'hawk',hook:'hawkGlitch',param:'hawk',clips:['uploads/hawk.mp4'],soft:.75,hp:true,cut:.2,thin:.3,fit:true,wide:true,fade:true,under:true,whole:true,dur:14.4});
 particleFilm({id:'hawkCanvas2',name:'hawk2',hook:'hawk2Glitch',param:'hawk2',clips:['uploads/hawk-2.mp4'],soft:.75,hp:true,cut:.2,thin:.3,fit:true,wide:true,fade:true,under:true,whole:true,dur:14.4});   // the same flight mirrored: flies the other way, its own card in the deck   // the hawk: the wide shot, whole frame on every screen, edges only (the soft sky / trees drop out), fades in out of the sky
 particleFilm({id:'pantherCanvas',name:'panther',hook:'pantherGlitch',param:'panther',clips:['uploads/panther.mp4'],soft:.75,cut:.22,thin:.2,fit:true,wide:true,dur:30});   // the panther: the ghost-dance (native footage) treatment, the whole scene in gold particles; full screen on desktop, the whole wide frame on phones
@@ -5231,17 +5236,17 @@ const BEATLAB=[
 
 /* ─── SITE PLAYLIST ─── */
 const SP_TRACKS=[
-  {title:'AHS - PALESTINE',src:'uploads/AHS-Palestine-ABAI1.wav',gain:2.14},
+  {title:'AHS - PALESTINE',src:'uploads/AHS-Palestine-ABAI1.mp3',gain:2.14},
   {title:'DIVESTA',src:'uploads/Divesta - 3EAS.mp3',gain:2.14},
-  {title:'BAZANTAR / HANCOCK',src:'uploads/BAZANTAR-HANCOCK.wav',gain:2.14},
+  {title:'BAZANTAR / HANCOCK',src:'uploads/BAZANTAR-HANCOCK.mp3',gain:2.14},
   {title:'MALCOLM X / LIBS',src:'uploads/Malcolm X - Libs copy.mp3',gain:2.14},
-  {title:'A.I. BABY',src:'uploads/AI-Baby-11.30.2023-ABAI1.wav',gain:2.14},
-  {title:'BASICK WAR DANCE',src:'uploads/Basick War Dance.wav',gain:2.14},
-  {title:'EXILED / MARCOS',src:'uploads/Exiled-Marcos.wav',gain:2.14},
-  {title:'ICE COLD FEAR',src:'uploads/ICE Cold Fear.wav',gain:2.14},
-  {title:'JORDAN MAXWELL FOOTSIES',src:'uploads/Jordan Maxwell Footsies.wav',gain:2.14},
+  {title:'A.I. BABY',src:'uploads/AI-Baby-11.30.2023-ABAI1.mp3',gain:2.14},
+  {title:'BASICK WAR DANCE',src:'uploads/Basick War Dance.mp3',gain:2.14},
+  {title:'EXILED / MARCOS',src:'uploads/Exiled-Marcos.mp3',gain:2.14},
+  {title:'ICE COLD FEAR',src:'uploads/ICE Cold Fear.mp3',gain:2.14},
+  {title:'JORDAN MAXWELL FOOTSIES',src:'uploads/Jordan Maxwell Footsies.mp3',gain:2.14},
   {title:'HEDGES 2026',src:'uploads/Hedges 2026.mp3',gain:2.14},
-  {title:'MR ROBOT INTRO',src:'uploads/Mr Robot Intro.wav',gain:2.86},
+  {title:'MR ROBOT INTRO',src:'uploads/Mr Robot Intro.mp3',gain:2.86},
   {title:'I DON\'T HAVE A SHADOW ANYMORE',src:'uploads/I Don\'t Have a Shadow Anymore.mp3',gain:2.14},
   {title:'3EAS - JULY 18 2026',src:'uploads/3EAS July 18 2026.mp3',gain:2.14},
   {title:"3EAS - CAN'T SMELL YOU",src:"uploads/3EAS - Can't Smell You .mp3",gain:2.86},
