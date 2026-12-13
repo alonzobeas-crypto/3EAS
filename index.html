@@ -358,6 +358,23 @@ body{
 .ti .tk-perma.tk-ar{letter-spacing:0;word-spacing:.35em;unicode-bidi:isolate}
 /* Persian/English line (tk-perma tk-mix): each phrase flips between the two (never all one language),
    English letters flip case; Persian words keep joined letters (no letter-spacing) and their own direction. */
+.ti .tk-fa{letter-spacing:0;unicode-bidi:isolate}   /* a Persian word inside an English line: keep its letters joined */
+/* Lebanese flag colours: cedar red, white, cedar green */
+.ti .tk-lb-r{color:#ed1c24!important;font-weight:inherit}
+.ti .tk-lb-w{color:#fff!important;font-weight:inherit;padding-right:0}
+.ti .tk-lb-g{color:#00a651!important;font-weight:700}
+/* ...glitching and pulsing: the whole line jumps/skews now and then, the words scramble (tk-perma), the timer
+   carries a red/green split, and every part beats on a double pulse. */
+.ti .tk-lb{font-style:normal;display:inline-block;animation:tkLbJit 1.3s steps(1,end) infinite}
+@keyframes tkLbJit{0%,100%{transform:none}8%{transform:translateX(-3px) skewX(-8deg)}10%{transform:translateX(2px)}12%{transform:none}57%{transform:translate(2px,-1px)}59%{transform:none}81%{transform:skewX(6deg)}83%{transform:none}}
+.ti .tk-lb>*{animation:tkLbPulse 1.6s ease-in-out infinite}
+.ti .tk-lb>.tk-jmb:not(.tk-since){animation:tkLbWordJit .9s steps(1,end) infinite,tkLbPulse 1.6s ease-in-out infinite;text-shadow:2px 0 rgba(255,255,255,.3),-2px 0 rgba(0,166,81,.6)}
+.ti .tk-lb i{font-style:normal}
+.ti .tk-lb>.tk-jmb-w{font-weight:700;text-shadow:2px 0 rgba(237,28,36,.7),-2px 0 rgba(255,255,255,.35)}
+@keyframes tkLbWordJit{0%{transform:translateX(0)}12%{transform:translateX(-2px)}24%{transform:translateX(1px)}46%{transform:translateX(0)}58%{transform:translateX(2px)}70%{transform:translateX(0)}}
+.ti .tk-lb .tk-since{text-shadow:2px 0 rgba(237,28,36,.75),-2px 0 rgba(0,166,81,.75)}
+@keyframes tkLbPulse{0%,100%{opacity:.6;filter:brightness(.8)}12%{opacity:1;filter:brightness(1.55)}24%{opacity:.78;filter:brightness(1)}36%{opacity:1;filter:brightness(1.45)}}
+@media (prefers-reduced-motion:reduce){.ti .tk-lb,.ti .tk-lb>*{animation:none!important}}
 .ti .tk-perma.tk-mix i{font-style:normal}
 .ti .tk-perma.tk-mix i.fa{letter-spacing:0;word-spacing:.35em;unicode-bidi:isolate}
 
@@ -6530,6 +6547,8 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     'MRNA AND GLP-1\'S. WHAT\'S THE CONNECTION?',
     '@2026-12-12',
     '<em class="tk-perma tk-mix" data-t="Remember|when you were|on all fours|and I had you|for dinner?" data-fa="یادته|وقتی|چهار دست و پا بودی|و من تو رو|شام خوردم؟">rEmeMBer <i class="fa" dir="rtl" lang="fa">وقتی</i> on ALL fOurs <i class="fa" dir="rtl" lang="fa">و من تو رو</i> FoR diNNer?</em>',
+    '@2026-12-13',
+    '<em class="tk-lb"><b class="tk-jmb tk-lb-r" data-t="FROM THE MOMENT I FIRST LICKED">FROM THE MOMENT I FIRST LICKED</b> <bdi class="tk-jmb-w tk-fa" lang="fa" style="color:#00a651">سارا</bdi><b class="tk-lb-w">:</b> <span class="tk-since tk-jmb tk-lb-w" data-since="2025-11-15T01:00:00-08:00" data-fmt="dhms">--</span></em>',
     '@'
   ];
   // ── DATE MARKERS ── A '@YYYY-MM-DD' entry in TICKER_RAW dates every line
@@ -8322,6 +8341,38 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   }
   tick();
   setInterval(tick,1000);
+})();
+
+// Count-up timers on the ticker: <span class="tk-since" data-since="ISO time"> shows the time since then,
+// as calendar years + days + HH:MM:SS (a class, not an id, so the copies in ti1 and ti2 both tick).
+(function(){
+  const p2=n=>String(n).padStart(2,'0');
+  function since(iso){
+    const t0=new Date(iso);if(isNaN(t0))return '--';
+    const now=new Date();let y=0;
+    while(true){const a=new Date(t0);a.setUTCFullYear(t0.getUTCFullYear()+y+1);if(a>now)break;y++}
+    const a=new Date(t0);a.setUTCFullYear(t0.getUTCFullYear()+y);
+    let s=Math.max(0,Math.floor((now-a)/1000));const d=Math.floor(s/86400);s-=d*86400;
+    return (y?y+(y===1?' YEAR ':' YEARS '):'')+d+(d===1?' DAY ':' DAYS ')+p2(Math.floor(s/3600))+':'+p2(Math.floor(s/60)%60)+':'+p2(s%60);
+  }
+  function dhms(iso){   // data-fmt="dhms": total days, then hours, minutes, seconds spelled out
+    const t0=new Date(iso);if(isNaN(t0))return '--';
+    let s=Math.max(0,Math.floor((Date.now()-t0)/1000));const d=Math.floor(s/86400);s-=d*86400;
+    return d+(d===1?' DAY ':' DAYS ')+p2(Math.floor(s/3600))+' HRS '+p2(Math.floor(s/60)%60)+' MIN '+p2(s%60)+' SEC';
+  }
+  // .tk-jmb: every letter takes a random Lebanese-flag colour (red / white / green), re-jumbled a few times a second;
+  // ones with data-t also scramble a letter now and then. .tk-jmb-w (the Persian name) changes colour as a whole word,
+  // so its letters stay joined.
+  const LB=['#ed1c24','#ffffff','#00a651'],GL='4#3!1@0$5%7&?*',RMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const pick=()=>LB[Math.random()*3|0];
+  function jmb(txt,scr){return txt.split('').map(c=>{if(c===' ')return ' ';let o=c;
+    if(scr&&!RMO&&/[A-Z]/.test(c)&&Math.random()<.06)o=GL[Math.random()*GL.length|0];
+    return '<i style="color:'+pick()+'">'+o.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</i>'}).join('')}
+  function paint(){document.querySelectorAll('.tk-jmb').forEach(el=>{const v=el.dataset.v||el.dataset.t;if(v)el.innerHTML=jmb(v,!!el.dataset.t)});
+    document.querySelectorAll('.tk-jmb-w').forEach(el=>{el.style.color=pick()})}
+  function tick(){document.querySelectorAll('.tk-since').forEach(el=>{const v=el.dataset.fmt==='dhms'?dhms(el.dataset.since):since(el.dataset.since);
+    if(el.classList.contains('tk-jmb')){el.dataset.v=v;el.innerHTML=jmb(v,false)}else el.textContent=v})}
+  tick();setInterval(tick,1000);setInterval(paint,RMO?1000:190);
 })();
 
 // City clocks — live local time via Intl timezone formatting.
