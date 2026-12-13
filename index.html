@@ -366,14 +366,16 @@ body{
 /* ...glitching and pulsing: the whole line jumps/skews now and then, the words scramble (tk-perma), the timer
    carries a red/green split, and every part beats on a double pulse. */
 .ti .tk-lb{font-style:normal;display:inline-block;animation:tkLbJit 1.3s steps(1,end) infinite}
+/* elegant face: Courier Prime (already loaded), lighter spacing, thinner colour split */
+.ti .tk-lb>b,.ti .tk-lb .tk-since{font-family:'Courier Prime',var(--mono);font-weight:400;letter-spacing:2px}
 @keyframes tkLbJit{0%,100%{transform:none}8%{transform:translateX(-3px) skewX(-8deg)}10%{transform:translateX(2px)}12%{transform:none}57%{transform:translate(2px,-1px)}59%{transform:none}81%{transform:skewX(6deg)}83%{transform:none}}
 .ti .tk-lb>*{animation:tkLbPulse 1.6s ease-in-out infinite}
-.ti .tk-lb>.tk-jmb:not(.tk-since){animation:tkLbWordJit .9s steps(1,end) infinite,tkLbPulse 1.6s ease-in-out infinite;text-shadow:2px 0 rgba(255,255,255,.3),-2px 0 rgba(0,166,81,.6)}
+.ti .tk-lb>.tk-jmb:not(.tk-since){animation:tkLbWordJit .9s steps(1,end) infinite,tkLbPulse 1.6s ease-in-out infinite;text-shadow:1px 0 rgba(255,255,255,.2),-1px 0 rgba(0,166,81,.4)}
 .ti .tk-lb i{font-style:normal}
 .ti .tk-lb i.fa{font-style:normal;letter-spacing:0;unicode-bidi:isolate}
 .ti .tk-lb>.tk-jmb-w{font-weight:700;text-shadow:2px 0 rgba(237,28,36,.7),-2px 0 rgba(255,255,255,.35)}
 @keyframes tkLbWordJit{0%{transform:translateX(0)}12%{transform:translateX(-2px)}24%{transform:translateX(1px)}46%{transform:translateX(0)}58%{transform:translateX(2px)}70%{transform:translateX(0)}}
-.ti .tk-lb .tk-since{text-shadow:2px 0 rgba(237,28,36,.75),-2px 0 rgba(0,166,81,.75)}
+.ti .tk-lb .tk-since{text-shadow:1px 0 rgba(237,28,36,.5),-1px 0 rgba(0,166,81,.5)}
 @keyframes tkLbPulse{0%,100%{opacity:.6;filter:brightness(.8)}12%{opacity:1;filter:brightness(1.55)}24%{opacity:.78;filter:brightness(1)}36%{opacity:1;filter:brightness(1.45)}}
 @media (prefers-reduced-motion:reduce){.ti .tk-lb,.ti .tk-lb>*{animation:none!important}}
 .ti .tk-perma.tk-mix i{font-style:normal}
@@ -8376,49 +8378,53 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     let s=Math.max(0,Math.floor((Date.now()-t0)/1000));const d=Math.floor(s/86400);s-=d*86400;
     return d+(d===1?' DAY ':' DAYS ')+p2(Math.floor(s/3600))+' HRS '+p2(Math.floor(s/60)%60)+' MIN '+p2(s%60)+' SEC';
   }
-  // .tk-jmb: every letter takes a random Lebanese-flag colour (red / white / green), re-jumbled a few times a second.
-  // Letters also flicker between large and small caps, now and then swap for a lookalike from another alphabet
-  // (Cyrillic/Greek/Cherokee) or a symbol. Digits glitch between Western, Arabic (٠١٢) and Persian (۰۱۲) numerals:
+  // .tk-jmb: every letter takes a Lebanese-flag colour (red / white / green).
+  // Each letter holds its colour and its case (large or small) for a few seconds and changes on its own slow clock,
+  // so the line drifts rather than strobes. Now and then a letter blinks to a lookalike from another alphabet
+  // (Cyrillic/Greek/Cherokee). Digits glitch between Western, Arabic (٠١٢) and Persian (۰۱۲) numerals:
   // mostly Western with stray flips, with bursts where the whole count goes Arabic, Persian or mixed.
-  // .tk-jmb-w (the Persian name) changes colour as a whole word, so its letters stay joined, and gets dot-twin swaps.
-  const LB=['#ed1c24','#ffffff','#00a651'],GL='#!@$%&?*/\\',RMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const HG={A:'АΛ',B:'Вß',C:'С€',D:'Ꭰ',E:'ЕΣ',F:'Ϝ',G:'Ԍ',H:'Н',I:'І|',K:'К',L:'Ꮮ',M:'М',N:'ΝИ',O:'ОØ',P:'Р',R:'ᎡЯ',S:'Ѕ',T:'Т',U:'Ս',X:'Х',Y:'Υ',Z:'Ζ'};
+  // .tk-jmb-w (the name) changes colour as a whole word, so its letters stay joined, and gets dot-twin swaps.
+  const LB=['#ed1c24','#ffffff','#00a651'],RMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const HG={A:'АΛ',B:'В',C:'С',D:'Ꭰ',E:'ЕΣ',F:'Ϝ',G:'Ԍ',H:'Н',I:'І',K:'К',L:'Ꮮ',M:'М',N:'ΝИ',O:'О',P:'Р',R:'ᎡЯ',S:'Ѕ',T:'Т',U:'Ս',X:'Х',Y:'Υ',Z:'Ζ'};
   const NUM={ar:'٠١٢٣٤٥٦٧٨٩',fa:'۰۱۲۳۴۵۶۷۸۹'},FA_TW={'ا':'آأ','ر':'زژ','س':'شص','ة':'هت'};
+  const COL_P=.035,CASE_P=.03;   // per-paint chance (every 190ms) a letter changes colour / case: ~5-6s each
   let numMode='lat';
   const pick=()=>LB[Math.random()*3|0],rnd=s=>s[Math.random()*s.length|0];
-  function glyph(c,scr){
+  const stOf=el=>el._st||(el._st={col:[],low:[]});
+  function col(st,k){if(st.col[k]===undefined||(!RMO&&Math.random()<COL_P))st.col[k]=pick();return st.col[k]}
+  function glyph(c,scr,st,k){
     if(RMO)return c;
     if(/[0-9]/.test(c)){
-      const m=numMode==='mix'?rnd(['lat','ar','fa']):numMode==='lat'&&Math.random()<.07?rnd(['ar','fa']):numMode;
+      const m=numMode==='mix'?rnd(['lat','ar','fa']):numMode==='lat'&&Math.random()<.05?rnd(['ar','fa']):numMode;
       return m==='lat'?c:NUM[m][+c];
     }
     if(/[A-Z]/.test(c)){
-      const r=Math.random();
-      if(HG[c]&&r<(scr?.09:.06))return rnd(HG[c]);
-      if(scr&&r<.12)return rnd(GL);
-      return Math.random()<.38?c.toLowerCase():c;
+      if(HG[c]&&Math.random()<(scr?.025:.015))return rnd(HG[c]);
+      if(st.low[k]===undefined)st.low[k]=Math.random()<.35;else if(Math.random()<CASE_P)st.low[k]=!st.low[k];
+      return st.low[k]?c.toLowerCase():c;
     }
     return c;
   }
-  function jmb(txt,scr){return txt.split('').map(c=>{if(c===' ')return ' ';const o=glyph(c,scr);
-    return '<i style="color:'+pick()+'">'+o.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</i>'}).join('')}
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  function jmb(txt,scr,st,off){off=off||0;return txt.split('').map((c,i)=>{if(c===' ')return ' ';const k=off+i;
+    return '<i style="color:'+col(st,k)+'">'+esc(glyph(c,scr,st,k))+'</i>'}).join('')}
   // data-fa on a .tk-jmb: one Persian word per English word ('|'-separated). Now and then a word glitches into
   // Persian for a beat and back (kept whole so its letters stay joined).
-  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-  function jmbFa(el){const en=el.dataset.t.split(' '),fa=el.dataset.fa.split('|');
-    const st=el._fa||(el._fa=en.map(()=>false));
-    return en.map((w,i)=>{if(!RMO)st[i]=st[i]?Math.random()>.2:Math.random()<.012;
-      if(!st[i]||!fa[i])return jmb(w,true);
-      const f=fa[i].split('').map(c=>FA_TW[c]&&Math.random()<.1?rnd(FA_TW[c]):c).join('');
-      return '<i class="fa" dir="rtl" lang="fa" style="color:'+pick()+'">'+esc(f)+'</i>'}).join(' ')}
+  function jmbFa(el){const en=el.dataset.t.split(' '),fa=el.dataset.fa.split('|'),st=stOf(el);
+    const sw=el._fa||(el._fa=en.map(()=>false));let off=0;
+    return en.map((w,i)=>{const o=off;off+=w.length+1;
+      if(!RMO)sw[i]=sw[i]?Math.random()>.2:Math.random()<.012;
+      if(!sw[i]||!fa[i])return jmb(w,true,st,o);
+      const f=fa[i].split('').map(c=>FA_TW[c]&&Math.random()<.06?rnd(FA_TW[c]):c).join('');
+      return '<i class="fa" dir="rtl" lang="fa" style="color:'+col(st,o)+'">'+esc(f)+'</i>'}).join(' ')}
   function paint(){
-    if(!RMO&&Math.random()<(numMode==='lat'?.05:.14))numMode=numMode==='lat'?rnd(['ar','fa','mix','mix']):'lat';
-    document.querySelectorAll('.tk-jmb').forEach(el=>{const v=el.dataset.v||el.dataset.t;if(v)el.innerHTML=el.dataset.fa&&!el.dataset.v?jmbFa(el):jmb(v,!!el.dataset.t)});
-    document.querySelectorAll('.tk-jmb-w').forEach(el=>{el.style.color=pick();
+    if(!RMO&&Math.random()<(numMode==='lat'?.04:.12))numMode=numMode==='lat'?rnd(['ar','fa','mix','mix']):'lat';
+    document.querySelectorAll('.tk-jmb').forEach(el=>{const v=el.dataset.v||el.dataset.t;if(v)el.innerHTML=el.dataset.fa&&!el.dataset.v?jmbFa(el):jmb(v,!!el.dataset.t,stOf(el))});
+    document.querySelectorAll('.tk-jmb-w').forEach(el=>{if(!el.style.color||(!RMO&&Math.random()<COL_P))el.style.color=pick();
       if(RMO)return;if(!el.dataset.n)el.dataset.n=el.textContent;
-      el.textContent=el.dataset.n.split('').map(c=>FA_TW[c]&&Math.random()<.12?rnd(FA_TW[c]):c).join('')})}
+      el.textContent=el.dataset.n.split('').map(c=>FA_TW[c]&&Math.random()<.05?rnd(FA_TW[c]):c).join('')})}
   function tick(){document.querySelectorAll('.tk-since').forEach(el=>{const v=el.dataset.fmt==='dhms'?dhms(el.dataset.since):since(el.dataset.since);
-    if(el.classList.contains('tk-jmb')){el.dataset.v=v;el.innerHTML=jmb(v,true)}else el.textContent=v})}
+    if(el.classList.contains('tk-jmb')){el.dataset.v=v;el.innerHTML=jmb(v,true,stOf(el))}else el.textContent=v})}
   tick();setInterval(tick,1000);setInterval(paint,RMO?1000:190);
 })();
 
