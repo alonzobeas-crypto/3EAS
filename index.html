@@ -370,6 +370,7 @@ body{
 .ti .tk-lb>*{animation:tkLbPulse 1.6s ease-in-out infinite}
 .ti .tk-lb>.tk-jmb:not(.tk-since){animation:tkLbWordJit .9s steps(1,end) infinite,tkLbPulse 1.6s ease-in-out infinite;text-shadow:2px 0 rgba(255,255,255,.3),-2px 0 rgba(0,166,81,.6)}
 .ti .tk-lb i{font-style:normal}
+.ti .tk-lb i.fa{font-style:normal;letter-spacing:0;unicode-bidi:isolate}
 .ti .tk-lb>.tk-jmb-w{font-weight:700;text-shadow:2px 0 rgba(237,28,36,.7),-2px 0 rgba(255,255,255,.35)}
 @keyframes tkLbWordJit{0%{transform:translateX(0)}12%{transform:translateX(-2px)}24%{transform:translateX(1px)}46%{transform:translateX(0)}58%{transform:translateX(2px)}70%{transform:translateX(0)}}
 .ti .tk-lb .tk-since{text-shadow:2px 0 rgba(237,28,36,.75),-2px 0 rgba(0,166,81,.75)}
@@ -6562,7 +6563,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     '<a href="https://www.washingtonpost.com/politics/2026/12/11/ufo-scare-swept-dc-military-quietly-logged-sightings-too/" target="_blank" rel="noopener" style="color:#a8695a;text-decoration:underline">UFO FILES, BATCH 9</a>: A 1952 RADAR TARGET AT 2,600 MPH. A SMOKE-SHAPED OBJECT OVER A NATIONAL SECURITY SITE. AN UNVERIFIED \'ALIEN BODY\' MEMO.',
     'WHILE D.C. LAUGHED OFF THE UFO SCARE, THE MILITARY WAS QUIETLY LOGGING SIGHTINGS.',
     '<a href="https://www.usnews.com/news/top-news/articles/2026-12-10/trump-says-he-is-looking-at-epstein-files-enforcement-bill" target="_blank" rel="noopener" style="color:#a8695a;text-decoration:underline">EPSTEIN TRANSPARENCY ACT II</a>: HOUSE 419–4. SENATE PASSED. DOJ OPPOSES. ON THE DESK, UNSIGNED. WHO\'S STILL IN THE FILES?',
-    '<em class="tk-lb"><b class="tk-jmb tk-lb-r" data-t="FROM THE MOMENT I FIRST LICKED">FROM THE MOMENT I FIRST LICKED</b> <bdi class="tk-jmb-w tk-fa" lang="ar" style="color:#00a651">سارة</bdi><b class="tk-lb-w">:</b> <span class="tk-since tk-jmb tk-lb-w" data-since="2026-11-15T01:00:00-08:00" data-fmt="dhms">--</span></em>',
+    '<em class="tk-lb"><b class="tk-jmb tk-lb-r" data-t="FROM THE MOMENT I FIRST LICKED" data-fa="از|آن|لحظه‌ای|من|اولین|لیسیدم">FROM THE MOMENT I FIRST LICKED</b> <bdi class="tk-jmb-w tk-fa" lang="ar" style="color:#00a651">سارة</bdi><b class="tk-lb-w">:</b> <span class="tk-since tk-jmb tk-lb-w" data-since="2026-11-15T01:00:00-08:00" data-fmt="dhms">--</span></em>',
     '@'
   ];
   // ── DATE MARKERS ── A '@YYYY-MM-DD' entry in TICKER_RAW dates every line
@@ -8401,9 +8402,18 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   }
   function jmb(txt,scr){return txt.split('').map(c=>{if(c===' ')return ' ';const o=glyph(c,scr);
     return '<i style="color:'+pick()+'">'+o.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</i>'}).join('')}
+  // data-fa on a .tk-jmb: one Persian word per English word ('|'-separated). Now and then a word glitches into
+  // Persian for a beat and back (kept whole so its letters stay joined).
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  function jmbFa(el){const en=el.dataset.t.split(' '),fa=el.dataset.fa.split('|');
+    const st=el._fa||(el._fa=en.map(()=>false));
+    return en.map((w,i)=>{if(!RMO)st[i]=st[i]?Math.random()>.2:Math.random()<.012;
+      if(!st[i]||!fa[i])return jmb(w,true);
+      const f=fa[i].split('').map(c=>FA_TW[c]&&Math.random()<.1?rnd(FA_TW[c]):c).join('');
+      return '<i class="fa" dir="rtl" lang="fa" style="color:'+pick()+'">'+esc(f)+'</i>'}).join(' ')}
   function paint(){
     if(!RMO&&Math.random()<(numMode==='lat'?.05:.14))numMode=numMode==='lat'?rnd(['ar','fa','mix','mix']):'lat';
-    document.querySelectorAll('.tk-jmb').forEach(el=>{const v=el.dataset.v||el.dataset.t;if(v)el.innerHTML=jmb(v,!!el.dataset.t)});
+    document.querySelectorAll('.tk-jmb').forEach(el=>{const v=el.dataset.v||el.dataset.t;if(v)el.innerHTML=el.dataset.fa&&!el.dataset.v?jmbFa(el):jmb(v,!!el.dataset.t)});
     document.querySelectorAll('.tk-jmb-w').forEach(el=>{el.style.color=pick();
       if(RMO)return;if(!el.dataset.n)el.dataset.n=el.textContent;
       el.textContent=el.dataset.n.split('').map(c=>FA_TW[c]&&Math.random()<.12?rnd(FA_TW[c]):c).join('')})}
