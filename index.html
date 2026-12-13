@@ -6706,13 +6706,13 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
       unseen=pool.filter(item=>!justShown.has(item));
       if(!unseen.length)unseen=pool.slice();
     }
-    const batchSize=14+Math.floor(Math.random()*13); // 14-26, re-rolled every cycle
+    const batchSize=10+Math.floor(Math.random()*21); // 10-30, re-rolled every cycle
     const n=Math.min(batchSize,unseen.length);
     // Fresh lines first: up to TICKER_FRESH_SHARE of each batch goes to
     // unseen lines added in the last TICKER_FRESH_DAYS, the rest to the
     // regular rotation, so a new batch surfaces fast without the whole
     // ticker turning into one topic.
-    const TICKER_FRESH_SHARE=0.5;
+    const TICKER_FRESH_SHARE=.15+Math.random()*.2;   // 15-35%, re-rolled every batch (was a flat 50%: new lines crowded out the rest)
     const freshUnseen=unseen.filter(tickerIsFresh);
     let batch;
     if(freshUnseen.length){
@@ -7491,10 +7491,11 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     // "seen". Skipping keeps the swap on the animation's loop boundary.
     if(!force&&document.hidden)return;
     const [h1,h2]=nextTickerHalves(items);
-    // Disclaimer leads every batch so it comes around every cycle instead of
+    // Disclaimer is in every batch so it comes around every cycle instead of
     // once per lap of the whole pool. Added after localize() so it always
     // reads in English; glitchCorrupt skips it so it stays legible.
-    render('ti1',[TICKER_DISCLAIMER].concat(localize(h1)));
+    const l1=localize(h1);l1.splice(Math.floor(Math.random()*(l1.length+1)),0,TICKER_DISCLAIMER);   // lands anywhere in the track, not always first
+    render('ti1',l1);
     render('ti2',localize(h2));
     applyLiveVals();
   }
