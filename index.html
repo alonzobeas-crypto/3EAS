@@ -8375,18 +8375,40 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     let s=Math.max(0,Math.floor((Date.now()-t0)/1000));const d=Math.floor(s/86400);s-=d*86400;
     return d+(d===1?' DAY ':' DAYS ')+p2(Math.floor(s/3600))+' HRS '+p2(Math.floor(s/60)%60)+' MIN '+p2(s%60)+' SEC';
   }
-  // .tk-jmb: every letter takes a random Lebanese-flag colour (red / white / green), re-jumbled a few times a second;
-  // ones with data-t also scramble a letter now and then. .tk-jmb-w (the Persian name) changes colour as a whole word,
-  // so its letters stay joined.
-  const LB=['#ed1c24','#ffffff','#00a651'],GL='4#3!1@0$5%7&?*',RMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const pick=()=>LB[Math.random()*3|0];
-  function jmb(txt,scr){return txt.split('').map(c=>{if(c===' ')return ' ';let o=c;
-    if(scr&&!RMO&&/[A-Z]/.test(c)&&Math.random()<.06)o=GL[Math.random()*GL.length|0];
+  // .tk-jmb: every letter takes a random Lebanese-flag colour (red / white / green), re-jumbled a few times a second.
+  // Letters also flicker between large and small caps, now and then swap for a lookalike from another alphabet
+  // (Cyrillic/Greek/Cherokee) or a symbol. Digits glitch between Western, Arabic (٠١٢) and Persian (۰۱۲) numerals:
+  // mostly Western with stray flips, with bursts where the whole count goes Arabic, Persian or mixed.
+  // .tk-jmb-w (the Persian name) changes colour as a whole word, so its letters stay joined, and gets dot-twin swaps.
+  const LB=['#ed1c24','#ffffff','#00a651'],GL='#!@$%&?*/\\',RMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const HG={A:'АΛ',B:'Вß',C:'С€',D:'Ꭰ',E:'ЕΣ',F:'Ϝ',G:'Ԍ',H:'Н',I:'І|',K:'К',L:'Ꮮ',M:'М',N:'ΝИ',O:'ОØ',P:'Р',R:'ᎡЯ',S:'Ѕ',T:'Т',U:'Ս',X:'Х',Y:'Υ',Z:'Ζ'};
+  const NUM={ar:'٠١٢٣٤٥٦٧٨٩',fa:'۰۱۲۳۴۵۶۷۸۹'},FA_TW={'ا':'آأ','ر':'زژ','س':'شص'};
+  let numMode='lat';
+  const pick=()=>LB[Math.random()*3|0],rnd=s=>s[Math.random()*s.length|0];
+  function glyph(c,scr){
+    if(RMO)return c;
+    if(/[0-9]/.test(c)){
+      const m=numMode==='mix'?rnd(['lat','ar','fa']):numMode==='lat'&&Math.random()<.07?rnd(['ar','fa']):numMode;
+      return m==='lat'?c:NUM[m][+c];
+    }
+    if(/[A-Z]/.test(c)){
+      const r=Math.random();
+      if(HG[c]&&r<(scr?.09:.06))return rnd(HG[c]);
+      if(scr&&r<.12)return rnd(GL);
+      return Math.random()<.38?c.toLowerCase():c;
+    }
+    return c;
+  }
+  function jmb(txt,scr){return txt.split('').map(c=>{if(c===' ')return ' ';const o=glyph(c,scr);
     return '<i style="color:'+pick()+'">'+o.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</i>'}).join('')}
-  function paint(){document.querySelectorAll('.tk-jmb').forEach(el=>{const v=el.dataset.v||el.dataset.t;if(v)el.innerHTML=jmb(v,!!el.dataset.t)});
-    document.querySelectorAll('.tk-jmb-w').forEach(el=>{el.style.color=pick()})}
+  function paint(){
+    if(!RMO&&Math.random()<(numMode==='lat'?.05:.14))numMode=numMode==='lat'?rnd(['ar','fa','mix','mix']):'lat';
+    document.querySelectorAll('.tk-jmb').forEach(el=>{const v=el.dataset.v||el.dataset.t;if(v)el.innerHTML=jmb(v,!!el.dataset.t)});
+    document.querySelectorAll('.tk-jmb-w').forEach(el=>{el.style.color=pick();
+      if(RMO)return;if(!el.dataset.n)el.dataset.n=el.textContent;
+      el.textContent=el.dataset.n.split('').map(c=>FA_TW[c]&&Math.random()<.12?rnd(FA_TW[c]):c).join('')})}
   function tick(){document.querySelectorAll('.tk-since').forEach(el=>{const v=el.dataset.fmt==='dhms'?dhms(el.dataset.since):since(el.dataset.since);
-    if(el.classList.contains('tk-jmb')){el.dataset.v=v;el.innerHTML=jmb(v,false)}else el.textContent=v})}
+    if(el.classList.contains('tk-jmb')){el.dataset.v=v;el.innerHTML=jmb(v,true)}else el.textContent=v})}
   tick();setInterval(tick,1000);setInterval(paint,RMO?1000:190);
 })();
 
