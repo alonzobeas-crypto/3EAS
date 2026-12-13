@@ -10382,16 +10382,18 @@ window.parent.postMessage({type:'__edit_mode_available'},'*');
 <style id="cfx-style">
 #cfx{position:fixed;inset:0;z-index:8900;display:none;overflow:hidden;font-family:'Courier Prime','Courier New',monospace;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #cfx.on{display:block}
-#cfx.solid{background:#050506}
+#cfx.solid{background:rgba(4,4,7,.74)}
 #cfx canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-#cfx .cfx-flat{position:absolute;left:0;right:0;top:0;height:120%;background:#050506;transform:translateY(-101%);pointer-events:none}
+#cfx .cfx-flat{position:absolute;left:0;right:0;top:0;height:120%;background:rgba(4,4,7,.74);transform:translateY(-101%);pointer-events:none}
 #cfx .cfx-tears{position:absolute;inset:0;pointer-events:none}
 #cfx .cfx-tear{position:absolute;left:-4%;right:-4%;height:5px;background:#000;box-shadow:0 -3px 0 rgba(255,0,60,.55),0 3px 0 rgba(0,255,230,.45)}
 #cfx .cfx-band{position:absolute;left:0;right:0;mix-blend-mode:screen;animation:cfxBand .09s steps(2,end) infinite}
 @keyframes cfxBand{0%{transform:translateX(-18px)}100%{transform:translateX(22px)}}
 html.cfx-spike #scroll{animation:cfxJit .42s steps(1,end)}
 @keyframes cfxJit{0%{transform:none}12%{transform:translate(-14px,2px) skewX(-6deg)}24%{transform:translate(9px,-3px)}36%{transform:translate(-4px,0) skewX(4deg)}52%{transform:translate(16px,1px)}68%{transform:translate(-8px,-2px)}84%{transform:translate(3px,0)}100%{transform:none}}
-html.cfx-gone body>*:not(#cfx):not(#cur):not(#cur-dot){visibility:hidden!important}
+/* the board blends into the site: the particle field, jukebox and ticker stay; the page content steps out */
+html.cfx-gone body>*:not(#cfx):not(#cur):not(#cur-dot):not(#s1-canvas):not(#signal-glitch-canvas):not(#threads):not(#grain-canvas):not(#ticker):not(#site-player){visibility:hidden!important}
+html.cfx-up #ticker,html.cfx-up #site-player{z-index:8950}
 #cfx .cfx-stage{position:absolute;inset:0;touch-action:none;visibility:hidden}
 #cfx .cfx-stage.on{visibility:visible}
 #cfx .cfx-board{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -10403,14 +10405,14 @@ html.cfx-gone body>*:not(#cfx):not(#cur):not(#cur-dot){visibility:hidden!importa
 #cfx .cfx-strs{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 #cfx .cfx-hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke}
 #cfx.foc .cfx-hit{pointer-events:none}
-#cfx .cfx-light{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 60% 48% at 50% 18%,rgba(205,222,245,.07),transparent 70%),radial-gradient(ellipse 85% 80% at 50% 45%,transparent 45%,rgba(0,0,0,.8) 100%)}
+#cfx .cfx-light{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 60% 48% at 50% 18%,rgba(205,222,245,.07),transparent 70%),radial-gradient(ellipse 85% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.45) 100%)}
 #cfx .cfx-scan{position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
 #cfx .cfx-hud{position:absolute;left:16px;top:max(14px,env(safe-area-inset-top));right:170px;font-size:12px;line-height:1.5;letter-spacing:2px;color:#e8e0c8;opacity:0;pointer-events:none;text-shadow:0 1px 2px #000}
-#cfx .cfx-hint{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:11px;letter-spacing:2.5px;color:#aeb8c3;opacity:0;pointer-events:none;padding:28px 16px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75));text-shadow:0 1px 2px #000}
+#cfx .cfx-hint{position:absolute;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 30px);text-align:center;font-size:11px;letter-spacing:2.5px;color:#aeb8c3;opacity:0;pointer-events:none;padding:4px 16px;text-shadow:0 1px 2px #000}
 #cfx .cfx-close{position:absolute;right:14px;top:max(10px,env(safe-area-inset-top));min-height:40px;background:rgba(0,0,0,.65);border:1px solid #e8e0c8;color:#f2ead6;font:13px 'Courier Prime',monospace;letter-spacing:2px;padding:8px 12px;cursor:none;opacity:0;pointer-events:none}
 #cfx .cfx-close.on{opacity:1;pointer-events:auto}
 #cfx .cfx-close:hover,#cfx .cfx-close:focus-visible{color:#fff;border-color:#ff3a28;outline:none}
-@media (max-width:560px){#cfx .cfx-hud{font-size:10px;letter-spacing:1.2px;right:178px}#cfx .cfx-close{font-size:12px;padding:8px 10px}}
+@media (max-width:560px){#cfx .cfx-hint{top:calc(max(14px,env(safe-area-inset-top)) + 58px)}#cfx .cfx-hud{font-size:10px;letter-spacing:1.2px;right:178px}#cfx .cfx-close{font-size:12px;padding:8px 10px}}
 </style>
 <script>
 /* ═══ CASE FILE: 3EAS ═══════════════════════════════════════════════════════════════════════════════
@@ -10526,7 +10528,7 @@ const Goo=(function(){
   'vec3 Lg=normalize(vec3(-.35,-.8,.55));vec3 r=reflect(-Lg,n);float sp=pow(max(r.z,0.),30.);float rim=pow(1.-n.z,1.4);'+
   'float rad=C*.5*(.32+.38*a+.45*sp+.3*rim);float dm=smoothstep(rad,rad-1.3,length(p-cc));'+
   'vec3 dc=vec3(.09,.095,.11)+vec3(.91,.88,.78)*sp*1.15+vec3(.37,.92,.83)*rim*.7+vec3(1.,.23,.16)*rim*rim*.35*(.5+.5*sin(n.x*7.+n.y*5.+uT*2.));'+
-  'float A=a*mix(.9,1.,dm);gl_FragColor=vec4(dc*dm*a,A);}';
+  'float A=a*mix(.74,.95,dm);gl_FragColor=vec4(dc*dm*a,A);}';
   function init(host){
     if(ok!==null)return ok;
     cv=document.createElement('canvas');cv.className='cfx-goo';host.appendChild(cv);
@@ -10790,25 +10792,28 @@ function renderLoop(now){
 function startLoop(){if(!loopRaf)loopRaf=requestAnimationFrame(renderLoop)}
 
 /* ── PAN / ZOOM / PARALLAX ── */
+let BOT=40;   // the bottom strip stays the site's: the ticker, plus the jukebox when it spans the screen (phones)
+function botRes(){const pl=document.getElementById('site-player');let b=40;
+  if(pl){const r=pl.getBoundingClientRect();if(r.height&&r.width>innerWidth*.6&&getComputedStyle(pl).display!=='none')b=Math.max(b,innerHeight-r.top)}return BOT=Math.min(b,innerHeight*.35)}
 let sc=1,px=0,py=0,vx=0,vy=0,drag=null,moved=false,inertia=0,mx=0,my=0,tx=0,ty=0;
-function fit(){const vw=innerWidth,vh=innerHeight;
+function fit(){botRes();const vw=innerWidth,vh=innerHeight-BOT;
   sc=vw<700?Math.min(1,Math.max(.5,(vh-90)/BOARD.h)):Math.min(1,Math.max(.5,(vh-70)/BOARD.h*1.12));
   const bw=BOARD.w*sc,bh=BOARD.h*sc;px=(vw-bw)/2;py=(vh-bh)/2+(vw<700?10:16);
   if(vw<700){const a=CASEFILE.items.find(i=>i.id==='dA');if(a){px=vw/2-(a.x+a.w/2)*sc}}baseSc=sc;clamp();apply()}
-function clamp(){const vw=innerWidth,vh=innerHeight,bw=BOARD.w*sc,bh=BOARD.h*sc,m=40;
+function clamp(){const vw=innerWidth,vh=innerHeight-BOT,bw=BOARD.w*sc,bh=BOARD.h*sc,m=40;
   px=bw<=vw-2*m?(vw-bw)/2:Math.min(m,Math.max(vw-bw-m,px));py=bh<=vh-2*m?(vh-bh)/2:Math.min(m+30,Math.max(vh-bh-m,py))}
 function apply(){board.style.transform=`translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) scale(${sc})`}
 /* zoom: tween scale + pan so board point (cx,cy) lands mid-screen. Touch: first tap on an item zooms onto it
    (focus) and lights its strings, a second tap opens it. Mouse: the wheel zooms around the pointer. */
 let baseSc=1,zoomRaf=0,focusId=null;
 function zoomTo(ns,cx,cy,ms){cancelAnimationFrame(zoomRaf);cancelAnimationFrame(inertia);const s0=sc,x0=px,y0=py,keep=[sc,px,py];
-  sc=ns;px=innerWidth/2-cx*ns;py=innerHeight/2-cy*ns;clamp();const gx=px,gy=py;[sc,px,py]=keep;const t0=performance.now();
+  sc=ns;px=innerWidth/2-cx*ns;py=(innerHeight-BOT)/2-cy*ns;clamp();const gx=px,gy=py;[sc,px,py]=keep;const t0=performance.now();
   const go=now=>{const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);sc=s0+(ns-s0)*e;px=x0+(gx-x0)*e;py=y0+(gy-y0)*e;apply();if(k<1)zoomRaf=requestAnimationFrame(go)};
   zoomRaf=requestAnimationFrame(go)}
 function showHint(t){if(!hint)return;hint.getAnimations&&hint.getAnimations().forEach(a=>a.cancel());hint.textContent=t;hint.style.opacity=1}
-function focusItem(o){const it=o.it;focusId=it.id;root.classList.add('foc');litItem(o);const ns=Math.min(1.6,(innerWidth-24)/it.w,(innerHeight-150)/it.h);
+function focusItem(o){const it=o.it;focusId=it.id;root.classList.add('foc');litItem(o);const ns=Math.min(1.6,(innerWidth-24)/it.w,(innerHeight-BOT-110)/it.h);
   zoomTo(Math.max(baseSc,ns),it.x+it.w/2,it.y+it.h/2,450);showHint(it.link?'TAP AGAIN TO OPEN: '+(it.caption||''):(it.caption||''))}
-function unfocus(){if(!focusId)return;focusId=null;root.classList.remove('foc');unlit();zoomTo(baseSc,(innerWidth/2-px)/sc,(innerHeight/2-py)/sc,400);showHint('SWIPE TO SEARCH · TAP TO INSPECT · TAP AGAIN TO OPEN')}
+function unfocus(){if(!focusId)return;focusId=null;root.classList.remove('foc');unlit();zoomTo(baseSc,(innerWidth/2-px)/sc,((innerHeight-BOT)/2-py)/sc,400);showHint('SWIPE TO SEARCH · TAP TO INSPECT · TAP AGAIN TO OPEN')}
 let tiltAsked=false;
 function onTilt(e){if(e.gamma==null)return;mx=Math.max(-1,Math.min(1,e.gamma/25));my=Math.max(-1,Math.min(1,(e.beta-45)/25))}
 function askTilt(){if(tiltAsked||RM)return;tiltAsked=true;const D=window.DeviceOrientationEvent;
@@ -10898,7 +10903,7 @@ async function open(src){
   else if(typeof fxClaim!=='function'||!fxClaim('casefile',36e5))return false;
   build();state='forming';const id=++seq;
   if(!rasterDone)rasterDone=raster().then(buildHits).catch(e=>{rasterDone=null;throw e});
-  cancelAnims();root.classList.add('on');root.classList.remove('solid','foc');stage.classList.remove('on');
+  cancelAnims();de.classList.add('cfx-up');root.classList.add('on');root.classList.remove('solid','foc');stage.classList.remove('on');
   [hud,hint,light,scan].forEach(e=>e.style.opacity=0);hint.textContent=touchUI?'SWIPE TO SEARCH · TAP TO INSPECT · TAP AGAIN TO OPEN':'DRAG TO SEARCH · SCROLL TO ZOOM · CLICK EVIDENCE · HOVER THE RED BLOCKS';
   closeBtn.classList.add('on');focusId=null;unlit();peelT.fill(0);peelHover.fill(0);U.peel.fill(0);U.sink=0;U.f=0;fStart=1e12;
   root.querySelectorAll('.cfx-r.peel').forEach(r=>r.classList.remove('peel'));
@@ -10929,7 +10934,7 @@ async function close(after){
   if(state==='idle'||state==='closing'){after&&after();return}
   const id=++seq;state='closing';unlit();cancelAnimationFrame(inertia);cancelAnimationFrame(zoomRaf);
   const fin=()=>{root.classList.remove('on','solid','foc');stage.classList.remove('on');tearsEl.innerHTML='';flat.style.transform='';Goo.stop();
-    closeBtn.classList.remove('on');focusId=null;state='idle';if(window.__fx&&window.__fx.name==='casefile')window.__fx.until=0;cancelAnims();after&&after()};
+    closeBtn.classList.remove('on');focusId=null;state='idle';de.classList.remove('cfx-up');if(window.__fx&&window.__fx.name==='casefile')window.__fx.until=0;cancelAnims();after&&after()};
   closeBtn.classList.remove('on');
   if(RM){pageBack();const a=anim(root,[{opacity:1},{opacity:0}],{duration:400,fill:'forwards'});await wait(420,id);fin();return}
   [hud,hint].forEach(e=>anim(e,[{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:250,fill:'forwards'}));
