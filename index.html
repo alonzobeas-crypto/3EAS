@@ -356,6 +356,10 @@ body{
 /* Arabic constant-glitch line (tk-perma tk-ar): no letter-spacing so the script
    stays joined; tkPerma swaps letters for their dot-twins and snaps joins. */
 .ti .tk-perma.tk-ar{letter-spacing:0;word-spacing:.35em;unicode-bidi:isolate}
+/* Persian/English line (tk-perma tk-mix): each phrase flips between the two (never all one language),
+   English letters flip case; Persian words keep joined letters (no letter-spacing) and their own direction. */
+.ti .tk-perma.tk-mix i{font-style:normal}
+.ti .tk-perma.tk-mix i.fa{letter-spacing:0;word-spacing:.35em;unicode-bidi:isolate}
 
 /* ══════════════════════════════
    SCENE 01 — HERO
@@ -6524,6 +6528,8 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     'WHAT\'S YOUR SOCIAL CREDIT SCORE? JUST ASK YOUR SOCIAL MEDIA FEED....',
     'AMERICA\'S ABOUT TO GET GAZAFIED. JUST ASK THAT 37 YEAR OLD CUTIE PIE AND THAT BITTER OLD MAN.',
     'MRNA AND GLP-1\'S. WHAT\'S THE CONNECTION?',
+    '@2026-12-12',
+    '<em class="tk-perma tk-mix" data-t="Remember|when you were|on all fours|and I had you|for dinner?" data-fa="یادته|وقتی|چهار دست و پا بودی|و من تو رو|شام خوردم؟">rEmeMBer <i class="fa" dir="rtl" lang="fa">وقتی</i> on ALL fOurs <i class="fa" dir="rtl" lang="fa">و من تو رو</i> FoR diNNer?</em>',
     '@'
   ];
   // ── DATE MARKERS ── A '@YYYY-MM-DD' entry in TICKER_RAW dates every line
@@ -7970,10 +7976,30 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
       return o;
     }).join('');
   }
+  // Persian/English line (.tk-mix): data-t / data-fa hold the same phrases split on '|'. Each phrase shows in one
+  // language and now and then flips to the other; at least one of each is always up. English letters sit in a
+  // mixed upper/lower pattern that keeps re-rolling; Persian gets the dot-twin glitch.
+  const mixEsc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function mixGlitch(el){
+    const en=(el.dataset.t||'').split('|'),fa=(el.dataset.fa||'').split('|'),n=en.length;
+    let L=el._mix;if(!L||L.length!==n){L=el._mix=en.map((_,i)=>i%2===0);el._cs=Math.random()*1e9|0}
+    for(let i=0;i<n;i++)if(Math.random()<.035)L[i]=!L[i];
+    if(L.every(x=>x))L[Math.random()*n|0]=false;else if(L.every(x=>!x))L[Math.random()*n|0]=true;   // never all one language
+    if(Math.random()<.12)el._cs=Math.random()*1e9|0;
+    let k=0;
+    el.innerHTML=en.map((w,i)=>{
+      if(!L[i])return '<i class="fa" dir="rtl" lang="fa">'+mixEsc(arGlitch(fa[i]||''))+'</i>';
+      return '<i>'+mixEsc(w.split('').map(c=>{k++;if(!/[a-z]/i.test(c))return c;
+        const up=((el._cs>>(k%29))^(k*2654435761>>>7))&1,r=Math.random();
+        if(r<.04&&HOMOGLYPH[c.toUpperCase()])return HOMOGLYPH[c.toUpperCase()];
+        return up?c.toUpperCase():c.toLowerCase()}).join(''))+'</i>';
+    }).join(' ');
+  }
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(function tkPerma(){
     document.querySelectorAll('#ti1 .tk-perma,#ti2 .tk-perma').forEach(el=>{
       const orig=el.dataset.t||'';
       if(el.classList.contains('tk-ar')){el.textContent=arGlitch(orig);return;}
+      if(el.classList.contains('tk-mix')){mixGlitch(el);return;}
       el.textContent=orig.split('').map(c=>{
         if(!/[a-zA-Z]/.test(c)||Math.random()>=0.12)return c;
         const up=c.toUpperCase(),roll=Math.random();
