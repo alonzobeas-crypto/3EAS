@@ -84,6 +84,19 @@ stutters. Face = `uploads/face-standin.jpg` (two 240x280 frames stacked: mouth s
 Answers come from the A.I. BABY Worker via `window.aibAsk`; with no Worker it answers with an `OFFAIR` line. It's user-started, so it
 takes the FX bus outright. Test: `?ask=your+question`.
 
+## Case file (evidence board)
+"CASE FILE: 3EAS" (`#cfx`, style + script block right before `</body>` in `index.html`): a glitch spike, then black goo
+(WebGL metaballs, half-res, bass-reactive via `spBands()`) floods the page and sets into a cork evidence board.
+- Open: long-press the hero `#hw1` (touch), click its bottom-right corner (mouse), `?casefile=1`, or `caseFile.open()`.
+  Rare idle run: 1 in 15 loads, only after the site's first minute + 20s without input (an exception to the FX clock,
+  like the ask face; it still claims the FX bus). Esc / `[ CLOSE FILE ]` drains it.
+- Edit content in the `CASEFILE` config at the top of that script: `items` (id, kind map|photo|paper|polaroid|doc, img,
+  x/y/w/h/r in board px, marker, caption, note, link) and `strings` ([fromId, toId]). Links: `track:<jukebox title>`,
+  `scene:<n>`, `url:<https://…>`, `subscribe`. In doc lines `{{text}}` is a peelable black bar; `{{text|link}}` links it.
+- Placeholder art lives in `assets/board/` (SVG); some items use photos from `assets/visions/`. Swap paths in the config.
+- Touch: first tap on an item zooms to it, second tap opens. Mouse: wheel zooms, hover lights strings.
+- prefers-reduced-motion: no spike or goo; the board fades in.
+
 ## Locked client previews
 `carnivision/` is a password-locked client preview at 3eascortex.com/carnivision/. Its HTML is AES-encrypted by
 `scripts/lock-page.mjs` because this repo is public. Never commit a client's readable source or the password here;
