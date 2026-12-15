@@ -93,6 +93,14 @@ a ring of 20 day signs (today lit red) and 13 numbers (today lit cyan) turn, and
 `SKYW.line()` + `SKYW.mesoLine()` write two ticker lines a day (dated today, LA) — no commit needed, built in the browser.
 Test: `?sky=YYYY-MM-DD` (another date), `?zodiac=sidereal`, `?ticker=sun in`, `?ticker=tonalpohualli`.
 
+## Born-today chart
+"IF YOU WERE BORN TODAY" (`#bornChart`, style + script right before `</body>`): a natal chart for the moment the visitor
+tuned in (real sky from `SKY`; rising sign = ecliptic degree on the eastern horizon of the station, Lincoln Heights
+34.059N 118.232W; checked against sunrise/sunset), Sun/Moon/Rising lines (`SAY`, one per sign), the day sign (MESO), today's
+tightest aspect, and "YOUR SIGNAL": an element read from how they used the site since load (clicks/keys = fire,
+scroll/depth/questions = air, music or video with sound = water, stillness/dwell = earth). Nothing is stored or sent.
+Opens from the daily ticker line (pushed with the sky lines, `data-chart` link), `#chart`, `?chart=1`, `bornChart.open()`.
+
 ## Bio forms (cells + neurons)
 Now and then the hero field goes micro (`BIO`, right after `SKYW` in `index.html`): each field particle buds two daughters
 (three on phones), they gather into a human cell (bilayer membrane, nucleus with pores/nucleolus/chromatin, rough ER,

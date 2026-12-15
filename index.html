@@ -6973,7 +6973,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   const TICKER_FRESH_DAYS=14;
   const TICKER_ADDED=new Map();
   // TODAY'S SKY: one line a day, written by the sky wheel (SKYW.line), dated today so it jumps the queue
-  try{const la=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());TICKER_RAW.push('@'+la,SKYW.line(),SKYW.mesoLine(),'@');}catch(e){}
+  try{const la=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());TICKER_RAW.push('@'+la,SKYW.line(),SKYW.mesoLine(),'<a href="#chart" data-chart style="color:#a8695a;text-decoration:underline">IF YOU WERE BORN TODAY, THIS IS YOUR CHART.</a>','@');}catch(e){}
   const items=(function(){
     const out=[];let d=null;
     TICKER_RAW.forEach(x=>{
@@ -11372,6 +11372,131 @@ if(!RM&&Math.random()<CASEFILE.odds){let lastIn=performance.now();const born=per
     open('idle').then(ok=>{if(ok)clearInterval(iv)})},3000)}
 if(/[?&]casefile=/.test(location.search))setTimeout(()=>open('user'),3000);
 })();
+</script>
+<!-- ═══ BORN TODAY CHART: "if you were born today, this is your chart" — cast for the moment the visitor tuned in (real
+     sky via SKY, rising sign from the station's horizon at Lincoln Heights) and read through how they talked to the site
+     (clicks, scroll, plays, questions, time on the line). Opens from the daily ticker line, #chart, ?chart=1 or bornChart.open(). -->
+<style id="bc-style">
+#bornChart{position:fixed;inset:0;z-index:8980;display:none;align-items:center;justify-content:center;background:rgba(4,4,7,.82);font-family:'Share Tech Mono',monospace;color:#e8e0c8}
+#bornChart.on{display:flex}
+#bornChart .bc-in{position:relative;width:min(900px,calc(100vw - 32px));max-height:calc(100vh - 90px);overflow:auto;border:1px solid rgba(232,224,200,.2);background:rgba(4,4,7,.9);padding:22px 24px 20px;display:grid;grid-template-columns:auto 1fr;gap:22px;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease}
+#bornChart.show .bc-in{opacity:1;transform:none}
+#bornChart h2{grid-column:1/-1;margin:0;font-weight:400;font-size:clamp(17px,2.4vw,24px);letter-spacing:.16em;color:#e8e0c8}
+#bornChart .bc-sub{grid-column:1/-1;margin:-14px 0 0;font-size:12px;letter-spacing:.14em;color:rgba(232,224,200,.55)}
+#bornChart canvas{display:block}
+#bornChart .bc-read{font-size:15px;line-height:1.55;letter-spacing:.04em}
+#bornChart .bc-read p{margin:0 0 12px}
+#bornChart .bc-k{display:block;font-size:12px;letter-spacing:.18em;color:rgba(232,224,200,.5)}
+#bornChart .bc-sun{color:#f2be3c}#bornChart .bc-moon{color:#e8e0c8}#bornChart .bc-asc{color:#5eead4}#bornChart .bc-sig{color:#ff3a28}#bornChart .bc-meso{color:#f2be3c}
+#bornChart .bc-stats{font-size:12px;letter-spacing:.1em;color:rgba(232,224,200,.6)}
+#bornChart .bc-foot{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:12px;letter-spacing:.14em;color:rgba(232,224,200,.5)}
+#bornChart button{background:none;border:1px solid rgba(232,224,200,.35);color:#e8e0c8;font:inherit;letter-spacing:.14em;padding:7px 12px;cursor:pointer}
+#bornChart button:hover,#bornChart button:focus-visible{border-color:#ff3a28;color:#ff3a28;outline:none}
+@media (max-width:768px){#bornChart .bc-in{grid-template-columns:1fr;padding:18px 16px 16px;gap:16px;max-height:calc(100vh - 110px)}#bornChart canvas{margin:0 auto}#bornChart .bc-read{font-size:14px}#bornChart .bc-foot{flex-direction:column;align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){#bornChart .bc-in{transition:none}}
+</style>
+<div id="bornChart" role="dialog" aria-modal="true" aria-labelledby="bcTitle"><div class="bc-in">
+  <h2 id="bcTitle">IF YOU WERE BORN TODAY</h2>
+  <p class="bc-sub" id="bcSub"></p>
+  <canvas id="bcCanvas" aria-hidden="true"></canvas>
+  <div class="bc-read" id="bcRead"></div>
+  <div class="bc-foot"><span>THIS CHART EXPIRES AT MIDNIGHT. COME BACK AND BE BORN AGAIN.</span><button type="button" id="bcClose">[ CLOSE CHART ]</button></div>
+</div></div>
+<script>
+const bornChart=(function(){
+  // ── the visitor's "communication" with the station, counted from load ──
+  const L={clicks:0,keys:0,scroll:0,depth:0,travel:0,plays:0,asks:0},born=new Date(performance.timeOrigin||Date.now());
+  let lx=null,ly=null,lsy=scrollY;
+  addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#bornChart'))L.clicks++},{passive:true,capture:true});
+  addEventListener('keydown',()=>L.keys++,{passive:true,capture:true});
+  addEventListener('pointermove',e=>{if(lx!==null)L.travel+=Math.min(400,Math.hypot(e.clientX-lx,e.clientY-ly));lx=e.clientX;ly=e.clientY},{passive:true});
+  addEventListener('scroll',()=>{L.scroll+=Math.abs(scrollY-lsy);lsy=scrollY;const m=document.documentElement.scrollHeight-innerHeight;if(m>0)L.depth=Math.max(L.depth,scrollY/m)},{passive:true});
+  document.addEventListener('play',e=>{const m=e.target;if((m.tagName==='AUDIO'||!m.muted)&&!/^data:/.test(m.currentSrc||m.src||''))L.plays++},true);   // music or a video with sound (not muted background loops or the silent audio unlock)
+  document.addEventListener('submit',e=>{if(e.target.closest&&e.target.closest('#askBox'))L.asks++},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('#askBox'))L.asks++},true);
+  const SIGNS=['ARIES','TAURUS','GEMINI','CANCER','LEO','VIRGO','LIBRA','SCORPIO','SAGITTARIUS','CAPRICORN','AQUARIUS','PISCES'];
+  const SAY={ARIES:'FIRST ON THE FREQUENCY, LAST TO ASK PERMISSION.',TAURUS:'SLOW HANDS ON THE DIAL. YOU KEEP WHAT YOU TUNE.',
+    GEMINI:'TWO TRANSMITTERS, ONE MOUTH. BOTH OF THEM TELLING THE TRUTH.',CANCER:'YOU BROADCAST FROM HOME AND HOME LISTENS BACK.',
+    LEO:'SPOTLIGHT ON THE STATIC. THE CROWD FOLLOWS THE GLOW.',VIRGO:'YOU CLEAN THE SIGNAL UNTIL IT HURTS.',
+    LIBRA:'YOU RIDE TWO CHANNELS UNTIL THEY AGREE.',SCORPIO:'YOU HEAR WHAT THE FREQUENCY IS HIDING.',
+    SAGITTARIUS:'LONG-RANGE ANTENNA. YOU PICK UP STATIONS FROM OTHER COUNTRIES.',CAPRICORN:'YOU BUILD THE TOWER BEFORE ANYONE ASKS FOR THE SONG.',
+    AQUARIUS:'PIRATE BY DESIGN. THE FCC ALREADY KNOWS YOUR NAME.',PISCES:'YOU DISSOLVE INTO THE NOISE AND COME BACK AS MUSIC.'};
+  const SHORT={sun:'SUN',moon:'MOON',mercury:'MERC',venus:'VEN',mars:'MARS',jupiter:'JUP',saturn:'SAT',uranus:'URA',neptune:'NEP',pluto:'PLU'};
+  const COL={sun:'242,190,60',moon:'232,224,200',mercury:'94,234,212',venus:'232,224,200',mars:'255,58,40',jupiter:'242,190,60',saturn:'200,186,140',uranus:'94,234,212',neptune:'94,234,212',pluto:'190,22,48'};
+  const ACOL={conj:'232,224,200',soft:'94,234,212',hard:'255,58,40'};
+  const LAT=34.0590,LON=-118.2321;   // the station: Lincoln Heights, NELA
+  const R=Math.PI/180;
+  function when(){const q=new URLSearchParams(location.search).get('sky');
+    if(q&&/^\d{4}-\d\d-\d\d$/.test(q)){const d=new Date(born);const [y,m,dd]=q.split('-').map(Number);d.setFullYear(y,m-1,dd);return d}return born}
+  // rising sign: the ecliptic degree on the station's eastern horizon at the moment you arrived
+  function ascendant(d){const jd=d.getTime()/864e5+2440587.5,T=(jd-2451545)/36525,eps=(23.439291-.0130042*T)*R;
+    const gmst=(280.46061837+360.98564736629*(jd-2451545)+.000387933*T*T)%360,ramc=((gmst+LON)%360+360)%360*R;
+    let a=Math.atan2(Math.cos(ramc),-(Math.sin(ramc)*Math.cos(eps)+Math.tan(LAT*R)*Math.sin(eps)))/R;return (a+360)%360}
+  function profile(){const sec=performance.now()/1000,min=Math.max(.5,sec/60);
+    const S={fire:L.clicks/min/6+L.keys/min/60,air:L.scroll/min/2500+L.depth*.8+L.asks*.5,water:L.plays*1.1,
+      earth:Math.max(0,1.1-(L.travel/min)/9000-(L.clicks/min)/12)+(sec>180?.35:0)};
+    const top=Object.keys(S).sort((a,b)=>S[b]-S[a])[0];
+    const P={fire:['mars','YOU CLICKED FIRST AND READ LATER.','HAS YOUR HANDS.'],earth:['saturn','YOU STAYED STILL AND LET THE SIGNAL COME TO YOU.','KEEPS YOUR TIME.'],
+      air:['mercury','YOU WORKED THE WHOLE STATION LOOKING FOR THE DOOR.','CARRIES YOUR MAIL.'],water:['moon','YOU PRESSED PLAY AND STOPPED TALKING.','RUNS YOUR TIDES.']}[top];
+    const m=Math.floor(sec/60),s=Math.floor(sec%60),k=n=>n>=1000?(n/1000).toFixed(1)+'K':String(Math.round(n));
+    const stats=`ON THE LINE ${m}M ${String(s).padStart(2,'0')}S · ${L.clicks} TOUCH${L.clicks===1?'':'ES'} · ${k(L.scroll)} PX OF SCROLL · ${L.plays} TRANSMISSION${L.plays===1?'':'S'} PLAYED · ${L.asks} QUESTION${L.asks===1?'':'S'} ASKED`;
+    return {el:top.toUpperCase(),planet:P[0],line:P[1],rule:P[2],stats}}
+  const box=document.getElementById('bornChart'),cv=document.getElementById('bcCanvas'),cx=cv.getContext('2d');let raf=0,lastFocus=null;
+  function draw(sky,asc,t){const S=Math.min(innerWidth>768?380:330,innerWidth-48),d=Math.min(2,devicePixelRatio||1);
+    if(cv.width!==S*d){cv.width=cv.height=S*d;cv.style.width=cv.style.height=S+'px'}
+    cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,S,S);const c=S/2,A=lon=>Math.PI+(lon-asc)*R,P=(lon,r)=>[c+Math.cos(A(lon))*r,c-Math.sin(A(lon))*r];
+    const e=x=>Math.max(0,Math.min(1,x)),k1=e(t/600),k2=e((t-400)/900),k3=e((t-1100)/700);
+    cx.globalAlpha=k1;cx.lineWidth=1;
+    for(const [r,a] of [[S*.47,.35],[S*.39,.25],[S*.2,.14]]){cx.strokeStyle=`rgba(232,224,200,${a})`;cx.beginPath();cx.arc(c,c,r,0,6.2832);cx.stroke()}
+    cx.font=`${S>340?11:10}px 'Share Tech Mono',monospace`;cx.textAlign='center';cx.textBaseline='middle';
+    for(let i=0;i<12;i++){const [x1,y1]=P(i*30,S*.39),[x2,y2]=P(i*30,S*.47);cx.strokeStyle='rgba(232,224,200,.3)';cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();
+      const [tx,ty]=P(i*30+15,S*.43);cx.fillStyle='rgba(94,234,212,.75)';cx.fillText(SIGNS[i].slice(0,3),tx,ty)}
+    for(let h=0;h<12;h++){const [x1,y1]=P(asc+h*30,S*.2),[x2,y2]=P(asc+h*30,S*.39);cx.strokeStyle=h%3?'rgba(232,224,200,.1)':'rgba(232,224,200,.32)';cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke()}
+    const [ax,ay]=P(asc,S*.5);cx.fillStyle='#5eead4';cx.textAlign='left';cx.fillText('ASC',Math.max(2,ax-2),ay-9);cx.textAlign='center';
+    // planets: spread when crowded
+    const pl=sky.planets.map(p=>({p,lon:p.lon,r:S*.33})).sort((a,b)=>a.lon-b.lon);
+    for(let i=1;i<pl.length;i++){let dd=pl[i].lon-pl[i-1].lon;if(dd<8&&pl[i-1].r>S*.3)pl[i].r=S*.27}
+    cx.globalAlpha=k3;cx.lineWidth=1;
+    const pos={};pl.forEach(q=>{pos[q.p.k]=P(q.lon,S*.2)});
+    for(const a of sky.aspects){const pa=sky.planets[a.a],pb=sky.planets[a.b],[x1,y1]=pos[pa.k],[x2,y2]=pos[pb.k];
+      cx.strokeStyle=`rgba(${ACOL[a.kind]},${(.22+a.exact*.45).toFixed(2)})`;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke()}
+    pl.forEach((q,i)=>{const kk=e((t-400-i*90)/500);cx.globalAlpha=kk;const [x,y]=P(q.lon,q.r),col=COL[q.p.k];
+      const g=cx.createRadialGradient(x,y,0,x,y,10);g.addColorStop(0,`rgba(${col},.8)`);g.addColorStop(1,`rgba(${col},0)`);cx.fillStyle=g;cx.beginPath();cx.arc(x,y,10,0,6.2832);cx.fill();
+      cx.fillStyle=`rgb(${col})`;cx.beginPath();cx.arc(x,y,2.4,0,6.2832);cx.fill();
+      const [lx2,ly2]=P(q.lon,q.r-15);cx.font=`${S>340?11:10}px 'Share Tech Mono',monospace`;cx.fillStyle=`rgba(${col},.95)`;cx.fillText(SHORT[q.p.k]+(q.p.retro?' R':''),lx2,ly2);
+      const [dx2,dy2]=P(q.lon,S*.2);cx.strokeStyle=`rgba(${col},.35)`;cx.beginPath();cx.moveTo(x,y);cx.lineTo(dx2,dy2);cx.stroke()});
+    cx.globalAlpha=1;void k2}
+  function open(){if(!window.SKY)return;const d=when(),sky=SKY.at(d),asc=ascendant(d),ascSign=SIGNS[Math.floor(asc/30)],sun=sky.planets[0],moon=sky.planets[1],pr=profile();
+    const sig=sky.planets.find(p=>p.k===pr.planet),tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+    const tm=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).toUpperCase(),dt=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}).toUpperCase();
+    document.getElementById('bcSub').textContent=`BORN ${dt}, ${tm} YOUR TIME, THE MOMENT YOU TUNED IN. CAST FROM THE STATION'S HORIZON: LINCOLN HEIGHTS, 34.06°N 118.23°W.`;
+    let m=null;try{const la=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(d).split('-').map(Number);m=MESO.at(...la)}catch(e){}
+    const big=sky.aspects.filter(a=>a.a>1||sky.planets[a.a].k==='sun').sort((x,y)=>y.exact-x.exact)[0];
+    const asp=big?`${sky.planets[big.a].name} ${big.name} ${sky.planets[big.b].name}: ${big.kind==='hard'?'THE STATIC FIGHTS BACK. KEEP TRANSMITTING.':big.kind==='soft'?'THE SIGNAL CARRIES FURTHER THAN YOU THINK.':'TWO VOICES ON ONE FREQUENCY.'}`:'';
+    const same=sun.sign===moon.sign;
+    document.getElementById('bcRead').innerHTML=
+      `<p><span class="bc-k">SUN · WHAT YOU BROADCAST</span><span class="bc-sun">SUN IN ${sun.sign} ${sun.deg|0}°${same?' · MOON THERE TOO':''}.</span> ${SAY[sun.sign]}</p>`+
+      (same?'':`<p><span class="bc-k">MOON · WHAT YOU KEEP OFF AIR</span><span class="bc-moon">MOON IN ${moon.sign}, ${sky.moon.phase}.</span> ${SAY[moon.sign]}</p>`)+
+      `<p><span class="bc-k">RISING · HOW YOU CAME THROUGH THE STATIC</span><span class="bc-asc">${ascSign} RISING ${Math.floor(asc%30)}°.</span> ${SAY[ascSign]}</p>`+
+      `<p><span class="bc-k">YOUR SIGNAL · READ FROM HOW YOU TALKED TO THIS STATION</span><span class="bc-sig">${pr.el}.</span> ${pr.line} ${sig.name} (IN ${sig.sign} TODAY${sig.retro?', RETROGRADE':''}) ${pr.rule}</p>`+
+      (asp?`<p><span class="bc-k">TODAY'S TIGHTEST THREAD</span>${asp}</p>`:'')+
+      (m?`<p><span class="bc-k">DAY SIGN · TONALPOHUALLI / TZOLK'IN</span><span class="bc-meso">${m.num} ${m.nahuatl} (${m.num} ${m.english}) · ${m.num} ${m.maya}.</span></p>`:'')+
+      `<p class="bc-stats">${pr.stats}</p>`;
+    lastFocus=document.activeElement;box.classList.add('on');requestAnimationFrame(()=>box.classList.add('show'));
+    const red=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now();cancelAnimationFrame(raf);
+    const loop=now=>{const t=red?9999:now-t0;draw(sky,asc,t);if(t<2600)raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+    document.getElementById('bcClose').focus({preventScroll:true})}
+  function close(){box.classList.remove('show');setTimeout(()=>box.classList.remove('on'),300);cancelAnimationFrame(raf);
+    if(location.hash==='#chart')history.replaceState(null,'',location.pathname+location.search);if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
+  document.getElementById('bcClose').addEventListener('click',close);
+  box.addEventListener('click',e=>{if(e.target===box)close()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('on'))close()});
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-chart]');if(a){e.preventDefault();open()}},true);
+  addEventListener('hashchange',()=>{if(location.hash==='#chart')open()});
+  if(location.hash==='#chart'||new URLSearchParams(location.search).get('chart'))setTimeout(open,4000);
+  return {open,close,ascendant,log:L};
+})();
+window.bornChart=bornChart;
 </script>
 </body>
 </html>
