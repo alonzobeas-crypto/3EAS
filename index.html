@@ -2267,7 +2267,7 @@ const SKYW=(function(){
       if(p.retro){s.st-=st;if(s.st<=0){s.st=120+Math.random()*240;s.kick=1}s.kick=(s.kick||0)*.9;lon+=s.kick*3*Math.sin(t*40)}   // the backward stutter
       const [hxp,hyp]=home(lon);
       s.wa+=(Math.random()-.5)*.25;s.vx+=Math.cos(s.wa)*.01;s.vy+=Math.sin(s.wa)*.01;
-      const dx=mx-(hxp+s.ox),dy=my-(hyp+s.oy),d=Math.hypot(dx,dy);if(d<90&&d>.01){const f=(1-d/90)*.35;s.vx-=dx/d*f;s.vy-=dy/d*f}
+      const dx=mx-(hxp+s.ox),dy=my-(hyp+s.oy),d=Math.hypot(dx,dy);if(d<60){s.vx*=.6;s.vy*=.6}   // the cursor holds a planet still (so it can be read), it doesn't chase it off
       s.vx+=-s.ox*.004;s.vy+=-s.oy*.004;s.vx*=.95;s.vy*=.95;s.ox+=s.vx*st;s.oy+=s.vy*st;
       pos[p.k]=[hxp+s.ox,hyp+s.oy,d]}
     // aspect threads, bucketed by kind x strength
@@ -2284,7 +2284,7 @@ const SKYW=(function(){
       if(p.retro&&Math.random()<.04)a*=.3;   // flicker
       const g=sprite(c),R=r*7;hx.globalAlpha=Math.min(1,a*.8);hx.drawImage(g,x-R,y-R,R*2,R*2);
       hx.globalAlpha=Math.min(1,a+.15);hx.fillStyle=`rgb(${c})`;hx.beginPath();hx.arc(x,y,r*.55,0,6.283);hx.fill();hx.globalAlpha=1;
-      if(d<34)hot=p;
+      if(d<40)hot=p;
       hx.font=`${hw>768?13:11}px 'Share Tech Mono',monospace`;hx.globalAlpha=.5*a;hx.fillStyle=`rgb(${c})`;hx.fillText(p.glyph,x+r+4,y-r-3);hx.globalAlpha=1}   // its glyph rides beside it
     // label: the hovered planet, or now and then a random one ("♂ MARS ♍ VIRGO 6° R")
     if(!hot&&now>nextLabel){labelK=sky.planets[(Math.random()*sky.planets.length)|0].k;labelUntil=now+3800;nextLabel=now+9000+Math.random()*9000}
