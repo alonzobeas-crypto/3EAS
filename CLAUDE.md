@@ -114,6 +114,13 @@ becomes membranes. A third of the field stays free during a form; each free dot 
 they fire often (several spikes at once, bass fires one), the soma swells and flashes, random dendrite dots flare
 ("thoughts"), and a spike reaching the boutons sends a ripple of light out through the free field (`BIO.zap`).
 Test: `?bio=cell`, `?bio=neuron`, `?bio=network` (starts at 1.5s).
+The Moon is a fourth form and opens every round of the deck: the real Moon as it hangs over Lincoln Heights at that moment
+(`moonSky`: phase from `SKY`, bright-limb angle minus the parallactic angle so it's tilted the way it looks from there;
+below the horizon it's drawn as it crosses the south). Lit side = packed bone dots, maria (`MARIA`, selenographic lon/lat/radius)
+= sparse dim dots, Tycho/Copernicus bright, dark side = faint earthshine dots + the limb ring; a caption gives phase, % lit, altitude
+and direction. It holds still like the words. Test: `?bio=moon`, another time: `&moon=2026-12-24T08:00:00Z`.
+
+The eye glitch (`#s1eye`) shows through a halftone dot mask with a round vignette so it reads as particles, not a video block.
 
 ## The words (particle message)
 Every 5 minutes (first at 5 min) the field spells the message in `PHRASES` (top of `BIO`): "DO NOT LET THEM DIVIDE US." /

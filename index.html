@@ -448,6 +448,14 @@ body{
 @keyframes eyeChromaB{0%,100%{opacity:.1}55%{opacity:.45}85%{opacity:.08}}
 @media (max-width:860px){.s1-eye::before{width:min(30vw,220px)}.s1-ring2{width:min(46vw,320px)}.s1-ring3{width:min(18vw,130px)}}
 @media (prefers-reduced-motion:reduce){.s1-eye video{animation:none!important}.s1-eye::after,.s1-eye::before,.s1-ring2,.s1-ring3{animation:none}}
+/* The eye as particles: the clip shows through a halftone dot grid with a soft round vignette, so it reads as a dot
+   field like the hero (the particle web stays visible between the dots) instead of a solid video block. */
+.s1-eye video,.s1-eye.eye-small video{--dot:radial-gradient(circle,#000 0 1.25px,transparent 1.9px) 0 0/5px 5px;--fade:radial-gradient(closest-side,#000 35%,rgba(0,0,0,.45) 70%,transparent) 50% 50%/var(--eye-fw,70%) 100% no-repeat;
+  -webkit-mask:var(--dot),var(--fade);-webkit-mask-composite:source-in;mask:var(--dot),var(--fade);mask-composite:intersect;opacity:.7}
+.s1-eye.eye-small video{--dot:radial-gradient(circle,#000 0 1.1px,transparent 1.7px) 0 0/4px 4px;--eye-fw:100%}
+.s1-eye video.v-r,.s1-eye video.v-b{--dot:radial-gradient(circle,#000 0 1px,transparent 1.6px) 2px 2px/5px 5px}
+.s1-eye::after{opacity:.12}
+.s1-eye::before,.s1-ring2,.s1-ring3{-webkit-mask:radial-gradient(circle,#000 0 1.3px,transparent 2px) 0 0/6px 6px;mask:radial-gradient(circle,#000 0 1.3px,transparent 2px) 0 0/6px 6px}
 
 /* Second, independent hero overlay -- its own video, its own timer, no
    relation to the eye sigil beyond sharing the hero. Shown plainly (no
@@ -2389,7 +2397,7 @@ window.SKYW=SKYW;
    Hooks in drawHP: BIO.frame() once per frame, BIO.steer() per particle, BIO.dot() + BIO.fill() for the dots,
    BIO.link for the line cutoff (shrinks so the web turns into membranes). */
 const BIO=(function(){
-  const q=new URLSearchParams(location.search),force=['cell','neuron','network'].includes(q.get('bio'))?q.get('bio'):null;
+  const q=new URLSearchParams(location.search),force=['cell','neuron','network','moon'].includes(q.get('bio'))?q.get('bio'):null;
   let GATH=7000,LIVE=17000,FADE=7000,TOT=GATH+LIVE+FADE;
   // THE WORDS: every 5 minutes the field spells the message, one phrase at a time (10s each, 30s held), covering the
   // whole screen: the page fades out under it and only the ticker stays. ?words=1 shows it at 1.5s.
@@ -2466,6 +2474,42 @@ const BIO=(function(){
     for(let i=0;i<5;i++){const a=aa+(i/4-.5)*1.7,l=(.07+R()*.06)*scale,bx=tx+Math.cos(a)*l,by=ty+Math.sin(a)*l;
       poly([[tx,ty],[bx,by]],BONE,ao,1,1.1);poly(ring(bx,by,.016*scale,12),RED,Object.assign({},ao,{u:1.15,z:1.3}))}
   }
+  // ── THE MOON as it hangs over Lincoln Heights right now: real phase, the bright limb turned the way it faces the
+  //    horizon there (position angle of the bright limb minus the parallactic angle), the maria where they sit ──
+  const LAT=34.059,LON=-118.2321,DEG=Math.PI/180,MARIA=[[-15,33,11],[17,28,8.5],[31,8.5,9.5],[59,17,6],[51,-8,8],[35,-15,5],[-17,-21,8],[-39,-24,5.5],[-57,18,17],[-45,8,10],[-25,-8,7],[5,55,4],[-10,57,4],[20,57,4],[-80,0,6]];
+  function moonSky(date){
+    if(!window.SKY)return null;const sk=SKY.at(date),lm=sk.planets[1].lon*DEG,ls=sk.planets[0].lon*DEG,dJ=date.getTime()/864e5+2440587.5-2451545,eps=23.4393*DEG;
+    const bm=5.128*DEG*Math.sin((93.272+13.229350*dJ)*DEG);   // the Moon's ecliptic latitude, near enough for its tilt
+    const eq=(l,b)=>{const x=Math.cos(b)*Math.cos(l),y=Math.cos(b)*Math.sin(l)*Math.cos(eps)-Math.sin(b)*Math.sin(eps),z=Math.cos(b)*Math.sin(l)*Math.sin(eps)+Math.sin(b)*Math.cos(eps);return [Math.atan2(y,x),Math.asin(z)]};
+    const [a,d]=eq(lm,bm),[a0,d0]=eq(ls,0),phi=LAT*DEG;
+    const chi=Math.atan2(Math.cos(d0)*Math.sin(a0-a),Math.sin(d0)*Math.cos(d)-Math.cos(d0)*Math.sin(d)*Math.cos(a0-a));   // bright limb, N through E
+    const H=((280.46061837+360.98564736629*dJ+LON)*DEG)-a;
+    const alt=Math.asin(Math.sin(phi)*Math.sin(d)+Math.cos(phi)*Math.cos(d)*Math.cos(H))/DEG;
+    const az=(Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(phi)-Math.tan(d)*Math.cos(phi))/DEG+180+360)%360;
+    const qa=alt>0?Math.atan2(Math.sin(H),Math.tan(phi)*Math.cos(d)-Math.sin(d)*Math.cos(H)):0;   // parallactic angle (below the horizon: as it crosses the south)
+    return {k:sk.moon.illum,phase:sk.moon.phase,chi,q:qa,alt,az}}
+  let MOON=null;
+  function moonTargets(N){
+    const mq=q.get('moon'),md=mq&&!isNaN(Date.parse(mq))?new Date(mq):new Date(),m=MOON=moonSky(md);if(!m)return null;
+    const ci=2*m.k-1,si=Math.sqrt(Math.max(0,1-ci*ci)),sx=-Math.sin(m.chi)*si,sy=-Math.cos(m.chi)*si,cr=Math.cos(m.q),sr=Math.sin(m.q);
+    const ring=Math.round(N*.1),DARK=.22,out=[];let M=Math.max(60,Math.round((N-ring)/(m.k+DARK*(1-m.k))));
+    const mare=(x,y,z)=>{const lat=Math.asin(-y),lon=Math.atan2(x,z);for(const [mo,ma,r] of MARIA){const c=Math.sin(lat)*Math.sin(ma*DEG)+Math.cos(lat)*Math.cos(ma*DEG)*Math.cos(lon-mo*DEG);if(c>Math.cos(r*DEG))return 1}return 0};
+    const crater=(x,y,z,lo,la,r)=>{const lat=Math.asin(-y),lon=Math.atan2(x,z);return Math.sin(lat)*Math.sin(la*DEG)+Math.cos(lat)*Math.cos(la*DEG)*Math.cos(lon-lo*DEG)>Math.cos(r*DEG)};
+    const put=(x,y,c,z,j)=>out.push({x:x*cr-y*sr,y:x*sr+y*cr,c,g:0,j,z});   // turn north-up into how it hangs from the horizon here
+    for(let pass=0;pass<2;pass++){out.length=0;   // the seas are sparse, so size the spiral to land on N dots
+    for(let i=0;i<M;i++){const r=Math.sqrt((i+.5)/M)*.985,a=i*2.399963,x=r*Math.cos(a),y=r*Math.sin(a),z=Math.sqrt(Math.max(0,1-x*x-y*y));
+      const lit=x*sx+y*sy+z*ci>0;
+      if(lit){if(crater(x,y,z,-11,-43,2.2)||crater(x,y,z,-20,10,1.6))put(x,y,BONE,1.45,.004);else if(mare(x,y,z)){if(i%5<2)put(x,y,TAN,.55,.004)}else put(x,y,BONE,1.15,.004)}   // maria: dark seas = fewer, dimmer dots
+      else if(R()<DARK)put(x,y,R()<.3?BLUE:TAN,.62,.008)}   // earthshine: a few dim dots on the dark side
+    if(!pass)M=Math.round(M*(N-ring)/Math.max(1,out.length))}
+    for(let i=0;i<ring;i++){const a=i/ring*6.2832,x=Math.cos(a),y=Math.sin(a),lit=x*sx+y*sy>0||m.k>.98;put(x,y,lit?BONE:TAN,lit?1.05:.8,.003)}
+    while(out.length>N)out.splice((R()*out.length)|0,1);
+    while(out.length<N){const s0=out[(R()*out.length)|0];out.push(Object.assign({},s0,{x:s0.x+(R()-.5)*.01,y:s0.y+(R()-.5)*.01}))}
+    out.forEach((t,j)=>{t.f=.6+((j*.618)%1)*1.4;t.p=j*2.39});
+    moonStep=Math.sqrt(Math.PI/M);return out}
+  let moonStep=.05;
+  function moonCaption(){const m=MOON;if(!m)return null;const D=['N','NE','E','SE','S','SW','W','NW'][Math.round(m.az/45)%8];
+    return ['THE MOON OVER LINCOLN HEIGHTS, RIGHT NOW',`${m.phase} · ${Math.round(m.k*100)}% LIT · `+(m.alt>0?`${Math.round(m.alt)}° UP IN THE ${D}`:'BELOW THE HORIZON')]}
   function textTargets(i,N){
     const de=document.documentElement,W=hw,H=hh-40,sc=.5,c=document.createElement('canvas');c.width=Math.ceil(W*sc);c.height=Math.ceil(H*sc);
     const x=c.getContext('2d',{willReadFrequently:true}),words=PHRASES[i].split(' '),fam="'Share Tech Mono',monospace";
@@ -2500,7 +2544,7 @@ const BIO=(function(){
     flash=pulses.map(()=>0);sparkPool=[];T.forEach((t,i)=>{if(form==='cell'?!t.ma:t.bp!==undefined)sparkPool.push(i)});sparks=[];zaps=[];
   }
   // unit coords -> screen (portrait screens get the form turned 90°); the whole form breathes and turns a touch
-  function place(now){const e=now-t0,tt=e/1000,wq=form==='words'?.08:1,b=1+.018*wq*Math.sin(e/1300),rot=((e/TOT-.5)*.12+.06*Math.sin(tt*.19))*wq,c=Math.cos(rot),s=Math.sin(rot);
+  function place(now){const e=now-t0,tt=e/1000,wq=form==='words'||form==='moon'?.08:1,b=1+.018*wq*Math.sin(e/1300),rot=((e/TOT-.5)*.12+.06*Math.sin(tt*.19))*wq,c=Math.cos(rot),s=Math.sin(rot);
     const DX=.05*wq*Math.sin(tt*.23),DY=.035*wq*Math.cos(tt*.17);   // the whole form drifts (the words hold still)
     SOM=pulses.map(()=>[0,0,0]);END=pulses.map(()=>[0,0,0]);
     for(let i=0;i<T.length;i++){const t=T[i];let x=t.x,y=t.y;
@@ -2523,7 +2567,7 @@ const BIO=(function(){
   function zap(p,rr,st){for(const z of zaps)if(p.zid!==z.id){const d=Math.hypot(p.x-z.x,p.y-z.y);if(Math.abs(d-z.r)<26){p.zid=z.id;p.zap=Math.max(p.zap||0,z.l*(1-z.r/300))}}
     if(!(p.zap>0))return;p.zap-=.03*st;const r=rr*(1+p.zap*1.6);const b=buckets[HOT];b.moveTo(p.x+r,p.y);b.arc(p.x,p.y,r,0,6.2832)}
   function start(now,which){
-    if(!deck.length)deck=['cell','neuron','network'].sort(()=>R()-.5);
+    if(!deck.length){deck=['cell','neuron','network'].sort(()=>R()-.5);if(window.SKY)deck.push('moon')}   // the moon opens every round
     form=which||(force&&!t0?force:deck.pop());const W=form==='words';
     if(W){GATH=6000;LIVE=30000;FADE=6000}else{GATH=7000;LIVE=17000;FADE=7000}TOT=GATH+LIVE+FADE;
     arr=hpart;const field=hpart.filter(p=>!p.legacy).sort(()=>R()-.5),parents=field.slice(0,Math.round(field.length*(W?.8:.65))),kids=[];
@@ -2532,7 +2576,9 @@ const BIO=(function(){
     const KIDS=W?(parents.length<260?6:5):(parents.length<260?4:3);   // phones (300-dot field) get more daughters so the form still reads; the words need the most
     for(const p of parents)for(let i=0;i<KIDS;i++)kids.push({x:p.x+(R()-.5)*2,y:p.y+(R()-.5)*2,vx:p.vx,vy:p.vy,r:p.r*(.55+R()*.45),wa:R()*6.28,kid:1,par:p});
     hpart.push(...kids);all=parents.concat(kids);
-    if(W){port=false;Sc=1;cx=hw/2;cy=(hh-40)/2;phrase=0;T=textTargets(0,all.length);G=[{a:0,ph:0}];pulses=[];flash=[];sparkPool=T.map((_,i)=>i);sparks=[];zaps=[];L=Math.max(9,Math.min(22,wstep*2))}
+    const MT=form==='moon'?moonTargets(all.length):null;if(form==='moon'&&!MT)form='cell';
+    if(MT){port=false;Sc=Math.min(hw,hh)*(hw>768?.34:.4);cx=hw/2;cy=hh*.45;T=MT;G=[{a:0,ph:0}];pulses=[];flash=[];sparkPool=T.map((_,i)=>i);sparks=[];zaps=[];L=Math.max(10,Math.min(26,moonStep*Sc*1.9))}
+    else if(W){port=false;Sc=1;cx=hw/2;cy=(hh-40)/2;phrase=0;T=textTargets(0,all.length);G=[{a:0,ph:0}];pulses=[];flash=[];sparkPool=T.map((_,i)=>i);sparks=[];zaps=[];L=Math.max(9,Math.min(22,wstep*2))}
     else{port=hh>hw*1.1;const ex=1.02,ey=.66;Sc=port?Math.min(hh*.4/ex,hw*.45/ey):Math.min(hw*.44/ex,hh*.4/ey);cx=hw/2;cy=hh*.47;
     build(all.length);L=Math.max(14,Math.min(30,h*Sc*3))}X=new Float32Array(T.length);Y=new Float32Array(T.length);Hot=new Float32Array(T.length);t0=now;place(now);
     // nearest-angle hand-off so the swarm condenses instead of criss-crossing
@@ -2587,7 +2633,7 @@ const BIO=(function(){
     }else if(!live)pulses.forEach(P=>P.length=0);
     for(let i=0;i<flash.length;i++)flash[i]*=Math.pow(.04,dt);
     // stray thoughts: random dendrite dots flare and fade (a cell just twinkles)
-    if(live&&sparkPool.length){let n=dt*(form==='cell'?6:form==='words'?12:28)*(1+band.bass*3);while(n>0){if(R()<n)sparks.push({i:sparkPool[(R()*sparkPool.length)|0],l:1});n--}}
+    if(live&&sparkPool.length){let n=dt*(form==='cell'||form==='moon'?6:form==='words'?12:28)*(1+band.bass*3);while(n>0){if(R()<n)sparks.push({i:sparkPool[(R()*sparkPool.length)|0],l:1});n--}}
     for(let i=sparks.length-1;i>=0;i--){sparks[i].l-=dt*2.4;if(sparks[i].l<=0)sparks.splice(i,1)}
     if(sparks.length>90)sparks.splice(0,sparks.length-90);
     for(let i=zaps.length-1;i>=0;i--){const z=zaps[i];z.r+=dt*330;if(z.r>300)zaps.splice(i,1)}
@@ -2614,6 +2660,8 @@ const BIO=(function(){
     const sc=Sc*(form==='network'?.06:.11);
     for(let i=0;i<flash.length;i++){const S=SOM[i];if(flash[i]>.03&&S&&S[2]){const R2=sc*(1.6+flash[i]*1.4);hx.globalAlpha=flash[i]*k*.85;hx.drawImage(glowS,S[0]/S[2]-R2,S[1]/S[2]-R2,R2*2,R2*2)}}
     for(const z of zaps){const l=1-z.r/300,R2=sc*(.8+z.r/120);hx.globalAlpha=Math.max(0,l)*k*.7;hx.drawImage(glowS,z.x-R2,z.y-R2,R2*2,R2*2)}
+    if(form==='moon'){const cap=moonCaption();if(cap){const fs=hw>768?15:12,y=cy+Sc+fs*2.2;hx.save();hx.globalAlpha=k*.9;hx.font=`${fs}px 'Share Tech Mono',monospace`;hx.textAlign='center';hx.lineJoin='round';
+      cap.forEach((t,i)=>{const yy=y+i*fs*1.45;hx.lineWidth=4;hx.strokeStyle='rgba(4,4,7,.85)';hx.strokeText(t,cx,yy);hx.fillStyle=i?'rgba(200,186,140,.95)':'rgba(232,224,200,.95)';hx.fillText(t,cx,yy)});hx.restore()}}
     hx.globalAlpha=1}
   return api;
 })();
