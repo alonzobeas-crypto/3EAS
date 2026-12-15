@@ -2308,9 +2308,11 @@ const SKYW=(function(){
       const glow=(q,c,r)=>{const g=sprite(c),R=r*7;hx.globalAlpha=V*.9;hx.drawImage(g,q[0]-R,q[1]-R,R*2,R*2);hx.globalAlpha=V;hx.fillStyle=`rgb(${c})`;hx.beginPath();hx.arc(q[0],q[1],r*.55,0,6.283);hx.fill()};
       if(lit20)glow(lit20,[255,58,40],3.2);if(lit13)glow(lit13,[94,234,212],2.6);
       const [bx,by]=home(270,1.15,.66),mid=V*Math.max(0,Math.min(1,(PS-.92)*4,(1.2-PS)*4));   // reads only mid-pass
-      if(mid>.02){hx.textAlign='center';hx.font=`${hw>768?12:10}px 'Share Tech Mono',monospace`;
-        hx.globalAlpha=mid*.95;hx.fillStyle='rgb(242,190,60)';hx.fillText(`MEXICA · ${meso.num} ${meso.nahuatl} (${meso.num} ${meso.english})`,bx,by+18);
-        hx.globalAlpha=mid*.85;hx.fillStyle='rgb(94,234,212)';hx.fillText(`MAYA · ${meso.num} ${meso.maya} · ${meso.haab} · ${meso.longCount}`,bx,by+32);
+      if(mid>.02){const fs=hw>768?17:13;hx.textAlign='center';hx.font=`${fs}px 'Share Tech Mono',monospace`;
+        const say=(txt,c,y)=>{hx.strokeText(txt,bx,y);hx.fillStyle=c;hx.fillText(txt,bx,y)};   // dark outline so it reads over the web
+        hx.globalAlpha=mid;hx.lineJoin='round';hx.lineWidth=4;hx.strokeStyle='rgba(4,4,7,.85)';
+        say(`MEXICA · ${meso.num} ${meso.nahuatl} (${meso.num} ${meso.english})`,'rgb(242,190,60)',by+fs*1.2);
+        say(`MAYA · ${meso.num} ${meso.maya} · ${meso.haab} · ${meso.longCount}`,'rgb(94,234,212)',by+fs*2.6);
         hx.globalAlpha=V;hx.textAlign='left'}}
     // place the bodies
     const pos={};
@@ -2340,9 +2342,9 @@ const SKYW=(function(){
     if(!hot&&now>nextLabel){labelK=sky.planets[(Math.random()*sky.planets.length)|0].k;labelUntil=now+3800;nextLabel=now+9000+Math.random()*9000}
     const lp=hot||(now<labelUntil?sky.planets.find(p=>p.k===labelK):null);
     if(lp){const [x,y]=pos[lp.k],sg=SID?lp.sid:lp.sign,dg=SID?lp.sidDeg:lp.deg,fade=hot?1:Math.min(1,(labelUntil-now)/600,(now-(labelUntil-3800))/400);
-      const txt=`${lp.name} · ${sg} ${dg|0}°${lp.retro?' R':''}`;hx.font=`${hw>768?11:10}px 'Share Tech Mono',monospace`;
-      const w=hx.measureText(txt).width,tx=Math.min(hw-w-8,Math.max(8,x+12)),ty=y<60?y+22:y-12;
-      hx.globalAlpha=V*Math.max(0,fade)*(Math.random()<.03?.3:.85);hx.fillStyle='rgb(232,224,200)';hx.fillText(txt,tx,ty)}
+      const txt=`${lp.name} · ${sg} ${dg|0}°${lp.retro?' R':''}`;hx.font=`${hw>768?16:14}px 'Share Tech Mono',monospace`;
+      const w=hx.measureText(txt).width,tx=Math.min(hw-w-8,Math.max(8,x+14)),ty=y<70?y+28:y-16;
+      hx.globalAlpha=V*Math.max(0,fade)*(Math.random()<.03?.3:.95);hx.lineJoin='round';hx.lineWidth=4;hx.strokeStyle='rgba(4,4,7,.85)';hx.strokeText(txt,tx,ty);hx.fillStyle='rgb(232,224,200)';hx.fillText(txt,tx,ty)}
     hx.globalAlpha=1;
   }
   // the Moon sets the field's brightness: 0.75 at new moon .. 1.1 at full
