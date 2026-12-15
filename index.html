@@ -2218,7 +2218,7 @@ function drawHP(){
       hx.fillStyle=`rgba(${lr},${lg},${lb},${Math.min(1,op+.25)})`;hx.fill();
     }else if(!p.legacy){
       // batched: added to one shared path, filled once below
-      const rr=p.r*(1.9+rBoost);if(B&&p.bt!==undefined)B.dot(p,rr);else{dotPath.moveTo(p.x+rr,p.y);dotPath.arc(p.x,p.y,rr,0,Math.PI*2);}
+      const rr=p.r*(1.9+rBoost);if(B&&p.bt!==undefined)B.dot(p,rr);else{dotPath.moveTo(p.x+rr,p.y);dotPath.arc(p.x,p.y,rr,0,Math.PI*2);if(B)B.zap(p,rr,heroStep);}
     }
   });
   hx.fillStyle=`rgba(200,186,140,${op})`;hx.fill(dotPath);if(B)B.fill(op);
@@ -2226,19 +2226,33 @@ function drawHP(){
   // cutoff 120px) but particles are binned into 120px cells so only neighbours
   // are compared, and lines are drawn in 10 opacity bands (one stroke each)
   // instead of one stroke call per line — the big phone-performance win.
-  const LINK=B?B.link:120,CELL=LINK,cols=Math.ceil(hw/CELL)+1,grid=new Map();
-  for(let i=0;i<hpart.length;i++){const p=hpart[i],k=((p.y/CELL)|0)*cols+((p.x/CELL)|0);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(i);}
   const BANDS=10,paths=Array.from({length:BANDS},()=>new Path2D());
-  for(const [k,arr] of grid){
-    const cx0=k%cols,cy0=(k/cols)|0;
-    for(let oy=0;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
-      if(oy===0&&ox<0)continue;
-      const other=(oy===0&&ox===0)?arr:grid.get((cy0+oy)*cols+(cx0+ox));if(!other)continue;
-      for(let a=0;a<arr.length;a++){const P=hpart[arr[a]];
-        for(let b=(other===arr?a+1:0);b<other.length;b++){const Q=hpart[other[b]];
-          const dx=P.x-Q.x,dy=P.y-Q.y,dd=dx*dx+dy*dy;if(dd>=LINK*LINK)continue;
-          const band=Math.min(BANDS-1,((1-Math.sqrt(dd)/LINK)*BANDS)|0);
-          paths[band].moveTo(P.x,P.y);paths[band].lineTo(Q.x,Q.y);}}}
+  // lines among the particles in idx closer than LK (binned into LK cells so only neighbours are compared)
+  const pairs=(idx,LK)=>{const cols=Math.ceil(hw/LK)+3,grid=new Map(),L2=LK*LK;
+    for(const i of idx){const p=hpart[i],k=((p.y/LK+1)|0)*cols+((p.x/LK+1)|0);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(i);}
+    for(const [k,arr] of grid){
+      const cx0=k%cols,cy0=(k/cols)|0;
+      for(let oy=0;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+        if(oy===0&&ox<0)continue;
+        const other=(oy===0&&ox===0)?arr:grid.get((cy0+oy)*cols+(cx0+ox));if(!other)continue;
+        for(let a=0;a<arr.length;a++){const P=hpart[arr[a]];
+          for(let b=(other===arr?a+1:0);b<other.length;b++){const Q=hpart[other[b]];
+            const dx=P.x-Q.x,dy=P.y-Q.y,dd=dx*dx+dy*dy;if(dd>=L2)continue;
+            const band=Math.min(BANDS-1,((1-Math.sqrt(dd)/LK)*BANDS)|0);
+            paths[band].moveTo(P.x,P.y);paths[band].lineTo(Q.x,Q.y);}}}
+    }};
+  if(!B){const idx=[];for(let i=0;i<hpart.length;i++)idx.push(i);pairs(idx,120)}
+  else{   // a bio form is up: its own dots link tight (B.link), the free field links as usual,
+          // and every free dot reaches for its 3 nearest form dots within 150px, so the form stays wired into the field
+    const bio=[],free=[];for(let i=0;i<hpart.length;i++)(hpart[i].bt!==undefined?bio:free).push(i);
+    pairs(bio,B.link);pairs(free,120);
+    const BR=150,cols=Math.ceil(hw/BR)+3,g=new Map();
+    for(const i of bio){const p=hpart[i],k=((p.y/BR+1)|0)*cols+((p.x/BR+1)|0);let a=g.get(k);if(!a)g.set(k,a=[]);a.push(i)}
+    for(const f of free){const P=hpart[f],gx=(P.x/BR+1)|0,gy=(P.y/BR+1)|0;let b1=-1,b2=-1,b3=-1,d1=BR*BR,d2=d1,d3=d1;
+      for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const a=g.get((gy+oy)*cols+gx+ox);if(!a)continue;
+        for(const j of a){const Q=hpart[j],dx=P.x-Q.x,dy=P.y-Q.y,dd=dx*dx+dy*dy;
+          if(dd<d1){d3=d2;b3=b2;d2=d1;b2=b1;d1=dd;b1=j}else if(dd<d2){d3=d2;b3=b2;d2=dd;b2=j}else if(dd<d3){d3=dd;b3=j}}}
+      for(const [j,dd] of [[b1,d1],[b2,d2],[b3,d3]])if(j>=0){const Q=hpart[j],band=Math.min(BANDS-1,((1-Math.sqrt(dd)/BR)*BANDS)|0);paths[band].moveTo(P.x,P.y);paths[band].lineTo(Q.x,Q.y)}}
   }
   hx.lineWidth=.9;
   for(let i=0;i<BANDS;i++){hx.strokeStyle=`rgba(184,168,120,${(.26*(i+.5)/BANDS).toFixed(3)})`;hx.stroke(paths[i]);}
@@ -2381,9 +2395,10 @@ const BIO=(function(){
   const COLS=[[232,224,200],[200,186,140],[94,234,212],[255,58,40],[242,190,60],[190,22,48],[255,150,110],[70,110,255]];
   const BONE=0,TAN=1,CYAN=2,RED=3,AMBER=4,CRIM=5,HOT=6,BLUE=7;
   let state=0,t0=0,nextAt=performance.now()+(force?1500:70000+Math.random()*30000),deck=[],form='cell',arr=null,all=[];
-  let T=[],G=[],h=.01,X,Y,Hot,k=0,grow=0,merge=0,link=120,L=20,Sc=300,port=false,cx=0,cy=0,pulses=[],chain=0,nextFire=0,lastBass=0;
+  let T=[],G=[],h=.01,X,Y,Hot,k=0,grow=0,merge=0,link=120,L=20,Sc=300,port=false,cx=0,cy=0,pulses=[],nextFire=0,nextChain=0,lastBass=0;
+  let flash=[],SOM=[],END=[],sparks=[],sparkPool=[],zaps=[],zid=0,glowS=null;
   let tanP,buckets;
-  const api={frame,steer,dot,fill,get link(){return link},busy:()=>state>0};
+  const api={frame,steer,dot,zap,fill,get link(){return link},busy:()=>state>0};
   const R=Math.random,ease=x=>x*x*(3-2*x);
   // ── shape kit (unit coords, x right, y down; ~±1 wide) ──
   function add(x,y,c,o){T.push(Object.assign({x,y,c,g:0,j:0,z:1},o))}
@@ -2426,60 +2441,74 @@ const BIO=(function(){
   //    synaptic boutons. u along it: dendrite tips -0.6 .. soma 0 .. axon end 1 .. boutons 1.15 ──
   function neuron(x0,y0,sr,ex,ey,dN,dDepth,id,scale){
     G.push({a:.01*scale,ph:R()*6});const g=G.length-1;
-    for(const off of [0,.018*scale])poly(ring(x0,y0,sr+off,40),BONE,{g,ax:id,u:0});
-    poly(ring(x0,y0,sr*.42,24),CYAN,{g,ax:id,u:0});blob(x0,y0,sr*.14,4,CRIM,{g});
+    for(const off of [0,.018*scale])poly(ring(x0,y0,sr+off,40),BONE,{g,ax:id,u:0,so:1,sx:x0,sy:y0});
+    poly(ring(x0,y0,sr*.42,24),CYAN,{g,ax:id,u:0,so:1,sx:x0,sy:y0});blob(x0,y0,sr*.14,4,CRIM,{g});
     const aa=Math.atan2(ey-y0,ex-x0),D=[];let maxD=0;
-    function branch(x,y,a,len,dep,d0){const P=[[x,y]];let cx=x,cy=y,ca=a;const n=10;
+    function branch(x,y,a,len,dep,d0,bp){const P=[[x,y]];let cx=x,cy=y,ca=a;const n=10;
       for(let i=0;i<n;i++){ca+=(R()-.5)*.35;cx+=Math.cos(ca)*len/n;cy+=Math.sin(ca)*len/n;P.push([cx,cy])}
-      D.push([P,d0,d0+len]);maxD=Math.max(maxD,d0+len);
-      if(R()<.6){const i=2+((R()*7)|0);D.push([[P[i],[P[i][0]+Math.cos(ca+1.6)*.02*scale,P[i][1]+Math.sin(ca+1.6)*.02*scale]],d0+len*i/n,d0+len*i/n])}
-      if(dep<dDepth){const s=.35+R()*.3;branch(cx,cy,ca-s,len*.66,dep+1,d0+len);branch(cx,cy,ca+s,len*.62,dep+1,d0+len)}}
-    for(let i=0;i<dN;i++){const a=aa+Math.PI+(i/(dN-1)-.5)*4.4+(R()-.5)*.3;branch(x0+Math.cos(a)*sr,y0+Math.sin(a)*sr,a,(.16+R()*.1)*scale,1,0)}
-    for(const [P,dA,dB] of D)poly(P,CYAN,{g,ax:id},-.6*dA/maxD,-.6*dB/maxD);
+      D.push([P,d0,d0+len,bp]);maxD=Math.max(maxD,d0+len);
+      if(R()<.6){const i=2+((R()*7)|0);D.push([[P[i],[P[i][0]+Math.cos(ca+1.6)*.02*scale,P[i][1]+Math.sin(ca+1.6)*.02*scale]],d0+len*i/n,d0+len*i/n,bp])}
+      if(dep<dDepth){const s=.35+R()*.3;branch(cx,cy,ca-s,len*.66,dep+1,d0+len,bp+.6);branch(cx,cy,ca+s,len*.62,dep+1,d0+len,bp-.5)}}
+    for(let i=0;i<dN;i++){const a=aa+Math.PI+(i/(dN-1)-.5)*4.4+(R()-.5)*.3;branch(x0+Math.cos(a)*sr,y0+Math.sin(a)*sr,a,(.16+R()*.1)*scale,1,0,R()*6.28)}
+    for(const [P,dA,dB,bp] of D)poly(P,CYAN,{g,ax:id,bp,sc:scale},-.6*dA/maxD,-.6*dB/maxD);
     const len=Math.hypot(ex-x0,ey-y0)-sr,nxp=-Math.sin(aa),nyp=Math.cos(aa),sx=x0+Math.cos(aa)*sr,sy=y0+Math.sin(aa)*sr,amp=.05*scale*(R()<.5?1:-1);
     const A=s=>{const w=amp*Math.sin(s*Math.PI*2.1);return [sx+Math.cos(aa)*len*s+nxp*w,sy+Math.sin(aa)*len*s+nyp*w]};
-    poly(curve(A,80),BONE,{ax:id},0,1);
+    const ao={ax:id,nx:nxp,ny:nyp,sc:scale};poly(curve(A,80),BONE,ao,0,1);
     const segs=Math.max(3,Math.round(len/(.11*scale)));
     for(let i=0;i<segs;i++){const s0=(i+.12)/segs,s1=(i+.88)/segs;
-      for(const sd of [-1,1])poly(curve(f=>{const s=s0+(s1-s0)*f,[x,y]=A(s);return [x+nxp*sd*.02*scale,y+nyp*sd*.02*scale]},8),AMBER,{ax:id},s0,s1)}
+      for(const sd of [-1,1])poly(curve(f=>{const s=s0+(s1-s0)*f,[x,y]=A(s);return [x+nxp*sd*.02*scale,y+nyp*sd*.02*scale]},8),AMBER,ao,s0,s1)}
     const [tx,ty]=A(1);
     for(let i=0;i<5;i++){const a=aa+(i/4-.5)*1.7,l=(.07+R()*.06)*scale,bx=tx+Math.cos(a)*l,by=ty+Math.sin(a)*l;
-      poly([[tx,ty],[bx,by]],BONE,{ax:id},1,1.1);poly(ring(bx,by,.016*scale,12),RED,{ax:id,u:1.15,z:1.3})}
+      poly([[tx,ty],[bx,by]],BONE,ao,1,1.1);poly(ring(bx,by,.016*scale,12),RED,Object.assign({},ao,{u:1.15,z:1.3}))}
   }
   function build(N){
     const gen=()=>{T=[];G=[{a:0,ph:0}];pulses=[];
       if(form==='cell'){cell(Math.round(N*(N<1500?.07:.13)))}
-      else if(form==='neuron'){neuron(-.58,-.04,.12,.92,.16,8,3,0,1);pulses=[null]}
+      else if(form==='neuron'){neuron(-.58,-.04,.12,.92,.16,8,3,0,1);pulses=[[]]}
       else{const P=[[-.82,-.3],[-.18,.34],[.42,-.32],[.88,.3]];
         for(let i=0;i<4;i++){const [a,b]=P[i],[c,d]=P[(i+1)%4];const f=i<3?.78:.35;neuron(a,b,.065,a+(c-a)*f,b+(d-b)*f,6,2,i,.62)}
-        pulses=[null,null,null,null];chain=-1}
+        pulses=[[],[],[],[]]}
       if(form!=='cell')for(let i=0;i<Math.round(N*.06);i++)add((R()-.5)*2.1,(R()-.5)*1.3,[CYAN,AMBER,BONE,BLUE][(R()*4)|0],{j:.02})};
     h=.01;gen();for(let it=0;it<3;it++){h*=T.length/N;gen()}
     while(T.length>N)T.splice((R()*T.length)|0,1);
     while(T.length<N){const s=T[(R()*T.length)|0];T.push(Object.assign({},s,{j:(s.j||0)+.004}))}
     T.forEach((t,i)=>{t.f=.6+((i*.618)%1)*1.4;t.p=i*2.39});
+    flash=pulses.map(()=>0);sparkPool=[];T.forEach((t,i)=>{if(form==='cell'?!t.ma:t.bp!==undefined)sparkPool.push(i)});sparks=[];zaps=[];
   }
   // unit coords -> screen (portrait screens get the form turned 90°); the whole form breathes and turns a touch
-  function place(now){const e=now-t0,b=1+.018*Math.sin(e/1300),rot=(e/TOT-.5)*.12,c=Math.cos(rot),s=Math.sin(rot),tt=e/1000;
+  function place(now){const e=now-t0,tt=e/1000,b=1+.018*Math.sin(e/1300),rot=(e/TOT-.5)*.12+.06*Math.sin(tt*.19),c=Math.cos(rot),s=Math.sin(rot);
+    const DX=.05*Math.sin(tt*.23),DY=.035*Math.cos(tt*.17);   // the whole form drifts
+    SOM=pulses.map(()=>[0,0,0]);END=pulses.map(()=>[0,0,0]);
     for(let i=0;i<T.length;i++){const t=T[i];let x=t.x,y=t.y;
       if(t.ma!==undefined){const a=t.ma,r=1+.05*Math.sin(3*a+tt*.25)+.03*Math.sin(5*a-tt*.18)+.012*Math.sin(9*a+tt*.9);x=Math.cos(a)*(.95*r+t.mo);y=Math.sin(a)*(.6*r+t.mo)}
       else if(t.tb){const u=((t.u0+tt*t.v)%1+1)%1,[ax,ay,bx,by]=t.tb;x=ax+(bx-ax)*u*.9+t.ox;y=ay+(by-ay)*u*.9+t.oy}
+      if(t.so){const f=1+.13*flash[t.ax];x=t.sx+(x-t.sx)*f;y=t.sy+(y-t.sy)*f}   // the soma swells when it fires
+      if(t.bp!==undefined){const a=.07*t.sc*Math.min(1,-t.u/.6);x+=a*Math.sin(tt*1.1+t.bp)+a*.35*Math.sin(tt*2.6+t.bp*2+t.u*12);y+=a*Math.cos(tt*.9+t.bp*1.3)}   // dendrites sway, tips most
+      if(t.nx!==undefined&&t.u>0){const w=.026*t.sc*Math.min(1,t.u*3)*Math.sin(t.u*10-tt*2.6);x+=t.nx*w;y+=t.ny*w}   // a wave runs down the axon
       if(t.g){const g=G[t.g];x+=g.a*Math.sin(tt*.31+g.ph);y+=g.a*Math.cos(tt*.27+g.ph*1.3)}
       if(t.j){x+=t.j*Math.sin(tt*t.f+t.p);y+=t.j*Math.cos(tt*t.f*1.1+t.p*.7)}
-      x*=b;y*=b;let ux=x*c-y*s,uy=x*s+y*c;if(port){const q=ux;ux=-uy;uy=q}
+      x=(x+DX)*b;y=(y+DY)*b;let ux=x*c-y*s,uy=x*s+y*c;if(port){const q=ux;ux=-uy;uy=q}
       X[i]=cx+ux*Sc;Y[i]=cy+uy*Sc;
-      Hot[i]=0;if(t.ax!==undefined&&t.u!==undefined){const pu=pulses[t.ax];if(pu!=null){const d=Math.abs(t.u-pu);if(d<.05)Hot[i]=1-d/.05}}}}
-  function fire(i){if(pulses[i]==null)pulses[i]=-.62}
+      let H=0;if(t.ax!==undefined&&t.u!==undefined){for(const pu of pulses[t.ax]){const d=Math.abs(t.u-pu.u);if(d<.06)H=Math.max(H,1-d/.06)}
+        if(t.so){H=Math.max(H,flash[t.ax]*.85);const S=SOM[t.ax];S[0]+=X[i];S[1]+=Y[i];S[2]++}
+        if(t.u>=1.1){const E=END[t.ax];E[0]+=X[i];E[1]+=Y[i];E[2]++}}
+      Hot[i]=H}
+    for(const sp of sparks)Hot[sp.i]=Math.max(Hot[sp.i],sp.l)}   // stray thoughts: single dots flaring
+    function fire(i,chain){const P=pulses[i];if(!P||P.length>=3||(P.length&&P[P.length-1].u<-.3))return;P.push({u:-.62,c:!!chain})}
+  // a spike reaching the synapses jumps into the free field: a ripple of light runs out from the boutons
+  function zap(p,rr,st){for(const z of zaps)if(p.zid!==z.id){const d=Math.hypot(p.x-z.x,p.y-z.y);if(Math.abs(d-z.r)<26){p.zid=z.id;p.zap=Math.max(p.zap||0,z.l*(1-z.r/300))}}
+    if(!(p.zap>0))return;p.zap-=.03*st;const r=rr*(1+p.zap*1.6);const b=buckets[HOT];b.moveTo(p.x+r,p.y);b.arc(p.x,p.y,r,0,6.2832)}
   function start(now){
     if(!deck.length)deck=['cell','neuron','network'].sort(()=>R()-.5);
     form=force&&!t0?force:deck.pop();
-    arr=hpart;const parents=hpart.filter(p=>!p.legacy),kids=[];
+    arr=hpart;const field=hpart.filter(p=>!p.legacy).sort(()=>R()-.5),parents=field.slice(0,Math.round(field.length*.65)),kids=[];
+    // a third of the field stays free and keeps drifting, wired to the form, so it never floats cut off from the rest
     for(const p of parents){p.hx0=p.x;p.hy0=p.y}   // where each dot was: it goes back there after
-    const KIDS=parents.length<400?3:2;   // phones (300-dot field) get a third daughter so the form still reads
+    const KIDS=parents.length<260?4:3;   // phones (300-dot field) get a fourth daughter so the form still reads
     for(const p of parents)for(let i=0;i<KIDS;i++)kids.push({x:p.x+(R()-.5)*2,y:p.y+(R()-.5)*2,vx:p.vx,vy:p.vy,r:p.r*(.55+R()*.45),wa:R()*6.28,kid:1,par:p});
     hpart.push(...kids);all=parents.concat(kids);
     port=hh>hw*1.1;const ex=1.02,ey=.66;Sc=port?Math.min(hh*.4/ex,hw*.45/ey):Math.min(hw*.44/ex,hh*.4/ey);cx=hw/2;cy=hh*.47;
-    build(all.length);L=Math.max(12,Math.min(26,Sc*.05,h*Sc*2.1),Math.min(26,h*Sc*1.6));X=new Float32Array(T.length);Y=new Float32Array(T.length);Hot=new Float32Array(T.length);t0=now;place(now);
+    build(all.length);L=Math.max(14,Math.min(30,h*Sc*3));X=new Float32Array(T.length);Y=new Float32Array(T.length);Hot=new Float32Array(T.length);t0=now;place(now);
     // nearest-angle hand-off so the swarm condenses instead of criss-crossing
     const ang=(x,y)=>Math.atan2(y-cy,x-cx);
     const ti=T.map((_,i)=>i).sort((a,b)=>ang(X[a],Y[a])-ang(X[b],Y[b]));
@@ -2490,6 +2519,7 @@ const BIO=(function(){
     if(arr===hpart){for(let i=hpart.length-1;i>=0;i--){const p=hpart[i];if(p.kid)hpart.splice(i,1);else delete p.bt}}
     else if(arr)arr.forEach(p=>{delete p.bt});
     for(const p of all){delete p.hx0;delete p.hy0}
+    if(arr===hpart)for(const p of hpart){delete p.zap;delete p.zid}
     state=0;arr=null;all=[];T=[];link=120;
   }
   function frame(band,st){const now=performance.now();
@@ -2505,14 +2535,24 @@ const BIO=(function(){
     if(merge>.62&&all.some(p=>p.kid)){for(let i=hpart.length-1;i>=0;i--)if(hpart[i].kid)hpart.splice(i,1);all=all.filter(p=>!p.kid)}   // daughters are folded in: gone before the web relaxes
     link=e<GATH?120+(L-120)*Math.min(1,e/2200):e>TOT-FADE?L+(120-L)*Math.pow(merge,3):L;
     // action potentials
-    if(form!=='cell'&&e>GATH*.75&&e<TOT-FADE*.6){
-      const dt=Math.min(50,16.7*st)/1000;
-      for(let i=0;i<pulses.length;i++)if(pulses[i]!=null){pulses[i]+=dt*1.15;
-        if(pulses[i]>1.25){pulses[i]=null;if(form==='network'&&i===chain){chain++;if(chain<4)fire(chain);else{chain=-1;nextFire=now+800}}}}
-      const bass=band.bass>.55&&lastBass<=.55;lastBass=band.bass;   // a kick fires a neuron
-      if(bass)fire(form==='network'?(R()*4)|0:0);
-      if(now>nextFire){fire(0);if(form==='network'){chain=0;nextFire=9e15}else nextFire=now+1300+R()*1500}
-    }else pulses=pulses.map(()=>null);
+    const dt=Math.min(50,16.7*st)/1000,live=e>GATH*.7&&e<TOT-FADE*.5;
+    const bass=band.bass>.55&&lastBass<=.55;lastBass=band.bass;
+    if(form!=='cell'&&live){
+      for(let i=0;i<pulses.length;i++){const P=pulses[i];
+        for(let j=P.length-1;j>=0;j--){const pu=P[j],u0=pu.u;pu.u+=dt*1.3;
+          if(u0<0&&pu.u>=0)flash[i]=1;   // the soma fires
+          if(u0<1.1&&pu.u>=1.1&&END[i]&&END[i][2])zaps.push({x:END[i][0]/END[i][2],y:END[i][1]/END[i][2],r:0,l:1,id:++zid});
+          if(pu.u>1.25){P.splice(j,1);if(pu.c){if(i<pulses.length-1)fire(i+1,true);else nextChain=now+600}}}}
+      if(bass)fire((R()*pulses.length)|0);   // a kick fires one
+      if(now>nextFire){fire((R()*pulses.length)|0);nextFire=now+(form==='network'?900+R()*1300:380+R()*720)}
+      if(form==='network'&&now>nextChain){fire(0,true);nextChain=9e15}
+    }else if(!live)pulses.forEach(P=>P.length=0);
+    for(let i=0;i<flash.length;i++)flash[i]*=Math.pow(.04,dt);
+    // stray thoughts: random dendrite dots flare and fade (a cell just twinkles)
+    if(live&&sparkPool.length){let n=dt*(form==='cell'?6:28)*(1+band.bass*3);while(n>0){if(R()<n)sparks.push({i:sparkPool[(R()*sparkPool.length)|0],l:1});n--}}
+    for(let i=sparks.length-1;i>=0;i--){sparks[i].l-=dt*2.4;if(sparks[i].l<=0)sparks.splice(i,1)}
+    if(sparks.length>90)sparks.splice(0,sparks.length-90);
+    for(let i=zaps.length-1;i>=0;i--){const z=zaps[i];z.r+=dt*330;if(z.r>300)zaps.splice(i,1)}
     place(now);
     tanP=new Path2D();buckets=COLS.map(()=>new Path2D());
     return api}
@@ -2523,13 +2563,20 @@ const BIO=(function(){
       else{tx+=(p.hx0-tx)*m;ty+=(p.hy0-ty)*m;pull=Math.max(pull,Math.min(.5,.05*m*st))}}
     p.x+=(tx-p.x)*pull;p.y+=(ty-p.y)*pull;const d=1-.25*k;p.vx*=d;p.vy*=d}
   function dot(p,rr){const i=p.bt,t=T[i];if(!t)return;
-    const hot=Hot[i],r=rr*(p.kid?grow:1)*(t.z+hot*1.2);if(r<=.05)return;
+    const hot=Hot[i],r=rr*(p.kid?grow:1)*(t.z+hot*1.7);if(r<=.05)return;
     tanP.moveTo(p.x+r,p.y);tanP.arc(p.x,p.y,r,0,6.2832);
     const b=buckets[hot>.15?HOT:t.c],rc=hot>.15?r:r*.55;b.moveTo(p.x+rc,p.y);b.arc(p.x,p.y,rc,0,6.2832)}   // colour is only a tinted core: the field's own tan dots stay in charge
   function fill(op){
     hx.fillStyle=`rgba(200,186,140,${op})`;hx.fill(tanP);
     const a=op*k*.8;
-    for(let c=0;c<COLS.length;c++){hx.fillStyle=`rgba(${COLS[c]},${(c===HOT?Math.min(1,a+.3):a).toFixed(3)})`;hx.fill(buckets[c])}}
+    for(let c=0;c<COLS.length;c++){hx.fillStyle=`rgba(${COLS[c]},${(c===HOT?Math.min(1,.55+k*.45):a).toFixed(3)})`;hx.fill(buckets[c])}
+    // a firing soma flashes; a spike landing at the synapses glows there
+    if(!glowS){glowS=document.createElement('canvas');glowS.width=glowS.height=64;const g=glowS.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
+      gr.addColorStop(0,'rgba(255,236,210,.9)');gr.addColorStop(.25,'rgba(255,120,80,.45)');gr.addColorStop(1,'rgba(255,58,40,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
+    const sc=Sc*(form==='network'?.06:.11);
+    for(let i=0;i<flash.length;i++){const S=SOM[i];if(flash[i]>.03&&S&&S[2]){const R2=sc*(1.6+flash[i]*1.4);hx.globalAlpha=flash[i]*k*.85;hx.drawImage(glowS,S[0]/S[2]-R2,S[1]/S[2]-R2,R2*2,R2*2)}}
+    for(const z of zaps){const l=1-z.r/300,R2=sc*(.8+z.r/120);hx.globalAlpha=Math.max(0,l)*k*.7;hx.drawImage(glowS,z.x-R2,z.y-R2,R2*2,R2*2)}
+    hx.globalAlpha=1}
   return api;
 })();
 window.BIO=BIO;

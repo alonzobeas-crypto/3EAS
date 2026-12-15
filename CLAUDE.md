@@ -109,7 +109,11 @@ or a 4-neuron network, live ~17s (action potentials run soma to boutons; a bass 
 back into their parents and every dot drifts home. Not a glitch: no FX bus, no fxClock; it is the field itself.
 First ~70-100s after load, then every 100-160s; a shuffled deck of the three forms; never during a sky-wheel pass
 (`SKYW.clearFor`, and the sky waits while `BIO.busy()`). The line cutoff shrinks during a form (`BIO.link`) so the web
-becomes membranes. Test: `?bio=cell`, `?bio=neuron`, `?bio=network` (starts at 1.5s).
+becomes membranes. A third of the field stays free during a form; each free dot links to its 3 nearest form dots
+(within 150px) so the form is always wired into the wider web. Neurons drift, dendrites sway, a wave runs down the axon;
+they fire often (several spikes at once, bass fires one), the soma swells and flashes, random dendrite dots flare
+("thoughts"), and a spike reaching the boutons sends a ripple of light out through the free field (`BIO.zap`).
+Test: `?bio=cell`, `?bio=neuron`, `?bio=network` (starts at 1.5s).
 
 ## Ask particle (talking face)
 A third social particle (`SOC` entry `ask`, red/bone) opens an ASK ME ANYTHING box on hover/tap (`#askBox`, `askUI` script at the end
