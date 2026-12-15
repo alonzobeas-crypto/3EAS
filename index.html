@@ -12,8 +12,8 @@
 <link rel="icon" type="image/png" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/app-180.png">
 <!-- Installable app ("Add to Home Screen"): manifest for Android/Chrome, meta tags for iOS.
-     No service worker on purpose: the ticker and music change daily, and an offline
-     cache is the usual way installed sites get stuck on an old version. -->
+     sw.js never serves a stale page: pages, JSON and scripts are network-first (cache only
+     when offline); only images and fonts come from cache; audio/video are never cached. -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -463,6 +463,8 @@ body{
    blended aura, is the point here. */
 .s1-video2{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 2.6s ease}
 .s1-video2.vis{opacity:1;transition:opacity .3s ease}
+/* between reveals the eye / overlay stacks are parked: not painted, animations frozen, videos paused (fxIdle script) */
+.fx-idle{visibility:hidden}.fx-idle *,.fx-idle::before,.fx-idle::after,.fx-idle *::before,.fx-idle *::after{animation-play-state:paused!important}
 .s1-video2 video{position:absolute;top:50%;left:50%;width:100%;height:100%;object-fit:cover;transform:translate(calc(-50% - 14px),-50%);opacity:.95}
 .s1-video2 video.stutter{animation:faceStutterSnap .13s steps(1,end)}
 @keyframes faceStutterSnap{0%{opacity:.95;transform:translate(-50%,-50%)}25%{opacity:.1;transform:translate(calc(-50% + 7px),calc(-50% - 4px)) scaleY(1.03)}26%{opacity:.85}55%{opacity:.15;transform:translate(calc(-50% - 6px),-50%) scaleX(1.02)}56%{opacity:.9;transform:translate(-50%,-50%)}100%{opacity:.95;transform:translate(-50%,-50%)}}
@@ -1613,8 +1615,8 @@ html.cx #s6{margin-bottom:var(--cx-tail,240px)} /* keep the last row clear of th
     <div class="tech-cross tc-top"></div><div class="tech-cross tc-mid"></div><div class="tech-cross tc-bot"></div>
     <div class="tech-bracket-tr"></div><div class="tech-bracket-br"></div>
     <div class="tech-hazard"></div>
-    <div class="s1-eye" id="s1eye"><video id="eye-src" src="uploads/eye-glitch-web.mp4" autoplay muted loop playsinline preload="auto"></video><video class="v-r" src="uploads/eye-glitch-web.mp4" autoplay muted loop playsinline preload="auto"></video><video class="v-b" src="uploads/eye-glitch-web.mp4" autoplay muted loop playsinline preload="auto"></video><div class="s1-eye2"><video src="uploads/eye-glitch-web.mp4" muted loop playsinline preload="none"></video></div><div class="s1-ring2"></div><div class="s1-ring3"></div><canvas class="dreamscan-canvas" id="dreamscan-eye"></canvas></div>
-    <div class="s1-video2" id="s1video2"><video id="video2-src" src="uploads/hero-overlay-web.mp4" muted playsinline preload="auto"></video><canvas class="dreamscan-canvas" id="dreamscan-video2"></canvas></div>
+    <div class="s1-eye fx-idle" id="s1eye"><video id="eye-src" src="uploads/eye-glitch-web.mp4" muted loop playsinline preload="none"></video><video class="v-r" src="uploads/eye-glitch-web.mp4" muted loop playsinline preload="none"></video><video class="v-b" src="uploads/eye-glitch-web.mp4" muted loop playsinline preload="none"></video><div class="s1-eye2"><video src="uploads/eye-glitch-web.mp4" muted loop playsinline preload="none"></video></div><div class="s1-ring2"></div><div class="s1-ring3"></div><canvas class="dreamscan-canvas" id="dreamscan-eye"></canvas></div>
+    <div class="s1-video2 fx-idle" id="s1video2"><video id="video2-src" src="uploads/hero-overlay-web.mp4" muted playsinline preload="none"></video><canvas class="dreamscan-canvas" id="dreamscan-video2"></canvas></div>
     <a id="feedDoor" href="/feed/" aria-label="Signal feed"><canvas aria-hidden="true"></canvas><span class="fd-label">SIGNAL FEED</span></a>
     <div class="s1-coords">SYS// 3EAS-001 // LINCOLN HEIGHTS, NELA // 34.0590°N 118.2321°W // ▮</div>
     <div class="s1-main" style="padding:0 60px;position:relative;z-index:10">
@@ -3073,9 +3075,11 @@ function showEyeSigil(){
   const sync = setInterval(() => {
     vids.slice(1).forEach(v => { if (Math.abs(v.currentTime - lead.currentTime) > .06) v.currentTime = lead.currentTime; });
   }, 250);
-  el.classList.add('vis');
+  el.classList.remove('fx-idle'); el.classList.add('vis');
   dreamScanEye.start();
-  setTimeout(() => { el.classList.remove('vis'); dreamScanEye.stop(); clearInterval(sync); s1OverlayBusy = false; }, 22000);
+  setTimeout(() => { el.classList.remove('vis'); dreamScanEye.stop(); clearInterval(sync); s1OverlayBusy = false;
+    setTimeout(() => { if (!el.classList.contains('vis')){ el.classList.add('fx-idle'); el.querySelectorAll('video').forEach(v => v.pause()); } }, 1600);   // parked again once faded
+  }, 22000);
 }
 
 // Breaks up the face video's playback with hard stutter/freeze snaps so
@@ -3113,7 +3117,7 @@ function showVideo2(){
   s1OverlayBusy = true;
   faceGlitchActive = true;
   window.__faceGlitchActive = true;
-  el.classList.add('vis');
+  el.classList.remove('fx-idle'); el.classList.add('vis');
   v.currentTime = 0;
   v.play().catch(() => {});
   dreamScanVideo2.start();
@@ -3121,6 +3125,7 @@ function showVideo2(){
   setTimeout(() => {
     el.classList.remove('vis'); dreamScanVideo2.stop(); stopFaceStutter();
     s1OverlayBusy = false; faceGlitchActive = false; window.__faceGlitchActive = false;
+    setTimeout(() => { if (!el.classList.contains('vis')){ el.classList.add('fx-idle'); v.pause(); } }, 2800);
   }, 10000);
 }
 
@@ -4022,11 +4027,11 @@ window.fxClock=(function(){
   // on the FX clock (once per round). The clip is fetched at the first gesture, or 8s
   // after load, so it's ready; iOS only fetches after play(), so it plays muted and hidden, then pauses
   fxClock.add('marcos',marcosSig);
-  let armed=false;
-  window.__armMarcosSig=()=>{if(armed)return;armed=true;load();const k=v.play();if(k&&k.then)k.then(()=>{if(!busy)v.pause()}).catch(()=>{})};
-  let force=false;try{force=new URLSearchParams(location.search).has('marcos')}catch(e){}
+  let armed=false,force=false;try{force=new URLSearchParams(location.search).has('marcos')}catch(e){}
+  // fetched a minute in (the first big glitch is at 2 min), so it doesn't compete with the page opening on a phone
+  window.__armMarcosSig=()=>{if(armed)return;const w=60000-performance.now();if(w>0&&!force){setTimeout(window.__armMarcosSig,w);return}armed=true;load();const k=v.play();if(k&&k.then)k.then(()=>{if(!busy)v.pause()}).catch(()=>{})};
   if(force){load();setTimeout(marcosSig,3000)}   // ?marcos=1: plays 3s after load, for checking on a device
-  setTimeout(()=>window.__armMarcosSig(),8000);
+  setTimeout(()=>window.__armMarcosSig(),60000);
   window.triggerMarcosSig=marcosSig;   // manual: triggerMarcosSig() in the console
 })();
 
@@ -4967,9 +4972,10 @@ html.film-read #hw1{opacity:.1!important;text-shadow:none!important;transition:o
   const PREP=[...TUI_DOCS.map(d=>[d,DOC]),...[...new Set([...TUI_A1,'assets/visions/archive-veil.jpg'])].map(d=>[d,TINT])];
   // centrepiece: the headdress painting (background knocked out) and the user's own portrait,
   // glitch-cutting back and forth
-  const portrait=new Image();portrait.src='assets/visions/headdress-figure.png';
-  const face=new Image();face.src='assets/visions/portrait-3eas.jpg';
-  setTimeout(()=>{let i=0;const nx=()=>{if(i<PREP.length){const [src,lut]=PREP[i++];tintOne(src,lut).then(()=>idle(nx))}};idle(nx)},2500);
+  // nothing uses these before the first glitch (2 min in), so they load after the first paint has settled (a ?test link: at once)
+  const PREP_AT=location.search?0:45000;
+  const portrait=new Image(),face=new Image();setTimeout(()=>{portrait.src='assets/visions/headdress-figure.png';face.src='assets/visions/portrait-3eas.jpg'},PREP_AT);
+  setTimeout(()=>{let i=0;const nx=()=>{if(i<PREP.length){const [src,lut]=PREP[i++];tintOne(src,lut).then(()=>idle(nx))}};idle(nx)},PREP_AT+2500);
   const setDoc=(im,k)=>{const src=TUI_DOCS[k],u=tintSrc(src,true);im.src=u||src;im.classList.toggle('raw',!u)};
   const setImg=(im,src)=>{const u=tintSrc(src);im.src=u||src;im.classList.toggle('raw',!u);
     im.style.objectPosition=TUI_POS[(src.match(/([\w-]+)\.jpg$/)||[])[1]]||'';
@@ -11637,5 +11643,28 @@ const bornChart=(function(){
 })();
 window.bornChart=bornChart;
 </script>
+<!-- ═══ APP MODE: the service worker (fast reopen, survives a dead signal) and the screen staying on.
+     Screen on (Wake Lock): always while the installed app is open and in front; in a browser tab only while
+     music or a transmission is playing. Released whenever the app goes to the background. Nothing else changes. -->
+<script>
+(function(){
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{setTimeout(()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}),4000)});
+  if(!('wakeLock' in navigator))return;
+  const app=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const players=()=>{const L=[...document.querySelectorAll('audio,video')];try{L.push(spA,spB,audio)}catch(e){}return L};
+  const playing=()=>players().some(m=>m&&!m.paused&&!m.ended&&!m.muted&&m.volume>0&&!/^data:/.test(m.currentSrc||''));
+  let lock=null,asking=false;
+  async function sync(){
+    const want=document.visibilityState==='visible'&&(app()||playing());
+    if(want&&!lock&&!asking){asking=true;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}catch(e){}asking=false}
+    else if(!want&&lock){const l=lock;lock=null;l.release().catch(()=>{})}
+  }
+  document.addEventListener('visibilitychange',sync);
+  ['play','pause','ended','volumechange'].forEach(ev=>document.addEventListener(ev,sync,true));
+  addEventListener('pointerdown',sync,{passive:true});   // some browsers only grant it after a gesture
+  setInterval(sync,5000);sync();
+})();
+</script>
+
 </body>
 </html>

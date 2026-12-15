@@ -156,6 +156,17 @@ board built entirely of particles (site palette: bone, cyan, red; `palette` in t
 - Touch: first tap on an item zooms to it, second tap opens. Mouse: wheel zooms, hover lights strings.
 - prefers-reduced-motion: no spike or goo; the board fades in.
 
+## App mode (phones / installed)
+- `manifest.webmanifest` + `sw.js` (registered near the end of `index.html`, 4s after load, https or localhost only).
+  The service worker never serves a stale page: pages, JSON and scripts are network-first (cache only when offline);
+  images and fonts are stale-while-revalidate (`3eas-assets-v1`, capped at 160); audio/video and range requests are
+  never touched. Bump `V` in `sw.js` to drop old caches; to retire it, ship an `sw.js` that unregisters itself.
+- Screen stays on (Wake Lock): always while the installed app is open and in front; in a browser tab only while
+  music/a transmission plays. Released in the background.
+- Load budget: nothing heavy loads in the first minute. The eye / hero-overlay videos are `preload="none"` and parked
+  (`.fx-idle`: not painted, animations frozen, videos paused) between reveals; the visions photo prep and the Marcos
+  clip start at 45s / 60s (immediately with any `?test` param). New big effects should follow the same pattern.
+
 ## Locked client previews
 `carnivision/` is a password-locked client preview at 3eascortex.com/carnivision/. Its HTML is AES-encrypted by
 `scripts/lock-page.mjs` because this repo is public. Never commit a client's readable source or the password here;
