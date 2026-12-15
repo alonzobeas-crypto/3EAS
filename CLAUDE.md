@@ -57,7 +57,7 @@ are pronounced in Latin American Spanish (espeak es-419) within the same voice; 
 Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-made take can replace the MP3.
 
 ## Performance (big effects)
-- The full-screen effects (visions, glyph signal, Marcos signal, ghost film, voice film 1 + 2, synth film, LA film, Barranca clipping, face film, hawk films 1 + 2, panther film, terminal takeover, Babel, site shake, matrix rain, hacked screen, eye reveal)
+- The full-screen effects (visions, glyph signal, Marcos signal, ghost film, voice film 1 + 2, synth film, LA film, Barranca clipping, Homer Street clipping, face film, hawk films 1 + 2, panther film, terminal takeover, Babel, site shake, matrix rain, hacked screen, eye reveal)
   take turns through the FX bus: call `fxClaim(name, ms)` before starting (false = something else is up: skip or retry)
   and `fxRelease(name)` when done. A new big effect must do the same.
 - Timing rule (applies to every glitch, now and future): the site stands idle for the first two minutes after load
@@ -166,6 +166,12 @@ board built entirely of particles (site palette: bone, cyan, red; `palette` in t
 - Load budget: nothing heavy loads in the first minute. The eye / hero-overlay videos are `preload="none"` and parked
   (`.fx-idle`: not painted, animations frozen, videos paused) between reveals; the visions photo prep and the Marcos
   clip start at 45s / 60s (immediately with any `?test` param). New big effects should follow the same pattern.
+
+## News clippings (particle films)
+`newsFilm({head,title,body,tag,film})` in `index.html` turns a news story into a glitch: a recovered scan / screen grab
+(`film.clips`, light ink on black, ~480x426) opens as particles, cross-fades to the article typeset in particles (two columns
+on desktop, pages on phones), every letter glitching, with a glitching recovered-file `tag` on top. Now: Barranca Club 1984
+(`?barranca=1`, the user's grandfather) and Homer Street 2022 (`?homer=1`). Add one = one `newsFilm` call + a clip.
 
 ## Locked client previews
 `carnivision/` is a password-locked client preview at 3eascortex.com/carnivision/. Its HTML is AES-encrypted by

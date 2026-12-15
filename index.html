@@ -4465,12 +4465,9 @@ particleFilm({id:'pantherCanvas',name:'panther',hook:'pantherGlitch',param:'pant
 particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads/la-skyline.mp4'],dur:30,every:[240,120],first:[410,60]});   // the user's LA skyline (a still brought alive: night-inverted, slow push-in, drift, grain), every 4-6 min
 // BARRANCA CLUB: the clipping about the user's grandfather. The clipping itself (inverted: ink lit, paper dark) plays as gold
 // particles, full strength; a recovered-file tag with the 1984 date sits on top, every letter glitching the whole time.
-(function(){
-  const HEAD='Patron also wounded',TITLE='Lincoln Heights bar owner killed for refusing service';
-  const BODY=["The owner of a Lincoln Heights bar was shot to death and a patron was wounded early Saturday following an altercation at Barranca Club, 138 N. San Fernando Road, Hollenbeck Division police reported.",
-    "One count of murder and one count of assault with a deadly weapon each were filed against two East Los Angeles men Monday in connection with the shooting, according to Detective Bob Suter, Hollenbeck homicide coordinator.",
-    "Suter said an earlier incident that occurred after Javier Fernandez, 18, and Gustavo Alvarez, 20, first entered the bar, ultimately led to the shooting that left Jesus Beas, 52, of Highland Park, the bar owner, dead, and Luis Sanchez, 50, of Lincoln Heights, a patron, wounded."];
-  const st=document.createElement('style');st.textContent=`#gfVeil{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:70px 18px 90px;opacity:0;transition:opacity 1.8s ease}
+function newsFilm(C){
+  const HEAD=C.head,TITLE=C.title,BODY=C.body;
+  const st=document.createElement('style');st.id='gfStyle';st.textContent=`#gfVeil{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:70px 18px 90px;opacity:0;transition:opacity 1.8s ease}
 #gfVeil.on{opacity:1}
 #gfVeil .gf{max-width:720px;position:relative;font-family:Georgia,'Times New Roman',Times,serif;color:#2a2318;padding:20px 26px 18px;
   /* aged newsprint: fibre grain, a fold crease, coffee ring + foxing, sun-yellowed and burnt at the edges */
@@ -4501,14 +4498,14 @@ particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads
 #gfVeil .gf-b:first-child{text-indent:0;columns:auto}
 #gfVeil span.x{color:#a8392a}#gfVeil span.y{color:#1f6e86}
 #gfVeil .gf-tag{position:absolute;top:66px;left:0;right:0;text-align:center;font-family:'VT323',monospace;font-size:clamp(14px,1.6vw,20px);letter-spacing:3px;color:#f2ead0;text-shadow:0 0 6px rgba(0,0,0,.95);padding:0 12px}
-@media(max-width:600px){#gfVeil{padding:62px 10px 150px;align-items:flex-start}#gfVeil .gf{padding:12px 14px}#gfVeil .gf-cols{columns:1}#gfVeil .gf-b{font-size:13px;line-height:1.25;margin-bottom:6px}#gfVeil .gf-t{font-size:27px;margin-bottom:8px}#gfVeil .gf-k{font-size:11px}}`;document.head.appendChild(st);
+@media(max-width:600px){#gfVeil{padding:62px 10px 150px;align-items:flex-start}#gfVeil .gf{padding:12px 14px}#gfVeil .gf-cols{columns:1}#gfVeil .gf-b{font-size:13px;line-height:1.25;margin-bottom:6px}#gfVeil .gf-t{font-size:27px;margin-bottom:8px}#gfVeil .gf-k{font-size:11px}}`;if(!document.getElementById('gfStyle'))document.head.appendChild(st);
   let veil=null,iv=0;
   const GL='█▓▒░#%&$@!?/<>0123456789ABCDEFXΞ¥§ÆØ';
   const wrap=t=>[...t].map(c=>c===' '?' ':'<span>'+c.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>').join('');
   function show(){
     veil=document.createElement('div');veil.id='gfVeil';veil.setAttribute('aria-hidden','true');
     // the clipping itself is the particles now; only the recovered-file tag sits on top, glitching
-    veil.innerHTML='<div class="gf-tag">'+wrap('// RECOVERED CLIPPING // 1984 // BARRANCA CLUB, 138 N. SAN FERNANDO ROAD')+'</div>';
+    veil.innerHTML='<div class="gf-tag">'+wrap(C.tag)+'</div>';
     document.body.appendChild(veil);requestAnimationFrame(()=>veil.classList.add('on'));
     const L=[...veil.querySelectorAll('span')],orig=L.map(e=>e.textContent),bad=new Map();
     // torn edges: a ragged outline, different every time
@@ -4572,8 +4569,24 @@ particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads
           if(Math.random()<.035){const a=[...t],k=Math.random()*a.length|0;a[k]=Math.random()<.6?GLA[Math.random()*GLA.length|0]:(Math.random()<.5?a[k].toLowerCase():a[k].toUpperCase());t=a.join('')}
           g.fillStyle=Math.random()<.004?'#ff6a55':'#f4ecd2';g.fillText(t,it.x+w.x,it.y)}}}
     oc.drawImage(pg.cv,x,y,w,h)}
-  particleFilm({id:'gfCanvas',name:'barranca',hook:'barrancaGlitch',param:'barranca',clips:['uploads/barranca-clipping.mp4'],read:true,draw:drawArticle,dur:30,every:[240,120],first:[490,60],onStart:()=>{pg=null;show()},onEnd:hide});
-})();
+  particleFilm(Object.assign({read:true,draw:drawArticle,dur:30,onStart:()=>{pg=null;show()},onEnd:hide},C.film));
+}
+newsFilm({head:'Patron also wounded',title:'Lincoln Heights bar owner killed for refusing service',
+  body:["The owner of a Lincoln Heights bar was shot to death and a patron was wounded early Saturday following an altercation at Barranca Club, 138 N. San Fernando Road, Hollenbeck Division police reported.",
+    "One count of murder and one count of assault with a deadly weapon each were filed against two East Los Angeles men Monday in connection with the shooting, according to Detective Bob Suter, Hollenbeck homicide coordinator.",
+    "Suter said an earlier incident that occurred after Javier Fernandez, 18, and Gustavo Alvarez, 20, first entered the bar, ultimately led to the shooting that left Jesus Beas, 52, of Highland Park, the bar owner, dead, and Luis Sanchez, 50, of Lincoln Heights, a patron, wounded."],
+  tag:'// RECOVERED CLIPPING // 1984 // BARRANCA CLUB, 138 N. SAN FERNANDO ROAD',
+  film:{id:'gfCanvas',name:'barranca',hook:'barrancaGlitch',param:'barranca',clips:['uploads/barranca-clipping.mp4'],every:[240,120],first:[490,60]}});
+// HOMER STREET: a 2022 report from just east of Lincoln Heights, the same treatment (recovered screen grab, then the
+// article typeset in particles, every letter glitching). ?homer=1
+newsFilm({head:'No arrests made',title:'2 men shot to death on Homer Street in Montecito Heights',
+  body:["Los Angeles, Sept. 26, 2022. Two men were shot and killed Sunday night, September 25, on Homer Street in Montecito Heights, a neighborhood just east of Lincoln Heights.",
+    "Patrol officers from the Los Angeles Police Department were nearby when they heard gunfire near Homer Street and Avenue 43 at about 8:55 p.m. When they got there, they found two men with gunshot wounds. Both were pronounced dead at the scene.",
+    "LAPD later identified the victims as Luis Sanchez, 36, and Charlie Flores, 29.",
+    "Police said the shooting may have been gang-related. They have not released a description of any suspect or a motive. According to LAPD, no arrest has been made.",
+    "Detective Salas of LAPD is handling the investigation. Anyone with information can call (213) 996-4136. To stay anonymous, call Crime Stoppers at 1-800-222-TIPS (8477), any time of day or night."],
+  tag:'// RECOVERED TRANSMISSION // 2022 // HOMER STREET & AVENUE 43, MONTECITO HEIGHTS',
+  film:{id:'hsCanvas',name:'homer',hook:'homerGlitch',param:'homer',clips:['uploads/homer-street-clipping.mp4'],every:[240,120],first:[560,60]}});
 
 // TERMINAL TAKEOVER: every few minutes the site sinks away and a gold terminal (tmux/vim style)
 // surfaces out of the particle field for ~30s: tab bar, photo panes that keep swapping, a dithered
