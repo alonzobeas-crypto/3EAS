@@ -102,14 +102,14 @@ scroll/depth/questions = air, music or video with sound = water, stillness/dwell
 Opens from the daily ticker line (pushed with the sky lines, `data-chart` link), `#chart`, `?chart=1`, `bornChart.open()`.
 
 ## Bio forms (cells + neurons)
-Now and then the hero field goes micro (`BIO`, right after `SKYW` in `index.html`): each field particle buds two daughters
-(three on phones), they gather into a human cell (bilayer membrane, nucleus with pores/nucleolus/chromatin, rough ER,
+Now and then the hero field goes micro (`BIO`, right after `SKYW` in `index.html`): half the field's particles each bud four daughters
+(five on phones), they gather into a human cell (bilayer membrane, nucleus with pores/nucleolus/chromatin, rough ER,
 Golgi, mitochondria with cristae, microtubules with vesicles riding them), a neuron (dendrites, myelinated axon, boutons)
 or a 4-neuron network, live ~17s (action potentials run soma to boutons; a bass hit fires one), then daughters fold
 back into their parents and every dot drifts home. Not a glitch: no FX bus, no fxClock; it is the field itself.
 First ~2.5-3.5 min after load, then every 4-6 min; a shuffled deck of the three forms; never during a sky-wheel pass
 (`SKYW.clearFor`, and the sky waits while `BIO.busy()`). The line cutoff shrinks during a form (`BIO.link`) so the web
-becomes membranes. A third of the field stays free during a form; each free dot links to its 3 nearest form dots
+becomes membranes. Half the field stays free during a form (the words borrow 80%); each free dot links to its 3 nearest form dots
 (within 150px) so the form is always wired into the wider web. Neurons drift, dendrites sway, a wave runs down the axon;
 they fire often (several spikes at once, bass fires one), the soma swells and flashes, random dendrite dots flare
 ("thoughts"), and a spike reaching the boutons sends a ripple of light out through the free field (`BIO.zap`).
