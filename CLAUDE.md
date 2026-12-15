@@ -93,6 +93,16 @@ a ring of 20 day signs (today lit red) and 13 numbers (today lit cyan) turn, and
 `SKYW.line()` + `SKYW.mesoLine()` write two ticker lines a day (dated today, LA) — no commit needed, built in the browser.
 Test: `?sky=YYYY-MM-DD` (another date), `?zodiac=sidereal`, `?ticker=sun in`, `?ticker=tonalpohualli`.
 
+## Bio forms (cells + neurons)
+Now and then the hero field goes micro (`BIO`, right after `SKYW` in `index.html`): each field particle buds two daughters
+(three on phones), they gather into a human cell (bilayer membrane, nucleus with pores/nucleolus/chromatin, rough ER,
+Golgi, mitochondria with cristae, microtubules with vesicles riding them), a neuron (dendrites, myelinated axon, boutons)
+or a 4-neuron network, live ~17s (action potentials run soma to boutons; a bass hit fires one), then daughters fold
+back into their parents and every dot drifts home. Not a glitch: no FX bus, no fxClock; it is the field itself.
+First ~70-100s after load, then every 100-160s; a shuffled deck of the three forms; never during a sky-wheel pass
+(`SKYW.clearFor`, and the sky waits while `BIO.busy()`). The line cutoff shrinks during a form (`BIO.link`) so the web
+becomes membranes. Test: `?bio=cell`, `?bio=neuron`, `?bio=network` (starts at 1.5s).
+
 ## Ask particle (talking face)
 A third social particle (`SOC` entry `ask`, red/bone) opens an ASK ME ANYTHING box on hover/tap (`#askBox`, `askUI` script at the end
 of `index.html`). A question brings up 3EAS's face in particles (`#askFace`) that types the answer with a moving mouth and Max Headroom
