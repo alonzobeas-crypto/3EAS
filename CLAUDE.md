@@ -60,13 +60,13 @@ Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-m
 - The full-screen effects (visions, glyph signal, Marcos signal, ghost film, voice film 1 + 2, synth film, LA film, Barranca clipping, Homer Street clipping, face film, hawk films 1 + 2, panther film, terminal takeover, Babel, site shake, matrix rain, hacked screen, eye reveal)
   take turns through the FX bus: call `fxClaim(name, ms)` before starting (false = something else is up: skip or retry)
   and `fxRelease(name)` when done. A new big effect must do the same.
-- Timing rule (applies to every glitch, now and future): the site stands idle for the first two minutes after load
-  (just the particle field moving), then exactly ONE big glitch every two minutes (the site needs to breathe). No effect keeps its own timer:
+- Timing rule (applies to every glitch, now and future): the site stands idle for the first four minutes after load
+  (just the particle field moving), then exactly ONE big glitch every four minutes (the site needs to breathe). No effect keeps its own timer:
   register it with `fxClock.add(name, run)` (defined next to `fxClaim`). They play as a shuffled deck: every
   glitch runs once before any of them repeats, then the deck reshuffles. Two exceptions run on their own random timers:
   the thunder (the signal-glitch lightning, `scheduleNext` in the signal-glitch script), which strikes as the
-  site opens (~2.5s after load) and then every 35-60s; and the matrix rain (`rainLoop`), first 1-2 min
-  after load, then every 1.5-3 min (it still claims the FX bus, so it skips a turn if a big effect is up).
+  site opens (~2.5s after load) and then every 2-3.5 min; and the matrix rain (`rainLoop`), first 3-5 min
+  after load, then every 5-9 min (it still claims the FX bus, so it skips a turn if a big effect is up).
   A `?param` test link may still fire its effect once a few seconds after load.
 - No `getImageData` on a canvas that's drawn every frame (GPU readback); copy canvas-to-canvas with `drawImage`.
   Small offscreen canvases that are read get `{willReadFrequently:true}`.
@@ -85,8 +85,8 @@ Lahiri), retrogrades, aspects and Moon phase. `SKYW` draws a faint zodiac ellips
 particles + faint stick lines at their real (precessed) place (`CON`, from d3-celestial), and each body as a glowing
 particle at its true longitude (no glyphs; the particle field should dominate); aspect threads: conjunction bone, trine/sextile cyan, square/opposition
 red. Retrogrades stutter; the Moon's phase scales the field's brightness; hover a body for its sign. Recomputed hourly.
-It comes in passes (`pass()` in SKYW): first ~12s after load, then each pass 30s (7.5s fade in, drift/grow/turn with
-planets at different depths, 7.5s fade out), then 40-90s of nothing. With `?sky=` the first pass starts at 1.5s.
+It comes in passes (`pass()` in SKYW): first ~45s after load, then each pass 30s (7.5s fade in, drift/grow/turn with
+planets at different depths, 7.5s fade out), then 3-5 min of nothing. With `?sky=` the first pass starts at 1.5s.
 Mexica + Maya: `MESO.at(y,m,d)` (above the hero canvas) gives the 260-day count (tonalpohualli = tzolk'in), the haab' and
 the Long Count (GMT correlation 584283; checks: 21 Dec 2012 = 13.0.0.0.0 4 Ajaw; 23 Aug 1521 = 1 Coatl). Inside the wheel
 a ring of 20 day signs (today lit red) and 13 numbers (today lit cyan) turn, and the reading shows mid-pass.
@@ -107,7 +107,7 @@ Now and then the hero field goes micro (`BIO`, right after `SKYW` in `index.html
 Golgi, mitochondria with cristae, microtubules with vesicles riding them), a neuron (dendrites, myelinated axon, boutons)
 or a 4-neuron network, live ~17s (action potentials run soma to boutons; a bass hit fires one), then daughters fold
 back into their parents and every dot drifts home. Not a glitch: no FX bus, no fxClock; it is the field itself.
-First ~70-100s after load, then every 100-160s; a shuffled deck of the three forms; never during a sky-wheel pass
+First ~2.5-3.5 min after load, then every 4-6 min; a shuffled deck of the three forms; never during a sky-wheel pass
 (`SKYW.clearFor`, and the sky waits while `BIO.busy()`). The line cutoff shrinks during a form (`BIO.link`) so the web
 becomes membranes. A third of the field stays free during a form; each free dot links to its 3 nearest form dots
 (within 150px) so the form is always wired into the wider web. Neurons drift, dendrites sway, a wave runs down the axon;

@@ -2297,10 +2297,10 @@ const SKYW=(function(){
     meso=MESO.at(...laDay());window.__sky=sky;window.__meso=meso}
   // PASSES: the wheel isn't always there. It drifts in out of the dark, passes by (slowly growing, turning and sliding,
   // planets at slightly different depths, like flying through it), and fades away; then nothing for 40-90s.
-  const PASS=30000,FADE=7500;let passAt=performance.now()+(fixed?1500:12000),V=0,PS=1,PR=0,PX=0,PY=0;
+  const PASS=30000,FADE=7500;let passAt=performance.now()+(fixed?1500:45000),V=0,PS=1,PR=0,PX=0,PY=0;
   function pass(now){let k=(now-passAt)/PASS;
     if(k>=0&&k<.05&&V===0&&window.BIO&&BIO.busy()){passAt=now+15000;k=-1}   // a cell/neuron is up: wait
-    if(k>1){passAt=now+40000+Math.random()*50000;k=-1}
+    if(k>1){passAt=now+180000+Math.random()*120000;k=-1}   // a pass every 3-5 min
     if(k<0){V=0;return}
     const ms=k*PASS,e=x=>x*x*(3-2*x);V=ms<FADE?e(ms/FADE):ms>PASS-FADE?e((PASS-ms)/FADE):1;
     PS=.8+.42*k;PR=(k-.5)*.16;PX=(k-.5)*hw*.07;PY=(.5-k)*hh*.05}
@@ -2409,7 +2409,7 @@ const BIO=(function(){
   //            bone          tan           cyan         red          amber         crimson      hot           blue
   const COLS=[[232,224,200],[200,186,140],[94,234,212],[255,58,40],[242,190,60],[190,22,48],[255,150,110],[70,110,255]];
   const BONE=0,TAN=1,CYAN=2,RED=3,AMBER=4,CRIM=5,HOT=6,BLUE=7;
-  let state=0,t0=0,nextAt=performance.now()+(force?1500:70000+Math.random()*30000),deck=[],form='cell',arr=null,all=[];
+  let state=0,t0=0,nextAt=performance.now()+(force?1500:150000+Math.random()*60000),deck=[],form='cell',arr=null,all=[];
   let T=[],G=[],h=.01,X,Y,Hot,k=0,grow=0,merge=0,link=120,L=20,Sc=300,port=false,cx=0,cy=0,pulses=[],nextFire=0,nextChain=0,lastBass=0;
   let flash=[],SOM=[],END=[],sparks=[],sparkPool=[],zaps=[],zid=0,glowS=null;
   let tanP,buckets;
@@ -2610,7 +2610,7 @@ const BIO=(function(){
         start(now)}}
     if(arr!==hpart){stop();nextAt=now+60000;return null}
     const e=now-t0;
-    if(e>TOT){stop();nextAt=now+100000+R()*60000;return null}
+    if(e>TOT){stop();nextAt=now+240000+R()*120000;return null}   // a form every 4-6 min
     k=e<GATH?ease(e/GATH):e>TOT-FADE?ease((TOT-e)/FADE):1;
     grow=e<GATH?Math.min(1,e/2500):e>TOT-FADE?Math.max(0,(TOT-e)/FADE):1;
     merge=e>TOT-FADE?1-k:0;
@@ -3975,8 +3975,8 @@ window.fxClock=(function(){
     if(deck.length>1&&deck[deck.length-1]===last){const j=Math.random()*(deck.length-1)|0;[deck[deck.length-1],deck[j]]=[deck[j],deck[deck.length-1]]}}
   function tick(){
     if(!document.hidden&&pool.length){if(!deck.length)deal();const e=deck.pop();last=e;try{e.run()}catch(err){}}
-    setTimeout(tick,120000)}
-  setTimeout(tick,120000);
+    setTimeout(tick,240000)}
+  setTimeout(tick,240000);   // one big glitch every 4 minutes (first at 4 min): the field breathes in between
   return {add(name,run){pool.push({name,run})},deck:()=>deck.map(e=>e.name)}
 })();
 
@@ -8506,7 +8506,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   // shake, matrix rain, hacked screen and the eye / face reveal run on the FX clock (one big glitch a minute)
   fxClock.add('shake',siteGlitch);fxClock.add('hacked',hackedScreenGlitch);
   // MATRIX RAIN: off the clock, random like the thunder (first fall 15-60s after load, then every 25-75s; skipped if another big effect holds the bus)
-  (function rainLoop(first){setTimeout(()=>{if(!document.hidden)runMatrixRain();rainLoop()},first?60000+Math.random()*60000:90000+Math.random()*90000)})(true);   // less rain: first 1-2 min in, then every 1.5-3 min
+  (function rainLoop(first){setTimeout(()=>{if(!document.hidden)runMatrixRain();rainLoop()},first?180000+Math.random()*120000:300000+Math.random()*240000)})(true);   // rare rain: first 3-5 min in, then every 5-9 min
   fxClock.add('eye',()=>{if(window.fxClaim&&!fxClaim('eye',22500))return;showEyeSigil()});   // the face now runs as a particle film ('face')
   function armAutoGlitches(){
     // A scroll event can fire on load with no real interaction behind it
@@ -10190,7 +10190,7 @@ window.parent.postMessage({type:'__edit_mode_available'},'*');
   }
 
   function scheduleNext() {
-    const delay = 35000 + Math.random() * 25000;   // thunder every 35-60s (was 14-22s)
+    const delay = 120000 + Math.random() * 90000;   // thunder every 2-3.5 min (was 35-60s)
     setTimeout(() => {
       startSignal();
       scheduleNext();
