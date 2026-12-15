@@ -2246,26 +2246,37 @@ const SKYW=(function(){
     x.fillStyle=g;x.fillRect(0,0,64,64);return spr[k]=o}
   const P={};   // live particle state per body: drifts around its home point on the wheel
   function refresh(){sky=SKY.at(day());last=performance.now();
-    sky.planets.forEach(p=>{const L=SID?p.lon-sky.ayanamsa:p.lon;if(!P[p.k])P[p.k]={ox:0,oy:0,vx:0,vy:0,wa:Math.random()*6.28,st:0};P[p.k].lon=L;P[p.k].p=p});
+    sky.planets.forEach(p=>{const L=SID?p.lon-sky.ayanamsa:p.lon;if(!P[p.k])P[p.k]={ox:0,oy:0,vx:0,vy:0,wa:Math.random()*6.28,st:0,z:.75+Math.random()*.6};P[p.k].lon=L;P[p.k].p=p});
     window.__sky=sky}
-  function home(lon){const a=Math.PI-lon*Math.PI/180,rx=hw*(hw>768?.4:.43),ry=hh*(hw>768?.34:.3);return [hw/2+Math.cos(a)*rx,hh*.47-Math.sin(a)*ry]}
+  // PASSES: the wheel isn't always there. It drifts in out of the dark, passes by (slowly growing, turning and sliding,
+  // planets at slightly different depths, like flying through it), and fades away; then nothing for 40-90s.
+  const PASS=30000,FADE=7500;let passAt=performance.now()+(fixed?1500:12000),V=0,PS=1,PR=0,PX=0,PY=0;
+  function pass(now){let k=(now-passAt)/PASS;
+    if(k>1){passAt=now+40000+Math.random()*50000;k=-1}
+    if(k<0){V=0;return}
+    const ms=k*PASS,e=x=>x*x*(3-2*x);V=ms<FADE?e(ms/FADE):ms>PASS-FADE?e((PASS-ms)/FADE):1;
+    PS=.8+.42*k;PR=(k-.5)*.16;PX=(k-.5)*hw*.07;PY=(.5-k)*hh*.05}
+  function home(lon,z){const a=Math.PI-lon*Math.PI/180,rx=hw*(hw>768?.4:.43),ry=hh*(hw>768?.34:.3),cx=hw/2,cy=hh*.47;
+    const sc=Math.pow(PS,z||1),x0=Math.cos(a)*rx*sc,y0=-Math.sin(a)*ry*sc,c=Math.cos(PR),s=Math.sin(PR);
+    return [cx+PX+x0*c-y0*s,cy+PY+x0*s+y0*c]}
   let labelK=null,labelUntil=0,nextLabel=performance.now()+9000;
   function draw(band,st){
     if(!sky||performance.now()-last>36e5)refresh();
-    const now=performance.now(),t=now/1000;
+    const now=performance.now(),t=now/1000;pass(now);if(V<=.003)return;
+    hx.globalAlpha=V;
     // zodiac wheel: faint dotted ellipse + a tick at each sign boundary
     const ring=new Path2D(),ticks=new Path2D();
     for(let i=0;i<180;i++){const [x,y]=home(i*2);ring.moveTo(x+.7,y);ring.arc(x,y,.7,0,6.283)}
     for(let s=0;s<12;s++){const [x,y]=home(s*30);ticks.moveTo(x+1.6,y);ticks.arc(x,y,1.6,0,6.283)}
     hx.fillStyle='rgba(184,168,120,.3)';hx.fill(ring);hx.fillStyle='rgba(94,234,212,.5)';hx.fill(ticks);
     hx.font=`${hw>768?12:10}px 'Share Tech Mono',monospace`;hx.textAlign='center';hx.textBaseline='middle';hx.fillStyle='rgba(94,234,212,.28)';
-    for(let s=0;s<12;s++){const [x,y]=home(s*30+15),dx=x-hw/2,dy=y-hh*.47,k=hw>768?1.07:1.09;hx.fillText(ZG[s],hw/2+dx*k,hh*.47+dy*k)}   // sign glyphs just outside the ring
+    for(let s=0;s<12;s++){const [x,y]=home(s*30+15),dx=x-hw/2,dy=y-hh*.47,k=hw>768?1.07:1.09;hx.fillText(ZG[s],hw/2+PX+(dx-PX)*k,hh*.47+PY+(dy-PY)*k)}   // sign glyphs just outside the ring
     hx.textAlign='left';hx.textBaseline='alphabetic';
     // place the bodies
     const pos={};
     for(const p of sky.planets){const s=P[p.k];let lon=s.lon;
       if(p.retro){s.st-=st;if(s.st<=0){s.st=120+Math.random()*240;s.kick=1}s.kick=(s.kick||0)*.9;lon+=s.kick*3*Math.sin(t*40)}   // the backward stutter
-      const [hxp,hyp]=home(lon);
+      const [hxp,hyp]=home(lon,s.z);
       s.wa+=(Math.random()-.5)*.25;s.vx+=Math.cos(s.wa)*.01;s.vy+=Math.sin(s.wa)*.01;
       const dx=mx-(hxp+s.ox),dy=my-(hyp+s.oy),d=Math.hypot(dx,dy);if(d<60){s.vx*=.6;s.vy*=.6}   // the cursor holds a planet still (so it can be read), it doesn't chase it off
       s.vx+=-s.ox*.004;s.vy+=-s.oy*.004;s.vx*=.95;s.vy*=.95;s.ox+=s.vx*st;s.oy+=s.vy*st;
@@ -2282,17 +2293,18 @@ const SKYW=(function(){
       let a=.75+.25*Math.sin(t*.9+p.lon);
       if(p.k==='moon'){r*=.75+.5*sky.moon.illum;a*=.55+.45*sky.moon.illum}
       if(p.retro&&Math.random()<.04)a*=.3;   // flicker
-      const g=sprite(c),R=r*7;hx.globalAlpha=Math.min(1,a*.8);hx.drawImage(g,x-R,y-R,R*2,R*2);
-      hx.globalAlpha=Math.min(1,a+.15);hx.fillStyle=`rgb(${c})`;hx.beginPath();hx.arc(x,y,r*.55,0,6.283);hx.fill();hx.globalAlpha=1;
-      if(d<40)hot=p;
-      hx.font=`${hw>768?13:11}px 'Share Tech Mono',monospace`;hx.globalAlpha=.5*a;hx.fillStyle=`rgb(${c})`;hx.fillText(p.glyph,x+r+4,y-r-3);hx.globalAlpha=1}   // its glyph rides beside it
+      const g=sprite(c),R=r*7;hx.globalAlpha=V*Math.min(1,a*.8);hx.drawImage(g,x-R,y-R,R*2,R*2);
+      hx.globalAlpha=V*Math.min(1,a+.15);hx.fillStyle=`rgb(${c})`;hx.beginPath();hx.arc(x,y,r*.55,0,6.283);hx.fill();hx.globalAlpha=V;
+      if(d<40&&V>.5)hot=p;
+      hx.font=`${hw>768?13:11}px 'Share Tech Mono',monospace`;hx.globalAlpha=V*.5*a;hx.fillStyle=`rgb(${c})`;hx.fillText(p.glyph,x+r+4,y-r-3);hx.globalAlpha=V}   // its glyph rides beside it
     // label: the hovered planet, or now and then a random one ("♂ MARS ♍ VIRGO 6° R")
     if(!hot&&now>nextLabel){labelK=sky.planets[(Math.random()*sky.planets.length)|0].k;labelUntil=now+3800;nextLabel=now+9000+Math.random()*9000}
     const lp=hot||(now<labelUntil?sky.planets.find(p=>p.k===labelK):null);
     if(lp){const [x,y]=pos[lp.k],sg=SID?lp.sid:lp.sign,dg=SID?lp.sidDeg:lp.deg,fade=hot?1:Math.min(1,(labelUntil-now)/600,(now-(labelUntil-3800))/400);
       const txt=`${lp.glyph} ${lp.name} · ${sg} ${dg|0}°${lp.retro?' ℞':''}`;hx.font=`${hw>768?11:10}px 'Share Tech Mono',monospace`;
       const w=hx.measureText(txt).width,tx=Math.min(hw-w-8,Math.max(8,x+12)),ty=y<60?y+22:y-12;
-      hx.globalAlpha=Math.max(0,fade)*(Math.random()<.03?.3:.85);hx.fillStyle='rgb(232,224,200)';hx.fillText(txt,tx,ty);hx.globalAlpha=1}
+      hx.globalAlpha=V*Math.max(0,fade)*(Math.random()<.03?.3:.85);hx.fillStyle='rgb(232,224,200)';hx.fillText(txt,tx,ty)}
+    hx.globalAlpha=1;
   }
   // the Moon sets the field's brightness: 0.75 at new moon .. 1.1 at full
   function mood(){if(!sky)refresh();return .75+.35*sky.moon.illum}

@@ -84,6 +84,8 @@ planets (Schlyter's elements, checked against astronomy-engine: within 0.1°, Pl
 Lahiri), retrogrades, aspects and Moon phase. `SKYW` draws a faint zodiac ellipse round the hero with each body as a
 glowing particle + glyph at its true longitude; aspect threads: conjunction bone, trine/sextile cyan, square/opposition
 red. Retrogrades stutter; the Moon's phase scales the field's brightness; hover a body for its sign. Recomputed hourly.
+It comes in passes (`pass()` in SKYW): first ~12s after load, then each pass 30s (7.5s fade in, drift/grow/turn with
+planets at different depths, 7.5s fade out), then 40-90s of nothing. With `?sky=` the first pass starts at 1.5s.
 `SKYW.line()` writes one ticker line a day (dated today, LA) — no commit needed, it's built in the browser.
 Test: `?sky=YYYY-MM-DD` (another date), `?zodiac=sidereal`, `?ticker=sun in`.
 
