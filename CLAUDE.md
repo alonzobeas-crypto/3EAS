@@ -81,8 +81,9 @@ Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-m
 The hero particle field carries today's real sky (`SKY` + `SKYW`, just above `/* ─── HERO CANVAS ─── */` and
 before SOCIAL SIGNALS in `index.html`). `SKY.at(date)` computes geocentric ecliptic longitudes for the Sun, Moon and
 planets (Schlyter's elements, checked against astronomy-engine: within 0.1°, Pluto 0.4°), signs (tropical + sidereal
-Lahiri), retrogrades, aspects and Moon phase. `SKYW` draws a faint zodiac ellipse round the hero with each body as a
-glowing particle + glyph at its true longitude; aspect threads: conjunction bone, trine/sextile cyan, square/opposition
+Lahiri), retrogrades, aspects and Moon phase. `SKYW` draws a faint zodiac ellipse round the hero, the 12 zodiac constellations as star
+particles + faint stick lines at their real (precessed) place (`CON`, from d3-celestial), and each body as a glowing
+particle at its true longitude (no glyphs; the particle field should dominate); aspect threads: conjunction bone, trine/sextile cyan, square/opposition
 red. Retrogrades stutter; the Moon's phase scales the field's brightness; hover a body for its sign. Recomputed hourly.
 It comes in passes (`pass()` in SKYW): first ~12s after load, then each pass 30s (7.5s fade in, drift/grow/turn with
 planets at different depths, 7.5s fade out), then 40-90s of nothing. With `?sky=` the first pass starts at 1.5s.
