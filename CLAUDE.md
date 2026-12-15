@@ -115,6 +115,15 @@ they fire often (several spikes at once, bass fires one), the soma swells and fl
 ("thoughts"), and a spike reaching the boutons sends a ripple of light out through the free field (`BIO.zap`).
 Test: `?bio=cell`, `?bio=neuron`, `?bio=network` (starts at 1.5s).
 
+## The words (particle message)
+Every 5 minutes (first at 5 min) the field spells the message in `PHRASES` (top of `BIO`): "DO NOT LET THEM DIVIDE US." /
+"WE ARE STRONGER TOGETHER." / "LET'S TRY TO LOVE EACH OTHER A LITTLE BIT MORE." — gathers 6s, holds 30s (10s per phrase,
+the dots sweep from one phrase to the next), dissolves 6s. It covers the whole screen: `html.words-dim` fades every
+body child except the hero canvas, `#ticker`, cursor and grain; only the ticker stays. Text is drawn once per phrase
+with Share Tech Mono into an offscreen canvas and sampled into dots (words in `RED_WORDS` get a red core). It's a BIO
+form (`start(now,'words')`), claims the FX bus for its run, waits for the sky wheel / any big effect to clear, and no
+regular bio form starts right before it. Edit the lines in `PHRASES`. Test: `?words=1` (starts at 1.5s).
+
 ## Ask particle (talking face)
 A third social particle (`SOC` entry `ask`, red/bone) opens an ASK ME ANYTHING box on hover/tap (`#askBox`, `askUI` script at the end
 of `index.html`). A question brings up 3EAS's face in particles (`#askFace`) that types the answer with a moving mouth and Max Headroom

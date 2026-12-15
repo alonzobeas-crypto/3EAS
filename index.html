@@ -2390,7 +2390,12 @@ window.SKYW=SKYW;
    BIO.link for the line cutoff (shrinks so the web turns into membranes). */
 const BIO=(function(){
   const q=new URLSearchParams(location.search),force=['cell','neuron','network'].includes(q.get('bio'))?q.get('bio'):null;
-  const GATH=7000,LIVE=17000,FADE=7000,TOT=GATH+LIVE+FADE;
+  let GATH=7000,LIVE=17000,FADE=7000,TOT=GATH+LIVE+FADE;
+  // THE WORDS: every 5 minutes the field spells the message, one phrase at a time (10s each, 30s held), covering the
+  // whole screen: the page fades out under it and only the ticker stays. ?words=1 shows it at 1.5s.
+  const PHRASES=["DO NOT LET THEM DIVIDE US.","WE ARE STRONGER TOGETHER.","LET'S TRY TO LOVE EACH OTHER A LITTLE BIT MORE."],RED_WORDS=['LOVE'];
+  const wforce=!!q.get('words');let wordsAt=performance.now()+(wforce?1500:300000),phrase=-1,wstep=4;
+  try{document.fonts&&document.fonts.load("40px 'Share Tech Mono'")}catch(e){}
   //            bone          tan           cyan         red          amber         crimson      hot           blue
   const COLS=[[232,224,200],[200,186,140],[94,234,212],[255,58,40],[242,190,60],[190,22,48],[255,150,110],[70,110,255]];
   const BONE=0,TAN=1,CYAN=2,RED=3,AMBER=4,CRIM=5,HOT=6,BLUE=7;
@@ -2461,6 +2466,25 @@ const BIO=(function(){
     for(let i=0;i<5;i++){const a=aa+(i/4-.5)*1.7,l=(.07+R()*.06)*scale,bx=tx+Math.cos(a)*l,by=ty+Math.sin(a)*l;
       poly([[tx,ty],[bx,by]],BONE,ao,1,1.1);poly(ring(bx,by,.016*scale,12),RED,Object.assign({},ao,{u:1.15,z:1.3}))}
   }
+  function textTargets(i,N){
+    const de=document.documentElement,W=hw,H=hh-40,sc=.5,c=document.createElement('canvas');c.width=Math.ceil(W*sc);c.height=Math.ceil(H*sc);
+    const x=c.getContext('2d',{willReadFrequently:true}),words=PHRASES[i].split(' '),fam="'Share Tech Mono',monospace";
+    let fs=W>768?Math.min(W*.085,H*.19):Math.min(W*.15,H*.3),lines;   // desktop letters smaller so the dots pack the strokes
+    for(let n=0;n<60;n++){x.font=`${fs}px ${fam}`;const sp=x.measureText(' ').width;lines=[];let cur=[],cw=0;
+      for(const w of words){const ww=x.measureText(w).width;if(cur.length&&cw+sp+ww>W*.9){lines.push([cur,cw]);cur=[];cw=0}cw+=(cur.length?sp:0)+ww;cur.push(w)}
+      lines.push([cur,cw]);if(lines.every(l=>l[1]<=W*.9)&&lines.length*fs*1.12<=H*.72)break;fs*=.94}
+    x.setTransform(sc,0,0,sc,0,0);x.font=`${fs}px ${fam}`;x.textBaseline='middle';const sp=x.measureText(' ').width,lh=fs*1.12,y0=H/2-(lines.length-1)*lh/2;
+    lines.forEach(([ws,lw],li)=>{let xx=W/2-lw/2;for(const w of ws){x.fillStyle=RED_WORDS.includes(w.replace(/[^A-Z]/g,''))?'#f00':'#fff';x.fillText(w,xx,y0+li*lh);xx+=x.measureText(w).width+sp}});
+    const d=x.getImageData(0,0,c.width,c.height).data;let A=0;for(let j=3;j<d.length;j+=4)if(d[j]>128)A++;
+    const st=Math.max(1,Math.sqrt(A/(N*1.25))),out=[];
+    for(let yy=0;yy<c.height;yy+=st)for(let xx=0;xx<c.width;xx+=st){const px=Math.min(c.width-1,(xx+R()*st*.6)|0),py=Math.min(c.height-1,(yy+R()*st*.6)|0),o=(py*c.width+px)*4;
+      if(d[o+3]>128)out.push({x:px/sc-W/2,y:py/sc-H/2,c:d[o+1]<128?RED:BONE,g:0,j:.9,z:1})}
+    for(let j=out.length-1;j>0;j--){const r=(R()*(j+1))|0;[out[j],out[r]]=[out[r],out[j]]}
+    while(out.length>N)out.pop();while(out.length<N){const s0=out[(R()*out.length)|0];out.push(Object.assign({},s0,{x:s0.x+(R()-.5)*2,y:s0.y+(R()-.5)*2}))}
+    out.forEach((t,j)=>{t.f=.6+((j*.618)%1)*1.4;t.p=j*2.39});wstep=st/sc;return out}
+  // hand the particles to a new set of targets, left to right, so a phrase change sweeps instead of scrambling
+  function retarget(){const ti=T.map((_,i)=>i).sort((a,b)=>(T[a].x+T[a].y*.35)-(T[b].x+T[b].y*.35));
+    all.filter(p=>p.bt!==undefined).sort((a,b)=>(a.x+a.y*.35)-(b.x+b.y*.35)).forEach((p,j)=>{p.bt=ti[Math.min(j,ti.length-1)]})}
   function build(N){
     const gen=()=>{T=[];G=[{a:0,ph:0}];pulses=[];
       if(form==='cell'){cell(Math.round(N*(N<1500?.07:.13)))}
@@ -2476,8 +2500,8 @@ const BIO=(function(){
     flash=pulses.map(()=>0);sparkPool=[];T.forEach((t,i)=>{if(form==='cell'?!t.ma:t.bp!==undefined)sparkPool.push(i)});sparks=[];zaps=[];
   }
   // unit coords -> screen (portrait screens get the form turned 90°); the whole form breathes and turns a touch
-  function place(now){const e=now-t0,tt=e/1000,b=1+.018*Math.sin(e/1300),rot=(e/TOT-.5)*.12+.06*Math.sin(tt*.19),c=Math.cos(rot),s=Math.sin(rot);
-    const DX=.05*Math.sin(tt*.23),DY=.035*Math.cos(tt*.17);   // the whole form drifts
+  function place(now){const e=now-t0,tt=e/1000,wq=form==='words'?.08:1,b=1+.018*wq*Math.sin(e/1300),rot=((e/TOT-.5)*.12+.06*Math.sin(tt*.19))*wq,c=Math.cos(rot),s=Math.sin(rot);
+    const DX=.05*wq*Math.sin(tt*.23),DY=.035*wq*Math.cos(tt*.17);   // the whole form drifts (the words hold still)
     SOM=pulses.map(()=>[0,0,0]);END=pulses.map(()=>[0,0,0]);
     for(let i=0;i<T.length;i++){const t=T[i];let x=t.x,y=t.y;
       if(t.ma!==undefined){const a=t.ma,r=1+.05*Math.sin(3*a+tt*.25)+.03*Math.sin(5*a-tt*.18)+.012*Math.sin(9*a+tt*.9);x=Math.cos(a)*(.95*r+t.mo);y=Math.sin(a)*(.6*r+t.mo)}
@@ -2498,40 +2522,54 @@ const BIO=(function(){
   // a spike reaching the synapses jumps into the free field: a ripple of light runs out from the boutons
   function zap(p,rr,st){for(const z of zaps)if(p.zid!==z.id){const d=Math.hypot(p.x-z.x,p.y-z.y);if(Math.abs(d-z.r)<26){p.zid=z.id;p.zap=Math.max(p.zap||0,z.l*(1-z.r/300))}}
     if(!(p.zap>0))return;p.zap-=.03*st;const r=rr*(1+p.zap*1.6);const b=buckets[HOT];b.moveTo(p.x+r,p.y);b.arc(p.x,p.y,r,0,6.2832)}
-  function start(now){
+  function start(now,which){
     if(!deck.length)deck=['cell','neuron','network'].sort(()=>R()-.5);
-    form=force&&!t0?force:deck.pop();
-    arr=hpart;const field=hpart.filter(p=>!p.legacy).sort(()=>R()-.5),parents=field.slice(0,Math.round(field.length*.65)),kids=[];
+    form=which||(force&&!t0?force:deck.pop());const W=form==='words';
+    if(W){GATH=6000;LIVE=30000;FADE=6000}else{GATH=7000;LIVE=17000;FADE=7000}TOT=GATH+LIVE+FADE;
+    arr=hpart;const field=hpart.filter(p=>!p.legacy).sort(()=>R()-.5),parents=field.slice(0,Math.round(field.length*(W?.8:.65))),kids=[];
     // a third of the field stays free and keeps drifting, wired to the form, so it never floats cut off from the rest
     for(const p of parents){p.hx0=p.x;p.hy0=p.y}   // where each dot was: it goes back there after
-    const KIDS=parents.length<260?4:3;   // phones (300-dot field) get a fourth daughter so the form still reads
+    const KIDS=W?(parents.length<260?6:5):(parents.length<260?4:3);   // phones (300-dot field) get more daughters so the form still reads; the words need the most
     for(const p of parents)for(let i=0;i<KIDS;i++)kids.push({x:p.x+(R()-.5)*2,y:p.y+(R()-.5)*2,vx:p.vx,vy:p.vy,r:p.r*(.55+R()*.45),wa:R()*6.28,kid:1,par:p});
     hpart.push(...kids);all=parents.concat(kids);
-    port=hh>hw*1.1;const ex=1.02,ey=.66;Sc=port?Math.min(hh*.4/ex,hw*.45/ey):Math.min(hw*.44/ex,hh*.4/ey);cx=hw/2;cy=hh*.47;
-    build(all.length);L=Math.max(14,Math.min(30,h*Sc*3));X=new Float32Array(T.length);Y=new Float32Array(T.length);Hot=new Float32Array(T.length);t0=now;place(now);
+    if(W){port=false;Sc=1;cx=hw/2;cy=(hh-40)/2;phrase=0;T=textTargets(0,all.length);G=[{a:0,ph:0}];pulses=[];flash=[];sparkPool=T.map((_,i)=>i);sparks=[];zaps=[];L=Math.max(9,Math.min(22,wstep*2))}
+    else{port=hh>hw*1.1;const ex=1.02,ey=.66;Sc=port?Math.min(hh*.4/ex,hw*.45/ey):Math.min(hw*.44/ex,hh*.4/ey);cx=hw/2;cy=hh*.47;
+    build(all.length);L=Math.max(14,Math.min(30,h*Sc*3))}X=new Float32Array(T.length);Y=new Float32Array(T.length);Hot=new Float32Array(T.length);t0=now;place(now);
     // nearest-angle hand-off so the swarm condenses instead of criss-crossing
     const ang=(x,y)=>Math.atan2(y-cy,x-cx);
     const ti=T.map((_,i)=>i).sort((a,b)=>ang(X[a],Y[a])-ang(X[b],Y[b]));
     all.map(p=>[p,ang(p.x,p.y)+(R()-.5)*.15]).sort((a,b)=>a[1]-b[1]).forEach(([p],j)=>{p.bt=ti[j];p.sp=.55+R()*.9});
     state=1;nextFire=now+GATH*.8;
+    if(W&&window.fxClaim)fxClaim('words',TOT);
   }
   function stop(){
     if(arr===hpart){for(let i=hpart.length-1;i>=0;i--){const p=hpart[i];if(p.kid)hpart.splice(i,1);else delete p.bt}}
     else if(arr)arr.forEach(p=>{delete p.bt});
     for(const p of all){delete p.hx0;delete p.hy0}
     if(arr===hpart)for(const p of hpart){delete p.zap;delete p.zid}
+    if(form==='words'){const de=document.documentElement;if(de.classList.contains('words-dim')){de.classList.remove('words-dim');de.classList.add('words-ret');setTimeout(()=>de.classList.remove('words-ret'),1900)}
+      if(window.fxRelease)fxRelease('words')}
     state=0;arr=null;all=[];T=[];link=120;
   }
   function frame(band,st){const now=performance.now();
-    if(!state){if(now<nextAt||document.hidden)return null;
-      if(!(force&&!t0)&&window.SKYW&&SKYW.clearFor&&!SKYW.clearFor(TOT+3000)){nextAt=now+4000;return null}
-      start(now)}
+    if(!state){if(document.hidden)return null;
+      if(now>=wordsAt){   // the words have priority, but wait for the sky wheel and any big effect to clear
+        const skyOK=wforce&&!t0||!window.SKYW||!SKYW.clearFor||SKYW.clearFor(0),fxOK=!window.__fx||!(window.__fx.until>now);
+        if(skyOK&&fxOK){start(now,'words');wordsAt=now+300000}else{wordsAt=now+5000;return null}}
+      else{if(now<nextAt)return null;
+        if(!(force&&!t0)&&window.SKYW&&SKYW.clearFor&&!SKYW.clearFor(TOT+3000)){nextAt=now+4000;return null}
+        if(wordsAt-now<TOT+5000){nextAt=wordsAt+50000;return null}   // no form right before the words
+        start(now)}}
     if(arr!==hpart){stop();nextAt=now+60000;return null}
     const e=now-t0;
     if(e>TOT){stop();nextAt=now+100000+R()*60000;return null}
     k=e<GATH?ease(e/GATH):e>TOT-FADE?ease((TOT-e)/FADE):1;
     grow=e<GATH?Math.min(1,e/2500):e>TOT-FADE?Math.max(0,(TOT-e)/FADE):1;
     merge=e>TOT-FADE?1-k:0;
+    if(form==='words'){const de=document.documentElement,ph=e<GATH?0:Math.min(PHRASES.length-1,Math.floor((e-GATH)/(LIVE/PHRASES.length)));
+      if(ph!==phrase&&merge===0){phrase=ph;T=textTargets(ph,T.length);retarget()}
+      if(merge<.35&&e>400&&!de.classList.contains('words-dim')){de.classList.remove('words-ret');de.classList.add('words-dim')}   // the page fades out under the words
+      if(merge>=.35&&de.classList.contains('words-dim')){de.classList.remove('words-dim');de.classList.add('words-ret');setTimeout(()=>de.classList.remove('words-ret'),1900)}}
     if(merge>.62&&all.some(p=>p.kid)){for(let i=hpart.length-1;i>=0;i--)if(hpart[i].kid)hpart.splice(i,1);all=all.filter(p=>!p.kid)}   // daughters are folded in: gone before the web relaxes
     link=e<GATH?120+(L-120)*Math.min(1,e/2200):e>TOT-FADE?L+(120-L)*Math.pow(merge,3):L;
     // action potentials
@@ -2549,7 +2587,7 @@ const BIO=(function(){
     }else if(!live)pulses.forEach(P=>P.length=0);
     for(let i=0;i<flash.length;i++)flash[i]*=Math.pow(.04,dt);
     // stray thoughts: random dendrite dots flare and fade (a cell just twinkles)
-    if(live&&sparkPool.length){let n=dt*(form==='cell'?6:28)*(1+band.bass*3);while(n>0){if(R()<n)sparks.push({i:sparkPool[(R()*sparkPool.length)|0],l:1});n--}}
+    if(live&&sparkPool.length){let n=dt*(form==='cell'?6:form==='words'?12:28)*(1+band.bass*3);while(n>0){if(R()<n)sparks.push({i:sparkPool[(R()*sparkPool.length)|0],l:1});n--}}
     for(let i=sparks.length-1;i>=0;i--){sparks[i].l-=dt*2.4;if(sparks[i].l<=0)sparks.splice(i,1)}
     if(sparks.length>90)sparks.splice(0,sparks.length-90);
     for(let i=zaps.length-1;i>=0;i--){const z=zaps[i];z.r+=dt*330;if(z.r>300)zaps.splice(i,1)}
@@ -4495,6 +4533,8 @@ particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads
 html.tui-dim body>*:not(#s1-canvas):not(#signal-glitch-canvas):not(#tuiVeil){opacity:0!important;transition:opacity 1.8s ease-in-out!important}
 html.tui-ret body>*:not(#s1-canvas):not(#signal-glitch-canvas):not(#tuiVeil){transition:opacity 1.8s ease-in-out!important}
 html.tui-gone body>*:not(#s1-canvas):not(#signal-glitch-canvas):not(#tuiVeil){visibility:hidden!important}
+html.words-dim body>*:not(#s1-canvas):not(#ticker):not(#cur):not(#cur-dot):not(#grain-canvas){opacity:0!important;pointer-events:none!important;transition:opacity 1.6s ease-in-out!important}
+html.words-ret body>*:not(#s1-canvas):not(#ticker):not(#cur):not(#cur-dot):not(#grain-canvas){transition:opacity 1.8s ease-in-out!important}
 /* the big hero 3EAS cuts out the instant the takeover hits (no fade), and comes back as it sinks away */
 html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
 /* ghost / voice film: the page sinks back so the particle film reads (canvases are outside #scroll) */
