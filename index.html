@@ -4590,8 +4590,8 @@ particleFilm({id:'laCanvas',name:'la',hook:'laGlitch',param:'la',clips:['uploads
 html.tui-dim body>*:not(#s1-canvas):not(#signal-glitch-canvas):not(#tuiVeil){opacity:0!important;transition:opacity 1.8s ease-in-out!important}
 html.tui-ret body>*:not(#s1-canvas):not(#signal-glitch-canvas):not(#tuiVeil){transition:opacity 1.8s ease-in-out!important}
 html.tui-gone body>*:not(#s1-canvas):not(#signal-glitch-canvas):not(#tuiVeil){visibility:hidden!important}
-html.words-dim body>*:not(#s1-canvas):not(#ticker):not(#cur):not(#cur-dot):not(#grain-canvas){opacity:0!important;pointer-events:none!important;transition:opacity 1.6s ease-in-out!important}
-html.words-ret body>*:not(#s1-canvas):not(#ticker):not(#cur):not(#cur-dot):not(#grain-canvas){transition:opacity 1.8s ease-in-out!important}
+html.words-dim body>*:not(#s1-canvas):not(#ticker):not(#cur):not(#cur-dot):not(#grain-canvas):not(#topnav):not(#site-player){opacity:0!important;pointer-events:none!important;transition:opacity 1.6s ease-in-out!important}
+html.words-ret body>*:not(#s1-canvas):not(#ticker):not(#cur):not(#cur-dot):not(#grain-canvas):not(#topnav):not(#site-player){transition:opacity 1.8s ease-in-out!important}
 /* the big hero 3EAS cuts out the instant the takeover hits (no fade), and comes back as it sinks away */
 html.tui-dim #hw1,html.tui-dim .intro-word{visibility:hidden!important}
 /* ghost / voice film: the page sinks back so the particle film reads (canvases are outside #scroll) */
@@ -8679,13 +8679,13 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     raf=0;cx.clearRect(0,0,W,H);sx.clearRect(0,0,120,120);
     mix+=((on?1:0)-mix)*.12;                       // 0 = sonar, 1 = words
     // sonar rings: emitted only while idle, then expand and fade
-    if(!on&&now-lastPing>PING){rings.push(now);lastPing=now;rings.cy=(rings.cy||0)+1;}
+    if(!on&&now-lastPing>PING){rings.push(now);lastPing=now;}
     const maxR=56;
     rings=rings.filter(t=>now-t<1800);
     for(const t of rings){
       const k=(now-t)/1800,r=4+k*maxR,a=(1-k)*(1-mix)*.75;
       if(a<=.01)continue;
-      sx.strokeStyle=(t===lastPing&&rings.cy%6===0?'rgba(63,208,200,':'rgba(214,196,140,')+a.toFixed(3)+')';sx.lineWidth=1.3;   // site yellow; now and then a cyan ping
+      sx.strokeStyle='rgba(63,208,200,'+a.toFixed(3)+')';sx.lineWidth=1.3;
       sx.beginPath();sx.arc(60,60,r,0,6.2832);sx.stroke();
     }
     if(1-mix>.02)dot(1-mix,now);

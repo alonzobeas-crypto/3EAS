@@ -126,7 +126,7 @@ The eye glitch (`#s1eye`) shows through a halftone dot mask with a round vignett
 Every 5 minutes (first at 5 min) the field spells the message in `PHRASES` (top of `BIO`): "DO NOT LET THEM DIVIDE US." /
 "WE ARE STRONGER TOGETHER." / "LET'S TRY TO LOVE EACH OTHER A LITTLE BIT MORE." — gathers 6s, holds 30s (10s per phrase,
 the dots sweep from one phrase to the next), dissolves 6s. It covers the whole screen: `html.words-dim` fades every
-body child except the hero canvas, `#ticker`, cursor and grain; only the ticker stays. Text is drawn once per phrase
+body child except the hero canvas, `#ticker`, the top nav (`#topnav`), the jukebox (`#site-player`), cursor and grain. Text is drawn once per phrase
 with Share Tech Mono into an offscreen canvas and sampled into dots (words in `RED_WORDS` get a red core). It's a BIO
 form (`start(now,'words')`), claims the FX bus for its run, waits for the sky wheel / any big effect to clear, and no
 regular bio form starts right before it. Edit the lines in `PHRASES`. Test: `?words=1` (starts at 1.5s).
