@@ -60,13 +60,13 @@ Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-m
 - The full-screen effects (visions, glyph signal, Marcos signal, ghost film, voice film 1 + 2, synth film, LA film, Barranca clipping, face film, hawk films 1 + 2, panther film, terminal takeover, Babel, site shake, matrix rain, hacked screen, eye reveal)
   take turns through the FX bus: call `fxClaim(name, ms)` before starting (false = something else is up: skip or retry)
   and `fxRelease(name)` when done. A new big effect must do the same.
-- Timing rule (applies to every glitch, now and future): the site stands idle for the first minute after load
-  (just the particle field moving), then exactly ONE big glitch per minute. No effect keeps its own timer:
+- Timing rule (applies to every glitch, now and future): the site stands idle for the first two minutes after load
+  (just the particle field moving), then exactly ONE big glitch every two minutes (the site needs to breathe). No effect keeps its own timer:
   register it with `fxClock.add(name, run)` (defined next to `fxClaim`). They play as a shuffled deck: every
   glitch runs once before any of them repeats, then the deck reshuffles. Two exceptions run on their own random timers:
   the thunder (the signal-glitch lightning, `scheduleNext` in the signal-glitch script), which strikes as the
-  site opens (~2.5s after load) and then at random any time; and the matrix rain (`rainLoop`), first 15-60s
-  after load, then every 25-75s (it still claims the FX bus, so it skips a turn if a big effect is up).
+  site opens (~2.5s after load) and then every 35-60s; and the matrix rain (`rainLoop`), first 1-2 min
+  after load, then every 1.5-3 min (it still claims the FX bus, so it skips a turn if a big effect is up).
   A `?param` test link may still fire its effect once a few seconds after load.
 - No `getImageData` on a canvas that's drawn every frame (GPU readback); copy canvas-to-canvas with `drawImage`.
   Small offscreen canvases that are read get `{willReadFrequently:true}`.
