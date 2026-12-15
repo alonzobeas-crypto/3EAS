@@ -2297,7 +2297,7 @@ const SKYW=(function(){
     {const pre=1.397*(day()-946728e6)/3.15576e12-(SID?sky.ayanamsa:0),ln=new Path2D(),st2=[new Path2D(),new Path2D()],kb=hw>768?.011:.013;let i=0;
       for(const c of CON)for(const L of c){L.forEach(([l,b],j)=>{const [x,y]=home(l+pre,.9,1+b*kb);if(j)ln.lineTo(x,y);else ln.moveTo(x,y);
         const tw=Math.sin(t*1.3+i*2.39)>.2?0:1,r=hw>768?1.25:1.05;st2[tw].moveTo(x+r,y);st2[tw].arc(x,y,r,0,6.283);i++})}
-      hx.lineWidth=.6;hx.strokeStyle='rgba(232,224,200,.14)';hx.stroke(ln);
+      hx.lineWidth=hw>768?.9:.75;hx.strokeStyle='rgba(232,224,200,.34)';hx.stroke(ln);
       hx.fillStyle='rgba(232,224,200,.7)';hx.fill(st2[0]);hx.fillStyle='rgba(232,224,200,.38)';hx.fill(st2[1])}
     // the 260-day count inside the wheel: 20 day signs on a ring (today's lit red), 13 numbers inside it (today's lit
     // cyan), both slowly turning; the reading floats under them mid-pass: Mexica tonalpohualli + Maya tzolk'in, haab', Long Count
@@ -2523,10 +2523,10 @@ const BIO=(function(){
   function dot(p,rr){const i=p.bt,t=T[i];if(!t)return;
     const hot=Hot[i],r=rr*(p.kid?grow:1)*(t.z+hot*1.2);if(r<=.05)return;
     tanP.moveTo(p.x+r,p.y);tanP.arc(p.x,p.y,r,0,6.2832);
-    const b=buckets[hot>.15?HOT:t.c];b.moveTo(p.x+r,p.y);b.arc(p.x,p.y,r,0,6.2832)}
+    const b=buckets[hot>.15?HOT:t.c],rc=hot>.15?r:r*.55;b.moveTo(p.x+rc,p.y);b.arc(p.x,p.y,rc,0,6.2832)}   // colour is only a tinted core: the field's own tan dots stay in charge
   function fill(op){
-    hx.fillStyle=`rgba(200,186,140,${(op*(1-k)).toFixed(3)})`;hx.fill(tanP);
-    const a=op*Math.min(1,k*1.15);
+    hx.fillStyle=`rgba(200,186,140,${op})`;hx.fill(tanP);
+    const a=op*k*.8;
     for(let c=0;c<COLS.length;c++){hx.fillStyle=`rgba(${COLS[c]},${(c===HOT?Math.min(1,a+.3):a).toFixed(3)})`;hx.fill(buckets[c])}}
   return api;
 })();
