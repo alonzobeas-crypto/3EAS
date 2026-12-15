@@ -2075,6 +2075,23 @@ const SKY=(function(){
 })();
 window.SKY=SKY;
 
+/* ═══ MESO: the Mexica tonalpohualli and the Maya tzolk'in (the same 260-day count: 13 numbers x 20 day signs), the
+   Maya haab' and Long Count, for a civil date. GMT correlation 584283 (13.0.0.0.0 4 Ajaw = 21 Dec 2012), which also gives
+   the fall of Tenochtitlan (23 Aug 1521) as 1 Coatl, matching the Caso correlation for the Mexica count. */
+const MESO=(function(){
+  const NA=['CIPACTLI','EHECATL','CALLI','CUETZPALIN','COATL','MIQUIZTLI','MAZATL','TOCHTLI','ATL','ITZCUINTLI','OZOMATLI','MALINALLI','ACATL','OCELOTL','CUAUHTLI','COZCACUAUHTLI','OLLIN','TECPATL','QUIAHUITL','XOCHITL'];
+  const EN=['CROCODILE','WIND','HOUSE','LIZARD','SERPENT','DEATH','DEER','RABBIT','WATER','DOG','MONKEY','GRASS','REED','JAGUAR','EAGLE','VULTURE','MOVEMENT','FLINT','RAIN','FLOWER'];
+  const MY=["IMIX","IK'","AK'B'AL","K'AN","CHIKCHAN","KIMI","MANIK'","LAMAT","MULUK","OK","CHUWEN","EB'","B'EN","IX","MEN","K'IB'","KAB'AN","ETZ'NAB'","KAWAK","AJAW"];
+  const HA=["POP","WO'","SIP","SOTZ'","SEK","XUL","YAXK'IN","MOL","CH'EN","YAX","SAK'","KEH","MAK","K'ANK'IN","MUWAN","PAX","K'AYAB","KUMK'U","WAYEB'"];
+  function jdn(y,m,d){const a=Math.floor((14-m)/12),Y=y+4800-a,M=m+12*a-3;return d+Math.floor((153*M+2)/5)+365*Y+Math.floor(Y/4)-Math.floor(Y/100)+Math.floor(Y/400)-32045}
+  function at(y,m,d){const n=jdn(y,m,d)-584283;   // GMT correlation: days since 13.0.0.0.0 (4 Ajaw 8 Kumk'u, 11 Aug 3114 BCE)
+    const num=((n+3)%13+13)%13+1,sg=((n+19)%20+20)%20,h=((n+348)%365+365)%365;
+    const lc=[Math.floor(n/144000),Math.floor(n%144000/7200),Math.floor(n%7200/360),Math.floor(n%360/20),n%20];
+    return {num,sign:sg,nahuatl:NA[sg],english:EN[sg],maya:MY[sg],haab:`${h%20} ${HA[Math.floor(h/20)]}`,longCount:lc.join('.')}}
+  return {at,NA,EN,MY};
+})();
+window.MESO=MESO;
+
 /* ─── HERO CANVAS ─── */
 const hc=document.getElementById('s1-canvas');
 const hx=hc.getContext('2d');
@@ -2235,7 +2252,8 @@ function drawHP(){
 const SKYW=(function(){
   const q=new URLSearchParams(location.search),fixed=q.get('sky'),SID=q.get('zodiac')==='sidereal';
   const day=()=>{if(fixed&&/^\d{4}-\d\d-\d\d$/.test(fixed))return new Date(fixed+'T20:00:00Z');return new Date()};
-  let sky=null,last=0;const ZG='♈♉♊♋♌♍♎♏♐♑♒♓';
+  let sky=null,last=0,meso=null;
+  const laDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(day()).split('-').map(Number);const ZG='♈♉♊♋♌♍♎♏♐♑♒♓';
   const COL={sun:[242,190,60],moon:[242,234,208],mercury:[94,234,212],venus:[232,224,200],mars:[255,58,40],jupiter:[242,190,60],
     saturn:[200,186,140],uranus:[94,234,212],neptune:[94,234,212],pluto:[190,22,48]};
   const SIZE={sun:3.4,moon:3,mercury:1.9,venus:2.3,mars:2.2,jupiter:2.8,saturn:2.5,uranus:1.9,neptune:1.8,pluto:1.6};
@@ -2247,7 +2265,7 @@ const SKYW=(function(){
   const P={};   // live particle state per body: drifts around its home point on the wheel
   function refresh(){sky=SKY.at(day());last=performance.now();
     sky.planets.forEach(p=>{const L=SID?p.lon-sky.ayanamsa:p.lon;if(!P[p.k])P[p.k]={ox:0,oy:0,vx:0,vy:0,wa:Math.random()*6.28,st:0,z:.75+Math.random()*.6};P[p.k].lon=L;P[p.k].p=p});
-    window.__sky=sky}
+    meso=MESO.at(...laDay());window.__sky=sky;window.__meso=meso}
   // PASSES: the wheel isn't always there. It drifts in out of the dark, passes by (slowly growing, turning and sliding,
   // planets at slightly different depths, like flying through it), and fades away; then nothing for 40-90s.
   const PASS=30000,FADE=7500;let passAt=performance.now()+(fixed?1500:12000),V=0,PS=1,PR=0,PX=0,PY=0;
@@ -2256,8 +2274,8 @@ const SKYW=(function(){
     if(k<0){V=0;return}
     const ms=k*PASS,e=x=>x*x*(3-2*x);V=ms<FADE?e(ms/FADE):ms>PASS-FADE?e((PASS-ms)/FADE):1;
     PS=.8+.42*k;PR=(k-.5)*.16;PX=(k-.5)*hw*.07;PY=(.5-k)*hh*.05}
-  function home(lon,z){const a=Math.PI-lon*Math.PI/180,rx=hw*(hw>768?.4:.43),ry=hh*(hw>768?.34:.3),cx=hw/2,cy=hh*.47;
-    const sc=Math.pow(PS,z||1),x0=Math.cos(a)*rx*sc,y0=-Math.sin(a)*ry*sc,c=Math.cos(PR),s=Math.sin(PR);
+  function home(lon,z,rf){const a=Math.PI-lon*Math.PI/180,rx=hw*(hw>768?.4:.43),ry=hh*(hw>768?.34:.3),cx=hw/2,cy=hh*.47;
+    const sc=Math.pow(PS,z||1)*(rf||1),x0=Math.cos(a)*rx*sc,y0=-Math.sin(a)*ry*sc,c=Math.cos(PR),s=Math.sin(PR);
     return [cx+PX+x0*c-y0*s,cy+PY+x0*s+y0*c]}
   let labelK=null,labelUntil=0,nextLabel=performance.now()+9000;
   function draw(band,st){
@@ -2272,6 +2290,19 @@ const SKYW=(function(){
     hx.font=`${hw>768?12:10}px 'Share Tech Mono',monospace`;hx.textAlign='center';hx.textBaseline='middle';hx.fillStyle='rgba(94,234,212,.28)';
     for(let s=0;s<12;s++){const [x,y]=home(s*30+15),dx=x-hw/2,dy=y-hh*.47,k=hw>768?1.07:1.09;hx.fillText(ZG[s],hw/2+PX+(dx-PX)*k,hh*.47+PY+(dy-PY)*k)}   // sign glyphs just outside the ring
     hx.textAlign='left';hx.textBaseline='alphabetic';
+    // the 260-day count inside the wheel: 20 day signs on a ring (today's lit red), 13 numbers inside it (today's lit
+    // cyan), both slowly turning; the reading floats under them mid-pass: Mexica tonalpohualli + Maya tzolk'in, haab', Long Count
+    {const d20=new Path2D(),d13=new Path2D(),rot=t*.6;let lit20=null,lit13=null;
+      for(let i=0;i<20;i++){const [x,y]=home(i*18+rot,1.15,.66);if(i===meso.sign)lit20=[x,y];else{d20.moveTo(x+1.9,y);d20.arc(x,y,1.9,0,6.283)}}
+      for(let i=0;i<13;i++){const [x,y]=home(i*360/13-rot*1.7,1.3,.5);if(i===meso.num-1)lit13=[x,y];else{d13.moveTo(x+1.6,y);d13.arc(x,y,1.6,0,6.283)}}
+      hx.fillStyle='rgba(242,190,60,.55)';hx.fill(d20);hx.fillStyle='rgba(232,224,200,.45)';hx.fill(d13);
+      const glow=(q,c,r)=>{const g=sprite(c),R=r*7;hx.globalAlpha=V*.9;hx.drawImage(g,q[0]-R,q[1]-R,R*2,R*2);hx.globalAlpha=V;hx.fillStyle=`rgb(${c})`;hx.beginPath();hx.arc(q[0],q[1],r*.55,0,6.283);hx.fill()};
+      if(lit20)glow(lit20,[255,58,40],3.2);if(lit13)glow(lit13,[94,234,212],2.6);
+      const [bx,by]=home(270,1.15,.66),mid=V*Math.max(0,Math.min(1,(PS-.92)*4,(1.2-PS)*4));   // reads only mid-pass
+      if(mid>.02){hx.textAlign='center';hx.font=`${hw>768?12:10}px 'Share Tech Mono',monospace`;
+        hx.globalAlpha=mid*.95;hx.fillStyle='rgb(242,190,60)';hx.fillText(`MEXICA · ${meso.num} ${meso.nahuatl} (${meso.num} ${meso.english})`,bx,by+18);
+        hx.globalAlpha=mid*.85;hx.fillStyle='rgb(94,234,212)';hx.fillText(`MAYA · ${meso.num} ${meso.maya} · ${meso.haab} · ${meso.longCount}`,bx,by+32);
+        hx.globalAlpha=V;hx.textAlign='left'}}
     // place the bodies
     const pos={};
     for(const p of sky.planets){const s=P[p.k];let lon=s.lon;
@@ -2320,7 +2351,9 @@ const SKYW=(function(){
     const merc=P[2].retro,ph=s.moon.phase;
     out+=merc?' BACK UP EVERYTHING. TRUST NO TEXT.':ph==='FULL MOON'?' LOCK THE DOORS. LEAVE THE MIC ON.':ph==='NEW MOON'?' START SOMETHING IN THE DARK.':hard&&(!soft||hard.exact>soft.exact)?' WATCH YOUR BACK.':' THE SIGNAL IS CLEAR.';
     return out}
-  return {draw,mood,line,refresh};
+  // the daily calendar readout: "TONALPOHUALLI: 1 MIQUIZTLI (1 DEATH). TZOLK'IN: 1 KIMI. HAAB': 19 MAK. LONG COUNT: 13.0.14.3.6."
+  function mesoLine(){const m=MESO.at(...laDay());return `TONALPOHUALLI: ${m.num} ${m.nahuatl} (${m.num} ${m.english}). TZOLK'IN: ${m.num} ${m.maya}. HAAB': ${m.haab}. LONG COUNT: ${m.longCount}.`}
+  return {draw,mood,line,mesoLine,refresh};
 })();
 window.SKYW=SKYW;
 // ═══ SOCIAL SIGNALS: two extra particles in the field, one breathing Instagram's colours, one TikTok's: a slow colour
@@ -6761,7 +6794,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   const TICKER_FRESH_DAYS=14;
   const TICKER_ADDED=new Map();
   // TODAY'S SKY: one line a day, written by the sky wheel (SKYW.line), dated today so it jumps the queue
-  try{const la=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());TICKER_RAW.push('@'+la,SKYW.line(),'@');}catch(e){}
+  try{const la=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());TICKER_RAW.push('@'+la,SKYW.line(),SKYW.mesoLine(),'@');}catch(e){}
   const items=(function(){
     const out=[];let d=null;
     TICKER_RAW.forEach(x=>{

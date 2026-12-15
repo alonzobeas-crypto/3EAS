@@ -86,8 +86,11 @@ glowing particle + glyph at its true longitude; aspect threads: conjunction bone
 red. Retrogrades stutter; the Moon's phase scales the field's brightness; hover a body for its sign. Recomputed hourly.
 It comes in passes (`pass()` in SKYW): first ~12s after load, then each pass 30s (7.5s fade in, drift/grow/turn with
 planets at different depths, 7.5s fade out), then 40-90s of nothing. With `?sky=` the first pass starts at 1.5s.
-`SKYW.line()` writes one ticker line a day (dated today, LA) — no commit needed, it's built in the browser.
-Test: `?sky=YYYY-MM-DD` (another date), `?zodiac=sidereal`, `?ticker=sun in`.
+Mexica + Maya: `MESO.at(y,m,d)` (above the hero canvas) gives the 260-day count (tonalpohualli = tzolk'in), the haab' and
+the Long Count (GMT correlation 584283; checks: 21 Dec 2012 = 13.0.0.0.0 4 Ajaw; 23 Aug 1521 = 1 Coatl). Inside the wheel
+a ring of 20 day signs (today lit red) and 13 numbers (today lit cyan) turn, and the reading shows mid-pass.
+`SKYW.line()` + `SKYW.mesoLine()` write two ticker lines a day (dated today, LA) — no commit needed, built in the browser.
+Test: `?sky=YYYY-MM-DD` (another date), `?zodiac=sidereal`, `?ticker=sun in`, `?ticker=tonalpohualli`.
 
 ## Ask particle (talking face)
 A third social particle (`SOC` entry `ask`, red/bone) opens an ASK ME ANYTHING box on hover/tap (`#askBox`, `askUI` script at the end
