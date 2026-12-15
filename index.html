@@ -2687,8 +2687,10 @@ function socPts(k){   // the nav icons rasterised once; every other lit pixel be
   for(const q of C)if(P.every(p=>Math.hypot(p[0]-q[0],p[1]-q[1])>.068))P.push([q[0],q[1],Math.random()*6.28,.55+Math.random()*.75]);   // spaced, like the field
   P.links=[];for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])<.13)P.links.push([i,j]);
   return P}
-SOC.forEach((s,i)=>{s.x=hw*[.2,.8,.62][i];s.y=hh*(.25+Math.random()*.35);s.vx=0;s.vy=0;s.wa=Math.random()*6.28;s.ph=Math.random()*6;s.open=1;s.pts=socPts(s.k)});
+SOC.forEach((s,i)=>{s.tint=0;s.tNext=performance.now()+20000+Math.random()*40000;s.x=hw*[.2,.8,.62][i];s.y=hh*(.25+Math.random()*.35);s.vx=0;s.vy=0;s.wa=Math.random()*6.28;s.ph=Math.random()*6;s.open=1;s.pts=socPts(s.k)});
 function socMix(pal,t){t=((t%1)+1)%1*pal.length;const i=t|0,f=t-i,a=pal[i],b=pal[(i+1)%pal.length];return [a[0]+(b[0]-a[0])*f|0,a[1]+(b[1]-a[1])*f|0,a[2]+(b[2]-a[2])*f|0]}
+// they wear the site's yellow; only now and then (a few seconds every 25-60s) do they flush into their own colours
+const SOC_Y=[214,196,140],socTint=(c,t)=>[SOC_Y[0]+(c[0]-SOC_Y[0])*t|0,SOC_Y[1]+(c[1]-SOC_Y[1])*t|0,SOC_Y[2]+(c[2]-SOC_Y[2])*t|0];
 const SOC_LOGO=()=>hw>768?54:48;
 let socHot=-1;
 function drawSoc(band){
@@ -2708,7 +2710,9 @@ function drawSoc(band){
     const mg=LOGO*.75,top=hh*.14,bot=hh*.68;
     if(s.x<mg){s.x=mg;s.vx=Math.abs(s.vx)}else if(s.x>hw-mg){s.x=hw-mg;s.vx=-Math.abs(s.vx)}
     if(s.y<top){s.y=top;s.vy=Math.abs(s.vy)}else if(s.y>bot){s.y=bot;s.vy=-Math.abs(s.vy)}
-    const pulse=(Math.sin(s.ph*1.6)+1)/2,c=socMix(s.pal,s.ph*.12),a=.65+pulse*.3;
+    if(now>s.tNext){s.tUntil=now+3500+Math.random()*2500;s.tNext=now+25000+Math.random()*35000}
+    s.tint+=((now<(s.tUntil||0)?1:0)-s.tint)*.025*st;const T=s.tint;
+    const pulse=(Math.sin(s.ph*1.6)+1)/2,c=socTint(socMix(s.pal,s.ph*.12),T),a=.65+pulse*.3;
     // the particle itself: a glowing core (shrinks away as the logo opens)
     const core=(2.4+band.bass*1.2+pulse*.6)*(1-s.open*.75),glowR=core*(4.5+pulse*1.5+lv*1.5);
     const g=hx.createRadialGradient(s.x,s.y,0,s.x,s.y,glowR);
@@ -2727,12 +2731,12 @@ function drawSoc(band){
       const b=s.k==='ig'?Math.min(B-1,(((u+(1-v))/2+s.ph*.08)%1+1)%1*B|0):0;
       D[b].moveTo(X+rr,Y);D[b].arc(X,Y,rr,0,6.283)}
     const ln=new Path2D();for(const [p,q] of s.pts.links){ln.moveTo(XY[p*2],XY[p*2+1]);ln.lineTo(XY[q*2],XY[q*2+1])}
-    const la=E*(.78+pulse*.22),lc=socMix(s.pal,s.ph*.16);
+    const la=E*(.78+pulse*.22),lc=socTint(socMix(s.pal,s.ph*.16),T);
     hx.lineWidth=1;hx.strokeStyle=`rgba(${lc[0]},${lc[1]},${lc[2]},${la*.6})`;hx.stroke(ln);
-    if(s.k==='ig')for(let b=0;b<B;b++){const q=socMix(s.pal,b/B+s.ph*.05);hx.fillStyle=`rgba(${q[0]},${q[1]},${q[2]},${la})`;hx.fill(D[b])}
-    else{const sh=1.5+band.bass*3;hx.save();hx.translate(-sh,0);hx.fillStyle=`rgba(37,244,238,${la*(.45+pulse*.5)})`;hx.fill(D[0]);
-      hx.translate(sh*2,0);hx.fillStyle=`rgba(254,44,85,${la*(.95-pulse*.5)})`;hx.fill(D[0]);hx.restore();
-      hx.fillStyle=`rgba(240,240,240,${la})`;hx.fill(D[0])}
+    if(s.k==='ig')for(let b=0;b<B;b++){const q=socTint(socMix(s.pal,b/B+s.ph*.05),T);hx.fillStyle=`rgba(${q[0]},${q[1]},${q[2]},${la})`;hx.fill(D[b])}
+    else{const sh=(1.5+band.bass*3)*T,w=socTint([240,240,240],T);if(T>.03){hx.save();hx.translate(-sh,0);hx.fillStyle=`rgba(37,244,238,${la*T*(.45+pulse*.5)})`;hx.fill(D[0]);
+      hx.translate(sh*2,0);hx.fillStyle=`rgba(254,44,85,${la*T*(.95-pulse*.5)})`;hx.fill(D[0]);hx.restore()}
+      hx.fillStyle=`rgba(${w[0]},${w[1]},${w[2]},${la})`;hx.fill(D[0])}
   })
 }
 function socHit(x,y){   // an open logo: its box; a roaming particle: a generous circle (it's only a few px across)
@@ -8669,13 +8673,13 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     raf=0;cx.clearRect(0,0,W,H);sx.clearRect(0,0,120,120);
     mix+=((on?1:0)-mix)*.12;                       // 0 = sonar, 1 = words
     // sonar rings: emitted only while idle, then expand and fade
-    if(!on&&now-lastPing>PING){rings.push(now);lastPing=now;}
+    if(!on&&now-lastPing>PING){rings.push(now);lastPing=now;rings.cy=(rings.cy||0)+1;}
     const maxR=56;
     rings=rings.filter(t=>now-t<1800);
     for(const t of rings){
       const k=(now-t)/1800,r=4+k*maxR,a=(1-k)*(1-mix)*.75;
       if(a<=.01)continue;
-      sx.strokeStyle='rgba(63,208,200,'+a.toFixed(3)+')';sx.lineWidth=1.3;
+      sx.strokeStyle=(t===lastPing&&rings.cy%6===0?'rgba(63,208,200,':'rgba(214,196,140,')+a.toFixed(3)+')';sx.lineWidth=1.3;   // site yellow; now and then a cyan ping
       sx.beginPath();sx.arc(60,60,r,0,6.2832);sx.stroke();
     }
     if(1-mix>.02)dot(1-mix,now);
