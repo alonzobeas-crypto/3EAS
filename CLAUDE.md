@@ -77,6 +77,16 @@ Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-m
 - While the takeover is up the page under it is `visibility:hidden` (`html.tui-gone`) and its videos are paused.
 - Measure before/after with old and new served side by side (A/B in one browser session); single runs are noisy.
 
+## Sky wheel (astrology)
+The hero particle field carries today's real sky (`SKY` + `SKYW`, just above `/* ─── HERO CANVAS ─── */` and
+before SOCIAL SIGNALS in `index.html`). `SKY.at(date)` computes geocentric ecliptic longitudes for the Sun, Moon and
+planets (Schlyter's elements, checked against astronomy-engine: within 0.1°, Pluto 0.4°), signs (tropical + sidereal
+Lahiri), retrogrades, aspects and Moon phase. `SKYW` draws a faint zodiac ellipse round the hero with each body as a
+glowing particle + glyph at its true longitude; aspect threads: conjunction bone, trine/sextile cyan, square/opposition
+red. Retrogrades stutter; the Moon's phase scales the field's brightness; hover a body for its sign. Recomputed hourly.
+`SKYW.line()` writes one ticker line a day (dated today, LA) — no commit needed, it's built in the browser.
+Test: `?sky=YYYY-MM-DD` (another date), `?zodiac=sidereal`, `?ticker=sun in`.
+
 ## Ask particle (talking face)
 A third social particle (`SOC` entry `ask`, red/bone) opens an ASK ME ANYTHING box on hover/tap (`#askBox`, `askUI` script at the end
 of `index.html`). A question brings up 3EAS's face in particles (`#askFace`) that types the answer with a moving mouth and Max Headroom

@@ -1995,6 +1995,86 @@ function drawGrain(){
 resizeGrain();setInterval(drawGrain,80);
 window.addEventListener('resize',resizeGrain);
 
+/* ═══ SKY: where the Sun, Moon and planets sit on the zodiac today (geocentric ecliptic longitude of date),
+   from Paul Schlyter's orbital elements + main perturbations (good to a few arc-minutes, plenty for signs and
+   aspects). No library, no network. SKY.at(date) -> {planets:[{k,glyph,name,lon,sign,deg,retro}], aspects, moon}.
+   Sidereal (Lahiri ayanamsa) on ?zodiac=sidereal; the ticker line names both when they differ. */
+const SKY=(function(){
+  const R=Math.PI/180,rev=x=>((x%360)+360)%360,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R);
+  const SIGNS=['ARIES','TAURUS','GEMINI','CANCER','LEO','VIRGO','LIBRA','SCORPIO','SAGITTARIUS','CAPRICORN','AQUARIUS','PISCES'];
+  const SG='♈♉♊♋♌♍♎♏♐♑♒♓';
+  const EL={   // N, i, w, a, e, M (+ rates per day)
+    sun:[0,0,0,0,282.9404,4.70935e-5,1,0,.016709,-1.151e-9,356.0470,.9856002585],
+    moon:[125.1228,-.0529538083,5.1454,0,318.0634,.1643573223,60.2666,0,.0549,0,115.3654,13.0649929509],
+    mercury:[48.3313,3.24587e-5,7.0047,5e-8,29.1241,1.01444e-5,.387098,0,.205635,5.59e-10,168.6562,4.0923344368],
+    venus:[76.6799,2.4659e-5,3.3946,2.75e-8,54.891,1.38374e-5,.72333,0,.006773,-1.302e-9,48.0052,1.6021302244],
+    mars:[49.5574,2.11081e-5,1.8497,-1.78e-8,286.5016,2.92961e-5,1.523688,0,.093405,2.516e-9,18.6021,.5240207766],
+    jupiter:[100.4542,2.76854e-5,1.303,-1.557e-7,273.8777,1.64505e-5,5.20256,0,.048498,4.469e-9,19.895,.0830853001],
+    saturn:[113.6634,2.3898e-5,2.4886,-1.081e-7,339.3939,2.97661e-5,9.55475,0,.055546,-9.499e-9,316.967,.0334442282],
+    uranus:[74.0005,1.3978e-5,.7733,1.9e-8,96.6612,3.0565e-5,19.18171,-1.55e-8,.047318,7.45e-9,142.5905,.011725806],
+    neptune:[131.7806,3.0173e-5,1.77,-2.55e-7,272.8461,-6.027e-6,30.05826,3.313e-8,.008606,2.15e-9,260.2471,.005995147]
+  };
+  function el(k,d){const E=EL[k];return {N:rev(E[0]+E[1]*d),i:E[2]+E[3]*d,w:rev(E[4]+E[5]*d),a:E[6]+E[7]*d,e:E[8]+E[9]*d,M:rev(E[10]+E[11]*d)}}
+  function orbit(o){   // -> heliocentric (geocentric for the Moon) ecliptic lon, lat, r
+    let E=o.M+o.e/R*sin(o.M)*(1+o.e*cos(o.M));
+    for(let n=0;n<8;n++)E=E-(E-o.e/R*sin(E)-o.M)/(1-o.e*cos(E));
+    const xv=o.a*(cos(E)-o.e),yv=o.a*Math.sqrt(1-o.e*o.e)*sin(E),v=Math.atan2(yv,xv)/R,r=Math.hypot(xv,yv);
+    const x=r*(cos(o.N)*cos(v+o.w)-sin(o.N)*sin(v+o.w)*cos(o.i)),y=r*(sin(o.N)*cos(v+o.w)+cos(o.N)*sin(v+o.w)*cos(o.i)),z=r*sin(v+o.w)*sin(o.i);
+    return {lon:rev(Math.atan2(y,x)/R),lat:Math.atan2(z,Math.hypot(x,y))/R,r};
+  }
+  function geo(h,sun){   // heliocentric lon/lat/r + the Sun's geocentric lon/r -> geocentric ecliptic lon
+    const x=h.r*cos(h.lon)*cos(h.lat)+sun.r*cos(sun.lon),y=h.r*sin(h.lon)*cos(h.lat)+sun.r*sin(sun.lon);
+    return rev(Math.atan2(y,x)/R);
+  }
+  function lons(date){
+    const d=date.getTime()/864e5+2440587.5-2451543.5;
+    const so=el('sun',d),s=orbit(so);const sun={lon:s.lon,r:s.r};   // (the Sun's orbit = Earth's, seen from Earth)
+    const out={sun:sun.lon};
+    // Moon + its biggest perturbations
+    const mo=el('moon',d),m=orbit(mo),Ls=rev(so.M+so.w),Lm=rev(mo.M+mo.w+mo.N),D=Lm-Ls,F=Lm-mo.N,Mm=mo.M,Ms=so.M;
+    out.moon=rev(m.lon-1.274*sin(Mm-2*D)+.658*sin(2*D)-.186*sin(Ms)-.059*sin(2*Mm-2*D)-.057*sin(Mm-2*D+Ms)+.053*sin(Mm+2*D)
+      +.046*sin(2*D-Ms)+.041*sin(Mm-Ms)-.035*sin(D)-.031*sin(Mm+Ms)-.015*sin(2*F-2*D)+.011*sin(Mm-4*D));
+    const Mj=el('jupiter',d).M,Mst=el('saturn',d).M,Mu=el('uranus',d).M;
+    const pert={
+      jupiter:-.332*sin(2*Mj-5*Mst-67.6)-.056*sin(2*Mj-2*Mst+21)+.042*sin(3*Mj-5*Mst+21)-.036*sin(Mj-2*Mst)+.022*cos(Mj-Mst)+.023*sin(2*Mj-3*Mst+52)-.016*sin(Mj-5*Mst-69),
+      saturn:.812*sin(2*Mj-5*Mst-67.6)-.229*cos(2*Mj-4*Mst-2)+.119*sin(Mj-2*Mst-3)+.046*sin(2*Mj-6*Mst-69)+.014*sin(Mj-3*Mst+32),
+      uranus:.04*sin(Mst-2*Mu+6)+.035*sin(Mst-3*Mu+33)-.015*sin(Mj-Mu+20)};
+    for(const k of ['mercury','venus','mars','jupiter','saturn','uranus','neptune']){
+      const h=orbit(el(k,d));if(pert[k])h.lon=rev(h.lon+pert[k]);out[k]=geo(h,sun);
+    }
+    // Pluto (Schlyter's fit, J2000 -> of date)
+    const S=50.03+.033459652*d,P=238.95+.003968789*d;
+    const pl=238.9508+.00400703*d-19.799*sin(P)+19.848*cos(P)+.897*sin(2*P)-4.956*cos(2*P)+.61*sin(3*P)+1.211*cos(3*P)-.341*sin(4*P)-.19*cos(4*P)
+      +.128*sin(5*P)-.034*cos(5*P)-.038*sin(6*P)+.031*cos(6*P)+.02*sin(S-P)-.01*cos(S-P);
+    const pb=-3.9082-5.453*sin(P)-14.975*cos(P)+3.527*sin(2*P)+1.673*cos(2*P)-1.051*sin(3*P)+.328*cos(3*P)+.179*sin(4*P)-.292*cos(4*P)
+      +.019*sin(5*P)+.1*cos(5*P)-.031*sin(6*P)-.026*cos(6*P)+.011*cos(S-P);
+    const pr=40.72+6.68*sin(P)+6.9*cos(P)-1.18*sin(2*P)-.03*cos(2*P)+.15*sin(3*P)-.14*cos(3*P);
+    out.pluto=geo({lon:rev(pl+3.82394e-5*d),lat:pb,r:pr},sun);
+    return out;
+  }
+  const BODIES=[['sun','☉','SUN'],['moon','☽','MOON'],['mercury','☿','MERCURY'],['venus','♀','VENUS'],['mars','♂','MARS'],
+    ['jupiter','♃','JUPITER'],['saturn','♄','SATURN'],['uranus','♅','URANUS'],['neptune','♆','NEPTUNE'],['pluto','♇','PLUTO']];
+  const ASP=[[0,'CONJUNCT','conj',8],[60,'SEXTILE','soft',4],[90,'SQUARE','hard',6],[120,'TRINE','soft',6],[180,'OPPOSITE','hard',8]];
+  function ayanamsa(date){return 23.853+(date.getTime()/31557600000+30-0)*.013969}   // Lahiri, ~23.85° at 2000 (+50.3"/yr)
+  function at(date){
+    const L=lons(date),L2=lons(new Date(date.getTime()+864e5)),ay=ayanamsa(date);
+    const sign=(lon,sid)=>{const x=rev(lon-(sid?ay:0));return {i:(x/30)|0,deg:x%30}};
+    const planets=BODIES.map(([k,glyph,name])=>{const lon=L[k],dl=((L2[k]-lon+540)%360)-180,t=sign(lon),s=sign(lon,1);
+      return {k,glyph,name,lon,speed:dl,retro:k!=='sun'&&k!=='moon'&&dl<0,sign:SIGNS[t.i],signGlyph:SG[t.i],deg:t.deg,sid:SIGNS[s.i],sidDeg:s.deg}});
+    const aspects=[];
+    for(let a=0;a<planets.length;a++)for(let b=a+1;b<planets.length;b++){
+      const sep=Math.abs(((planets[a].lon-planets[b].lon+540)%360)-180);
+      for(const [ang,name,kind,orb0] of ASP){const orb=orb0+((planets[a].k==='sun'||planets[a].k==='moon')?2:0);
+        if(Math.abs(sep-ang)<=orb){aspects.push({a,b,name,kind,exact:1-Math.abs(sep-ang)/orb});break}}
+    }
+    const el=rev(L.moon-L.sun),illum=(1-cos(el))/2;
+    const phase=el<10||el>350?'NEW MOON':el<80?'WAXING CRESCENT':el<100?'FIRST QUARTER':el<170?'WAXING GIBBOUS':el<190?'FULL MOON':el<260?'WANING GIBBOUS':el<280?'LAST QUARTER':'WANING CRESCENT';
+    return {date,planets,aspects,moon:{elong:el,illum,phase},ayanamsa:ay,SIGNS};
+  }
+  return {at,SIGNS};
+})();
+window.SKY=SKY;
+
 /* ─── HERO CANVAS ─── */
 const hc=document.getElementById('s1-canvas');
 const hx=hc.getContext('2d');
@@ -2059,7 +2139,7 @@ function drawHP(){
   const wanderKick=.009+band.bass*.0375;   // bass = more restless drift
   const maxSp=.75+band.level*1.2;        // overall energy = faster ceiling
   const rBoost=band.bass*2.6;            // bass = particle "kick" size pulse
-  const op=.6+band.treble*.4;            // treble = sparkle/opacity
+  const op=(.6+band.treble*.4)*(window.SKYW?SKYW.mood():1);   // treble = sparkle/opacity; the Moon's phase sets the field's brightness
   const dotPath=new Path2D();
   hpart.forEach(p=>{
     if(!(p.legacy&&p.legacyFrozen)){
@@ -2143,8 +2223,94 @@ function drawHP(){
   }
   hx.lineWidth=.9;
   for(let i=0;i<BANDS;i++){hx.strokeStyle=`rgba(184,168,120,${(.26*(i+.5)/BANDS).toFixed(3)})`;hx.stroke(paths[i]);}
+  if(window.SKYW)try{SKYW.draw(band,heroStep)}catch(e){}   // today's sky: planets + aspects on the zodiac wheel (SKYW, below)
   if(window.__socReady)drawSoc(band);   // the social particles (defined just below; the loop's first frame runs before them)
 }
+/* ─── SKY WHEEL: today's real sky in the particle field. The planets sit on a faint ellipse around the hero (the
+   zodiac wheel, Aries at the left, signs running counter-clockwise like a chart), each a glowing particle at its
+   true longitude. Today's aspects are threads between them: conjunctions bone, trines/sextiles cyan, squares and
+   oppositions red, brighter the tighter they are. A retrograde planet stutters backwards. The Moon's phase sets the
+   whole field's brightness (new moon dark, full moon bright). Hover a planet for its sign. Recomputed each hour.
+   ?sky=YYYY-MM-DD shows another day; ?zodiac=sidereal uses the sidereal (Lahiri) zodiac. Positions: SKY above. */
+const SKYW=(function(){
+  const q=new URLSearchParams(location.search),fixed=q.get('sky'),SID=q.get('zodiac')==='sidereal';
+  const day=()=>{if(fixed&&/^\d{4}-\d\d-\d\d$/.test(fixed))return new Date(fixed+'T20:00:00Z');return new Date()};
+  let sky=null,last=0;const ZG='♈♉♊♋♌♍♎♏♐♑♒♓';
+  const COL={sun:[242,190,60],moon:[242,234,208],mercury:[94,234,212],venus:[232,224,200],mars:[255,58,40],jupiter:[242,190,60],
+    saturn:[200,186,140],uranus:[94,234,212],neptune:[94,234,212],pluto:[190,22,48]};
+  const SIZE={sun:3.4,moon:3,mercury:1.9,venus:2.3,mars:2.2,jupiter:2.8,saturn:2.5,uranus:1.9,neptune:1.8,pluto:1.6};
+  const ACOL={conj:[232,224,200],soft:[94,234,212],hard:[255,58,40]};
+  const spr={};   // one soft glow sprite per colour, drawn with drawImage (no per-frame gradients)
+  function sprite(c){const k=c.join();if(spr[k])return spr[k];const o=document.createElement('canvas');o.width=o.height=64;const x=o.getContext('2d');
+    const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,`rgba(${k},.9)`);g.addColorStop(.18,`rgba(${k},.45)`);g.addColorStop(1,`rgba(${k},0)`);
+    x.fillStyle=g;x.fillRect(0,0,64,64);return spr[k]=o}
+  const P={};   // live particle state per body: drifts around its home point on the wheel
+  function refresh(){sky=SKY.at(day());last=performance.now();
+    sky.planets.forEach(p=>{const L=SID?p.lon-sky.ayanamsa:p.lon;if(!P[p.k])P[p.k]={ox:0,oy:0,vx:0,vy:0,wa:Math.random()*6.28,st:0};P[p.k].lon=L;P[p.k].p=p});
+    window.__sky=sky}
+  function home(lon){const a=Math.PI-lon*Math.PI/180,rx=hw*(hw>768?.4:.43),ry=hh*(hw>768?.34:.3);return [hw/2+Math.cos(a)*rx,hh*.47-Math.sin(a)*ry]}
+  let labelK=null,labelUntil=0,nextLabel=performance.now()+9000;
+  function draw(band,st){
+    if(!sky||performance.now()-last>36e5)refresh();
+    const now=performance.now(),t=now/1000;
+    // zodiac wheel: faint dotted ellipse + a tick at each sign boundary
+    const ring=new Path2D(),ticks=new Path2D();
+    for(let i=0;i<180;i++){const [x,y]=home(i*2);ring.moveTo(x+.7,y);ring.arc(x,y,.7,0,6.283)}
+    for(let s=0;s<12;s++){const [x,y]=home(s*30);ticks.moveTo(x+1.6,y);ticks.arc(x,y,1.6,0,6.283)}
+    hx.fillStyle='rgba(184,168,120,.3)';hx.fill(ring);hx.fillStyle='rgba(94,234,212,.5)';hx.fill(ticks);
+    hx.font=`${hw>768?12:10}px 'Share Tech Mono',monospace`;hx.textAlign='center';hx.textBaseline='middle';hx.fillStyle='rgba(94,234,212,.28)';
+    for(let s=0;s<12;s++){const [x,y]=home(s*30+15),dx=x-hw/2,dy=y-hh*.47,k=hw>768?1.07:1.09;hx.fillText(ZG[s],hw/2+dx*k,hh*.47+dy*k)}   // sign glyphs just outside the ring
+    hx.textAlign='left';hx.textBaseline='alphabetic';
+    // place the bodies
+    const pos={};
+    for(const p of sky.planets){const s=P[p.k];let lon=s.lon;
+      if(p.retro){s.st-=st;if(s.st<=0){s.st=120+Math.random()*240;s.kick=1}s.kick=(s.kick||0)*.9;lon+=s.kick*3*Math.sin(t*40)}   // the backward stutter
+      const [hxp,hyp]=home(lon);
+      s.wa+=(Math.random()-.5)*.25;s.vx+=Math.cos(s.wa)*.01;s.vy+=Math.sin(s.wa)*.01;
+      const dx=mx-(hxp+s.ox),dy=my-(hyp+s.oy),d=Math.hypot(dx,dy);if(d<90&&d>.01){const f=(1-d/90)*.35;s.vx-=dx/d*f;s.vy-=dy/d*f}
+      s.vx+=-s.ox*.004;s.vy+=-s.oy*.004;s.vx*=.95;s.vy*=.95;s.ox+=s.vx*st;s.oy+=s.vy*st;
+      pos[p.k]=[hxp+s.ox,hyp+s.oy,d]}
+    // aspect threads, bucketed by kind x strength
+    const B={};
+    for(const a of sky.aspects){const A=sky.planets[a.a],Bp=sky.planets[a.b],lvl=a.exact>.66?2:a.exact>.33?1:0,key=a.kind+lvl;
+      const path=B[key]||(B[key]=new Path2D()),[x1,y1]=pos[A.k],[x2,y2]=pos[Bp.k];path.moveTo(x1,y1);path.lineTo(x2,y2)}
+    hx.lineWidth=hw>768?1:.8;const pulse=.85+band.bass*.6;
+    for(const key in B){const kind=key.slice(0,-1),lvl=+key.slice(-1),c=ACOL[kind];hx.strokeStyle=`rgba(${c},${((.13+lvl*.11)*pulse).toFixed(3)})`;hx.stroke(B[key])}
+    // the bodies themselves
+    let hot=null;
+    for(const p of sky.planets){const [x,y,d]=pos[p.k],c=COL[p.k];let r=SIZE[p.k]*(hw>768?1:.9)*(1+band.bass*.5);
+      let a=.75+.25*Math.sin(t*.9+p.lon);
+      if(p.k==='moon'){r*=.75+.5*sky.moon.illum;a*=.55+.45*sky.moon.illum}
+      if(p.retro&&Math.random()<.04)a*=.3;   // flicker
+      const g=sprite(c),R=r*7;hx.globalAlpha=Math.min(1,a*.8);hx.drawImage(g,x-R,y-R,R*2,R*2);
+      hx.globalAlpha=Math.min(1,a+.15);hx.fillStyle=`rgb(${c})`;hx.beginPath();hx.arc(x,y,r*.55,0,6.283);hx.fill();hx.globalAlpha=1;
+      if(d<34)hot=p;
+      hx.font=`${hw>768?13:11}px 'Share Tech Mono',monospace`;hx.globalAlpha=.5*a;hx.fillStyle=`rgb(${c})`;hx.fillText(p.glyph,x+r+4,y-r-3);hx.globalAlpha=1}   // its glyph rides beside it
+    // label: the hovered planet, or now and then a random one ("♂ MARS ♍ VIRGO 6° R")
+    if(!hot&&now>nextLabel){labelK=sky.planets[(Math.random()*sky.planets.length)|0].k;labelUntil=now+3800;nextLabel=now+9000+Math.random()*9000}
+    const lp=hot||(now<labelUntil?sky.planets.find(p=>p.k===labelK):null);
+    if(lp){const [x,y]=pos[lp.k],sg=SID?lp.sid:lp.sign,dg=SID?lp.sidDeg:lp.deg,fade=hot?1:Math.min(1,(labelUntil-now)/600,(now-(labelUntil-3800))/400);
+      const txt=`${lp.glyph} ${lp.name} · ${sg} ${dg|0}°${lp.retro?' ℞':''}`;hx.font=`${hw>768?11:10}px 'Share Tech Mono',monospace`;
+      const w=hx.measureText(txt).width,tx=Math.min(hw-w-8,Math.max(8,x+12)),ty=y<60?y+22:y-12;
+      hx.globalAlpha=Math.max(0,fade)*(Math.random()<.03?.3:.85);hx.fillStyle='rgb(232,224,200)';hx.fillText(txt,tx,ty);hx.globalAlpha=1}
+  }
+  // the Moon sets the field's brightness: 0.75 at new moon .. 1.1 at full
+  function mood(){if(!sky)refresh();return .75+.35*sky.moon.illum}
+  // the daily ticker readout (LA date), e.g. "☉ SUN IN SAGITTARIUS. ☽ MOON IN PISCES, WAXING CRESCENT. MARS SQUARE URANUS. ..."
+  function line(){const s=SKY.at(day()),P=s.planets,sun=P[0],moon=P[1];
+    let out=`☉ SUN IN ${sun.sign}. ☽ MOON IN ${moon.sign}, ${s.moon.phase}.`;
+    if(sun.sid!==sun.sign||moon.sid!==moon.sign)out+=` (SIDEREAL: SUN IN ${sun.sid}, MOON IN ${moon.sid}.)`;
+    const big=s.aspects.filter(a=>a.a>1||P[a.a].k==='sun').sort((x,y)=>y.exact-x.exact);   // skip the fast Moon's aspects
+    const hard=big.find(a=>a.kind==='hard'),soft=big.find(a=>a.kind!=='hard');
+    if(hard)out+=` ${P[hard.a].name} ${hard.name} ${P[hard.b].name}.`;
+    if(soft)out+=` ${P[soft.a].name} ${soft.name} ${P[soft.b].name}.`;
+    const rx=P.filter(p=>p.retro).map(p=>p.name);if(rx.length)out+=` ${rx.join(', ')} RETROGRADE.`;
+    const merc=P[2].retro,ph=s.moon.phase;
+    out+=merc?' BACK UP EVERYTHING. TRUST NO TEXT.':ph==='FULL MOON'?' LOCK THE DOORS. LEAVE THE MIC ON.':ph==='NEW MOON'?' START SOMETHING IN THE DARK.':hard&&(!soft||hard.exact>soft.exact)?' WATCH YOUR BACK.':' THE SIGNAL IS CLEAR.';
+    return out}
+  return {draw,mood,line,refresh};
+})();
+window.SKYW=SKYW;
 // ═══ SOCIAL SIGNALS: two extra particles in the field, one breathing Instagram's colours, one TikTok's: a slow colour
 // pulse, drift a little quicker with the jukebox. Hover a particle: it stops and its logo pops up, made of particles
 // (click it for the profile). On touch: tap the particle to pop the logo, tap the logo to open the profile.
@@ -6582,6 +6748,8 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   // a marker with today's date. Undated lines are treated as old.
   const TICKER_FRESH_DAYS=14;
   const TICKER_ADDED=new Map();
+  // TODAY'S SKY: one line a day, written by the sky wheel (SKYW.line), dated today so it jumps the queue
+  try{const la=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());TICKER_RAW.push('@'+la,SKYW.line(),'@');}catch(e){}
   const items=(function(){
     const out=[];let d=null;
     TICKER_RAW.forEach(x=>{
