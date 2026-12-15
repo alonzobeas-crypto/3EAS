@@ -123,7 +123,7 @@ and direction. It holds still like the words. Test: `?bio=moon`, another time: `
 The eye glitch (`#s1eye`) shows through a halftone dot mask with a round vignette so it reads as particles, not a video block.
 
 ## The words (particle message)
-Every 5 minutes (first at 5 min) the field spells the message in `PHRASES` (top of `BIO`): "DO NOT LET THEM DIVIDE US." /
+Every 15 minutes (first at 10 min) the field spells the message in `PHRASES` (top of `BIO`): "DO NOT LET THEM DIVIDE US." /
 "WE ARE STRONGER TOGETHER." / "LET'S TRY TO LOVE EACH OTHER A LITTLE BIT MORE." — gathers 6s, holds 30s (10s per phrase,
 the dots sweep from one phrase to the next), dissolves 6s. It covers the whole screen: `html.words-dim` fades every
 body child except the hero canvas, `#ticker`, the top nav (`#topnav`), the jukebox (`#site-player`), cursor and grain. Text is drawn once per phrase

@@ -2401,10 +2401,10 @@ window.SKYW=SKYW;
 const BIO=(function(){
   const q=new URLSearchParams(location.search),force=['cell','neuron','network','moon'].includes(q.get('bio'))?q.get('bio'):null;
   let GATH=7000,LIVE=17000,FADE=7000,TOT=GATH+LIVE+FADE;
-  // THE WORDS: every 5 minutes the field spells the message, one phrase at a time (10s each, 30s held), covering the
+  // THE WORDS: every 15 minutes (first at 10) the field spells the message, one phrase at a time (10s each, 30s held), covering the
   // whole screen: the page fades out under it and only the ticker stays. ?words=1 shows it at 1.5s.
   const PHRASES=["DO NOT LET THEM DIVIDE US.","WE ARE STRONGER TOGETHER.","LET'S TRY TO LOVE EACH OTHER A LITTLE BIT MORE."],RED_WORDS=['LOVE'];
-  const wforce=!!q.get('words');let wordsAt=performance.now()+(wforce?1500:300000),phrase=-1,wstep=4;
+  const wforce=!!q.get('words');let wordsAt=performance.now()+(wforce?1500:600000),phrase=-1,wstep=4;
   try{document.fonts&&document.fonts.load("40px 'Share Tech Mono'")}catch(e){}
   //            bone          tan           cyan         red          amber         crimson      hot           blue
   const COLS=[[232,224,200],[200,186,140],[94,234,212],[255,58,40],[242,190,60],[190,22,48],[255,150,110],[70,110,255]];
@@ -2603,7 +2603,7 @@ const BIO=(function(){
     if(!state){if(document.hidden)return null;
       if(now>=wordsAt){   // the words have priority, but wait for the sky wheel and any big effect to clear
         const skyOK=wforce&&!t0||!window.SKYW||!SKYW.clearFor||SKYW.clearFor(0),fxOK=!window.__fx||!(window.__fx.until>now);
-        if(skyOK&&fxOK){start(now,'words');wordsAt=now+300000}else{wordsAt=now+5000;return null}}
+        if(skyOK&&fxOK){start(now,'words');wordsAt=now+900000}else{wordsAt=now+5000;return null}}
       else{if(now<nextAt)return null;
         if(!(force&&!t0)&&window.SKYW&&SKYW.clearFor&&!SKYW.clearFor(TOT+3000)){nextAt=now+4000;return null}
         if(wordsAt-now<TOT+5000){nextAt=wordsAt+50000;return null}   // no form right before the words
