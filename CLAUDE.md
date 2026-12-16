@@ -178,5 +178,10 @@ on desktop, pages on phones), every letter glitching, with a glitching recovered
 `scripts/lock-page.mjs` because this repo is public. Never commit a client's readable source or the password here;
 edit by unlocking to a temp folder (`--unlock`), then re-lock. See `carnivision/README.md`.
 
+## Ticker news
+Headlines go under a `'@news:YYYY-MM-DD'` marker (today, LA) inside `TICKER_RAW`, not a plain `'@YYYY-MM-DD'`: those lines drop
+out of the ticker on their own after `TICKER_NEWS_DAYS` (60). The user's own thoughts and links use plain markers and stay forever,
+shuffled into the rotation. Keep news to a few lines at a time (don't flood the ticker), real sources only, more than one source per claim.
+
 ## Ticker names
 Adding a person to the ticker uses the `linaje` skill (`.claude/skills/linaje/`).
