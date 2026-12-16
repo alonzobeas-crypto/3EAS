@@ -359,6 +359,7 @@ body{
 /* Persian/English line (tk-perma tk-mix): each phrase flips between the two (never all one language),
    English letters flip case; Persian words keep joined letters (no letter-spacing) and their own direction. */
 .ti .tk-fa{letter-spacing:0;unicode-bidi:isolate}   /* a Persian word inside an English line: keep its letters joined */
+.ti span.tk-zod{color:#ff6fb5!important;padding-right:0}   /* the daily sign readings (pink) */
 /* Lebanese flag colours: cedar red, white, cedar green */
 .ti .tk-lb-r{color:#ed1c24!important;font-weight:inherit}
 .ti .tk-lb-w{color:#fff!important;font-weight:inherit;padding-right:0}
@@ -2387,8 +2388,26 @@ const SKYW=(function(){
     return out}
   // the daily calendar readout: "TONALPOHUALLI: 1 MIQUIZTLI (1 DEATH). TZOLK'IN: 1 KIMI. HAAB': 19 MAK. LONG COUNT: 13.0.14.3.6."
   function mesoLine(){const m=MESO.at(...laDay());return `TONALPOHUALLI: ${m.num} ${m.nahuatl} (${m.num} ${m.english}). TZOLK'IN: ${m.num} ${m.maya}. HAAB': ${m.haab}. LONG COUNT: ${m.longCount}.`}
+  // TODAY FOR EACH SIGN: 12 readings from today's real sky (whole-sign solar houses: where the Moon and one loud planet sit
+  // counted from each sign), plus a frequency to tune to. New every day because the sky is; pink in the ticker.
+  const ZS=['ARIES','TAURUS','GEMINI','CANCER','LEO','VIRGO','LIBRA','SCORPIO','SAGITTARIUS','CAPRICORN','AQUARIUS','PISCES'],
+    ZG='♈♉♊♋♌♍♎♏♐♑♒♓',ORD=['1ST','2ND','3RD','4TH','5TH','6TH','7TH','8TH','9TH','10TH','11TH','12TH'],
+    MOONH=['THE MOON SITS ON YOU. FEELINGS RUN THE BOARD; LET THEM, THEN STEER.','COUNT WHAT\'S YOURS BEFORE YOU SPEND IT.','SAY IT PLAIN. THE MESSAGE LANDS.',
+      'GO HOME. CALL YOUR PEOPLE. EAT SOMETHING YOUR ABUELA WOULD.','MAKE SOMETHING FOR NO REASON. FLIRT WITH THE MIC.','CLEAN THE STUDIO. DRINK WATER. THE ROUTINE IS THE RITUAL.',
+      'SOMEONE ACROSS THE TABLE WANTS AN ANSWER.','SECRETS SURFACE. FOLLOW THE MONEY, YOURS TOO.','GET OUT OF THE ZIP CODE, EVEN IF ONLY IN YOUR HEAD.',
+      'THEY\'RE WATCHING THE WORK. GIVE THEM SOMETHING.','THE CREW IS THE SIGNAL. PULL UP.','STAY OFF THE GRID. THE DREAMS CARRY THE TRANSMISSION.'],
+    TH=['THE MIRROR','YOUR MONEY','YOUR WORDS','THE HOUSE','LOVE AND PLAY','THE DAILY GRIND','YOUR PARTNERSHIPS','DEBTS AND SECRETS','BELIEF AND DISTANCE','YOUR NAME','THE CREW','WHAT YOU HIDE'],
+    PV={mercury:t=>`TALK AROUND ${t}`,venus:t=>`SWEETNESS IN ${t}`,mars:t=>`A FIGHT OVER ${t}`,jupiter:t=>`DOORS OPEN IN ${t}`,saturn:t=>`WALLS AROUND ${t}`,
+      uranus:t=>`SHOCKS TO ${t}`,neptune:t=>`FOG OVER ${t}`,pluto:t=>`BURIED THINGS RISE IN ${t}`},
+    RANK=[0,6,9,3,4,10,1,7,2,5,8,11];   // which house speaks loudest: your own sign, then the opposite, the top of the chart, home...
+  function signLines(){const s=SKY.at(day()),P=s.planets,ix=p=>ZS.indexOf(SID?p.sid:p.sign),moon=P.find(p=>p.k==='moon'),
+      key=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(day());
+    return ZS.map((z,S)=>{const hm=(ix(moon)-S+12)%12;
+      const loud=P.filter(p=>PV[p.k]).map(p=>({p,h:(ix(p)-S+12)%12})).sort((a,b)=>RANK.indexOf(a.h)-RANK.indexOf(b.h)||(P.indexOf(a.p)-P.indexOf(b.p)))[0];
+      let h=0;for(const c of key+z)h=(h*31+c.charCodeAt(0))>>>0;const fq=(88+(h%100)/5).toFixed(1).replace(/\.(\d)/,(m,d)=>'.'+(d%2?d:+d+1));   // odd decimals, like real FM
+      return `${ZG[S]}︎ ${z} // MOON IN YOUR ${ORD[hm]}: ${MOONH[hm]} ${loud.p.name}${loud.p.retro?' (R)':''} IN YOUR ${ORD[loud.h]}: ${PV[loud.p.k](TH[loud.h])}. TUNE TO ${fq}.`})}
   const clearFor=ms=>V===0&&passAt-performance.now()>ms;   // BIO asks before it forms
-  return {draw,mood,line,mesoLine,refresh,clearFor};
+  return {draw,mood,line,mesoLine,signLines,refresh,clearFor};
 })();
 window.SKYW=SKYW;
 /* ─── BIO: now and then the particle field goes micro. Its particles divide (each one buds two daughters), drift
@@ -7169,7 +7188,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   const TICKER_FRESH_DAYS=5;   // was 14: new lines held the queue too long and buried the archive
   const TICKER_ADDED=new Map();
   // TODAY'S SKY: one line a day, written by the sky wheel (SKYW.line), dated today so it jumps the queue
-  try{const la=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());TICKER_RAW.push('@'+la,SKYW.line(),SKYW.mesoLine(),'<a href="#chart" data-chart style="color:#a8695a;text-decoration:underline">IF YOU WERE BORN TODAY, THIS IS YOUR CHART.</a>','@');}catch(e){}
+  try{const la=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());TICKER_RAW.push('@'+la,SKYW.line(),SKYW.mesoLine(),'<a href="#chart" data-chart style="color:#a8695a;text-decoration:underline">IF YOU WERE BORN TODAY, THIS IS YOUR CHART.</a>',...SKYW.signLines().map(t=>'<span class="tk-zod">'+t+'</span>'),'@');}catch(e){}   // + one pink reading per sign, rebuilt from today's sky
   const items=(function(){
     const out=[];let d=null,news=false;
     TICKER_RAW.forEach(x=>{
@@ -11099,9 +11118,11 @@ const CASEFILE={
       doc:{tpl:'profile',title:'KNOWN ASSOCIATES (CONT.)',lines:[
         'ASSOC. 3: {{AZTLAN UNDERGROUND}}. SUBJECT ON GUITAR.',
         'ASSOC. 4: {{LONGEVITY|url:https://3eascortex.com/longevity/}}. RAPPER. KEMET TO LOS ANGELES.',
-        'RECOMMENDATION: {{CROSS-REFERENCE.}}']}}
+        'RECOMMENDATION: {{CROSS-REFERENCE.}}']}},
+    {id:'lgO',kind:'photo',img:'assets/board/onnotice-logo.png',x:1222,y:952,w:272,h:196,r:-3,marker:8,caption:'EXHIBIT 8: INSIGNIA, ON/NOTICE',link:'url:https://www.onnoticemusic.com/'},
+    {id:'lgA',kind:'photo',ink:'paper',img:'assets/board/aztlan-logo.png',x:1612,y:884,w:170,h:170,r:4,marker:9,caption:'EXHIBIT 9: INSIGNIA, AZTLAN UNDERGROUND'}
   ],
-  strings:[['dA','dC'],['dB','dC'],['dA','e2'],['dA','docD'],['dA','log1'],['e1','e5'],['e3','map'],['dB','e3'],['dB','p2'],['p3','e3'],['e3','log2'],['memoC','p1'],['e4','p1'],['e7','e4'],['e6','map'],['log2','e5']]
+  strings:[['dA','dC'],['dB','dC'],['dB','lgO'],['p1','lgO'],['dC','lgA'],['dA','e2'],['dA','docD'],['dA','log1'],['e1','e5'],['e3','map'],['dB','e3'],['dB','p2'],['p3','e3'],['e3','log2'],['memoC','p1'],['e4','p1'],['e7','e4'],['e6','map'],['log2','e5']]
 };
 /* ─── engine (no edits needed below for content changes) ─── */
 const BOARD=CASEFILE.board,PAL=CASEFILE.palette,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;

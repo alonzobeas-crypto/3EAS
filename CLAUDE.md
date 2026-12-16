@@ -91,6 +91,8 @@ Mexica + Maya: `MESO.at(y,m,d)` (above the hero canvas) gives the 260-day count 
 the Long Count (GMT correlation 584283; checks: 21 Dec 2012 = 13.0.0.0.0 4 Ajaw; 23 Aug 1521 = 1 Coatl). Inside the wheel
 a ring of 20 day signs (today lit red) and 13 numbers (today lit cyan) turn, and the reading shows mid-pass.
 `SKYW.line()` + `SKYW.mesoLine()` write two ticker lines a day (dated today, LA) — no commit needed, built in the browser.
+`SKYW.signLines()` adds 12 pink readings a day, one per sign (`tk-zod`): where the Moon and the loudest planet sit counted
+from each sign (whole-sign houses, `MOONH`/`TH`/`PV` hold the words), plus a "TUNE TO" FM frequency. Rebuilt from the real sky on every load.
 Test: `?sky=YYYY-MM-DD` (another date), `?zodiac=sidereal`, `?ticker=sun in`, `?ticker=tonalpohualli`.
 
 ## Born-today chart
