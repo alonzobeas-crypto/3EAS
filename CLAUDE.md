@@ -148,12 +148,15 @@ board built entirely of particles (site palette: bone, cyan, red; `palette` in t
   Photo items: `ink:'photo'` (bright = dots, default) or `ink:'paper'` (dark = dots, for light scans/flyers).
 - Open: long-press the hero `#hw1` (touch), click its bottom-right corner (mouse), `?casefile=1`, or `caseFile.open()`.
   Rare idle run: 1 in 15 loads, only after the site's first minute + 20s without input (an exception to the FX clock,
-  like the ask face; it still claims the FX bus). Esc / `[ CLOSE FILE ]` drains it.
+  like the ask face; it still claims the FX bus). Every run lasts ~30s total (`CFX_LIFE`, drain starts `CFX_DRAIN` before the end);
+  Esc / `[ CLOSE FILE ]` drains it sooner.
 - Edit content in the `CASEFILE` config at the top of that script: `items` (id, kind map|photo|paper|polaroid|doc, img,
   x/y/w/h/r in board px, marker, caption, note, link) and `strings` ([fromId, toId]). Links: `track:<jukebox title>`,
   `scene:<n>`, `url:<https://…>`, `subscribe`. In doc lines `{{text}}` is a red redaction block that scatters on hover/tap; `{{text|link}}` links it.
 - Placeholder art lives in `assets/board/` (SVG); some items use photos from `assets/visions/`. Swap paths in the config.
 - Touch: first tap on an item zooms to it, second tap opens. Mouse: wheel zooms, hover lights strings.
+- Drift: every item floats on its own slow orbit (`drift()`, uniform `uO`, 16px; the map 5px). String dots carry both pin slots
+  (bar/hid fields, mode = 1+t) so they stretch with their ends; hit boxes and string hit paths follow. Off under reduced motion.
 - prefers-reduced-motion: no spike or goo; the board fades in.
 
 ## App mode (phones / installed)

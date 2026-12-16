@@ -11094,9 +11094,14 @@ const CASEFILE={
         'ORIGIN: ARROYO SECO, NEAR THE RIVER',
         'PATTERN: {{ALMOST A HEARTBEAT}}',
         'ANALYST NOTE: "{{I CAN\'T STOP HUMMING IT.}}"',
-        '{{► PLAY "RIVER VIPER"|track:3EAS - RIVER VIPER}}']}}
+        '{{► PLAY "RIVER VIPER"|track:3EAS - RIVER VIPER}}']}},
+    {id:'dC',kind:'doc',x:40,y:968,w:380,h:172,r:-1.2,caption:'KNOWN ASSOCIATES (CONT.)',link:'url:https://3eascortex.com/longevity/',
+      doc:{tpl:'profile',title:'KNOWN ASSOCIATES (CONT.)',lines:[
+        'ASSOC. 3: {{AZTLAN UNDERGROUND}}. SUBJECT ON GUITAR.',
+        'ASSOC. 4: {{LONGEVITY|url:https://3eascortex.com/longevity/}}. RAPPER. KEMET TO LOS ANGELES.',
+        'RECOMMENDATION: {{CROSS-REFERENCE.}}']}}
   ],
-  strings:[['dA','e2'],['dA','docD'],['dA','log1'],['e1','e5'],['e3','map'],['dB','e3'],['dB','p2'],['p3','e3'],['e3','log2'],['memoC','p1'],['e4','p1'],['e7','e4'],['e6','map'],['log2','e5']]
+  strings:[['dA','dC'],['dB','dC'],['dA','e2'],['dA','docD'],['dA','log1'],['e1','e5'],['e3','map'],['dB','e3'],['dB','p2'],['p3','e3'],['e3','log2'],['memoC','p1'],['e4','p1'],['e7','e4'],['e6','map'],['log2','e5']]
 };
 /* ─── engine (no edits needed below for content changes) ─── */
 const BOARD=CASEFILE.board,PAL=CASEFILE.palette,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11289,8 +11294,8 @@ async function raster(){
   formEnd=.25+n*.09+1.35;strStart=formEnd;strings=[];
   CASEFILE.strings.forEach(([a,b],i)=>{const A=layout[a],B=layout[b];if(!A||!B)return;
     const [x1,y1]=pinAt(A.it),[x2,y2]=pinAt(B.it),dd=Math.hypot(x2-x1,y2-y1),cx=(x1+x2)/2,cy=(y1+y2)/2+(14+dd*.07)*2,n=Math.max(8,Math.round(dd/2.6));
-    for(let k=0;k<=n;k++){const t=k/n,u=1-t,x=u*u*x1+2*u*t*cx+t*t*x2,y=u*u*y1+2*u*t*cy+t*t*y2;push(x,y,2,.9,col(PAL.red),SLOT_STR+i,0,0,strStart+i*.26+t*.22,1,1)}
-    strings[i]={a:A,b:B,path:`M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,slot:SLOT_STR+i}});
+    for(let k=0;k<=n;k++){const t=k/n,u=1-t,x=u*u*x1+2*u*t*cx+t*t*x2,y=u*u*y1+2*u*t*cy+t*t*y2;push(x,y,2,.9,col(PAL.red),SLOT_STR+i,A.slot,B.slot,strStart+i*.26+t*.22,1,1+t*.999)}
+    strings[i]={a:A,b:B,g:[x1,y1,cx,cy,x2,y2],path:`M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,slot:SLOT_STR+i}});
   Dots.upload(new Float32Array(PD));window.__cfxN=PD.length/NF;PD=[];
 }
 
@@ -11298,14 +11303,16 @@ async function raster(){
 const Dots=(function(){
   let cv=null,gl=null,ok=null,L={},n=0,raf=0,data=null,ctx2=null,paths=null;
   const VS='attribute vec4 a0;attribute vec4 a1;attribute vec4 a2;attribute vec2 a3;'+
-  'uniform vec2 uR,uPan,uPlx;uniform float uSc,uDpr,uT,uF,uSink,uGl;uniform float uI[64];uniform float uP[32];varying vec4 vC;'+
+  'uniform vec2 uR,uPan,uPlx;uniform float uSc,uDpr,uT,uF,uSink,uGl;uniform float uI[64];uniform float uP[32];uniform vec4 uO[16];varying vec4 vC;'+
+  'vec2 off(int s){vec4 v=uO[s/2];return s-(s/2)*2==0?v.xy:v.zw;}'+
   'float h1(float n){return fract(sin(n)*43758.5453);}'+
   'void main(){vec2 p=a0.xy;float sd=a1.w,al=a0.w,sz=a0.z;'+
   'float k=clamp((uF-a2.w)/(a3.y>.5?.08:.9),0.,1.);float e=1.-pow(1.-k,3.);'+
   'if(a3.y<.5){p.y+=(1.-e)*(30.+sd*150.);p.x+=(1.-e)*(sd-.5)*50.;al*=smoothstep(0.,.4,k);sz*=.5+.5*e;}else al*=step(.0001,k);'+
   'p+=vec2(sin(uT*1.3+sd*40.),cos(uT*1.1+sd*31.))*.5;'+
-  'int bi=int(a2.y+.5);if(bi>0){float pe=uP[bi];p+=vec2(pe*(14.+sd*60.),-pe*(8.+sd*40.));al*=1.-pe;}'+
-  'int hi=int(a2.z+.5);if(hi>0)al*=uP[hi];'+
+  'int sl=int(a2.x+.5);if(a3.y>.5)p+=mix(off(int(a2.y+.5)),off(int(a2.z+.5)),a3.y-1.);else if(sl<32)p+=off(sl);'+   // items drift; a string's dots follow both its pins
+  'int bi=int(a2.y+.5);if(a3.y<.5&&bi>0){float pe=uP[bi];p+=vec2(pe*(14.+sd*60.),-pe*(8.+sd*40.));al*=1.-pe;}'+
+  'int hi=int(a2.z+.5);if(a3.y<.5&&hi>0)al*=uP[hi];'+
   'float st=uI[int(a2.x+.5)];vec3 c=a1.rgb;'+
   'float g=h1(sd*91.7+floor(uT*4.));if(g>.993)c=g>.9965?vec3(.37,.92,.83):vec3(1.,.23,.16);'+
   'if(st>.5){c=min(vec3(1.),c*1.3+.08);sz*=1.2;}else if(st<-.5)al*=.26;'+
@@ -11320,7 +11327,7 @@ const Dots=(function(){
     const pr=gl&&glProgram(gl,VS,FS);
     if(!pr){gl=null;ctx2=cv.getContext('2d');return ok=false}
     gl.useProgram(pr);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    ['uR','uPan','uPlx','uSc','uDpr','uT','uF','uSink','uGl','uI','uP'].forEach(k=>L[k]=gl.getUniformLocation(pr,k));
+    ['uR','uPan','uPlx','uSc','uDpr','uT','uF','uSink','uGl','uI','uP','uO'].forEach(k=>L[k]=gl.getUniformLocation(pr,k));
     L.attr=['a0','a1','a2','a3'].map(a=>gl.getAttribLocation(pr,a));L.buf=gl.createBuffer();
     return ok=true}
   function upload(arr){data=arr;n=arr.length/NF;paths=null;
@@ -11331,11 +11338,11 @@ const Dots=(function(){
     const dpr=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(innerWidth*dpr)||cv.height!==Math.round(innerHeight*dpr))size();
     if(gl){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(!n)return;
       gl.uniform2f(L.uR,innerWidth,innerHeight);gl.uniform2f(L.uPan,u.px,u.py);gl.uniform2f(L.uPlx,u.lx,u.ly);gl.uniform1f(L.uSc,u.sc);gl.uniform1f(L.uDpr,dpr);
-      gl.uniform1f(L.uT,u.t);gl.uniform1f(L.uF,u.f);gl.uniform1f(L.uSink,u.sink);gl.uniform1f(L.uGl,u.gl);gl.uniform1fv(L.uI,u.items);gl.uniform1fv(L.uP,u.peel);
+      gl.uniform1f(L.uT,u.t);gl.uniform1f(L.uF,u.f);gl.uniform1f(L.uSink,u.sink);gl.uniform1f(L.uGl,u.gl);gl.uniform1fv(L.uI,u.items);gl.uniform1fv(L.uP,u.peel);gl.uniform4fv(L.uO,u.off);
       gl.drawArrays(gl.POINTS,0,n);return}
     // no WebGL: the formed board as bucketed Path2Ds, redrawn on pan / peel (no rise or jitter)
     const c=ctx2;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);if(!data||u.sink>=1)return;
-    if(!paths){paths={};for(let i=0;i<n;i++){const o=i*NF,key=[Math.round(data[o+4]*255),Math.round(data[o+5]*255),Math.round(data[o+6]*255),Math.round(data[o+3]*4)/4,data[o+9]|0,data[o+10]|0].join(',');
+    if(!paths){paths={};for(let i=0;i<n;i++){const o=i*NF,key=[Math.round(data[o+4]*255),Math.round(data[o+5]*255),Math.round(data[o+6]*255),Math.round(data[o+3]*4)/4,data[o+13]>.5?0:data[o+9]|0,data[o+13]>.5?0:data[o+10]|0].join(',');
       const p=paths[key]||(paths[key]=new Path2D()),s=data[o+2];p.rect(data[o]-s/2,data[o+1]-s/2,s,s)}}
     c.setTransform(u.sc*dpr,0,0,u.sc*dpr,(u.px+u.lx)*dpr,(u.py+u.ly)*dpr);c.globalAlpha=1-u.sink;
     for(const key in paths){const [r,g,b,a,bar,hid]=key.split(',').map(Number);const v=bar?1-u.peel[bar]:hid?u.peel[hid]:1;if(v<.05)continue;
@@ -11378,7 +11385,13 @@ function buildHits(){   // after raster: one invisible rotated box per item, one
 }
 
 /* ── BOARD STATE + RENDER LOOP ── */
-const U={px:0,py:0,sc:1,lx:0,ly:0,t:0,f:0,sink:0,gl:0,items:new Float32Array(64),peel:new Float32Array(32)};
+const U={px:0,py:0,sc:1,lx:0,ly:0,t:0,f:0,sink:0,gl:0,items:new Float32Array(64),peel:new Float32Array(32),off:new Float32Array(64)};
+// DRIFT: every photo and file floats on its own slow orbit (board px); the map underneath barely moves. Hit boxes + string paths follow.
+function drift(t){const its=CASEFILE.items,o=U.off;for(let i=0;i<its.length&&i<32;i++){const a=(its[i].kind==='map'?5:16)*(RM?0:1),q=i*2.399;
+    o[i*2]=a*Math.sin(t*(.21+(i%5)*.037)+q)+a*.35*Math.sin(t*.53+q*1.7);o[i*2+1]=a*.8*Math.cos(t*(.17+(i%4)*.041)+q*1.3)+a*.3*Math.sin(t*.47+q)}
+  if(!fg||!fg.childElementCount)return;for(const id in byId){const b=byId[id],k=b.slot*2;b.el.style.transform=`translate(${o[k].toFixed(1)}px,${o[k+1].toFixed(1)}px) rotate(${b.it.r}deg)`}
+  if(svg)strings.forEach((s,i)=>{if(!s||!s.g)return;const p=svg.querySelector(`[data-s="${i}"]`);if(!p)return;const A=s.a.slot*2,B=s.b.slot*2,g=s.g,mx=(o[A]+o[B])/2,my=(o[A+1]+o[B+1])/2;
+    p.setAttribute('d',`M${(g[0]+o[A]).toFixed(1)} ${(g[1]+o[A+1]).toFixed(1)} Q${(g[2]+mx).toFixed(1)} ${(g[3]+my).toFixed(1)} ${(g[4]+o[B]).toFixed(1)} ${(g[5]+o[B+1]).toFixed(1)}`)})}
 const peelT=new Float32Array(32),peelHover=new Float32Array(32);let fStart=0,loopRaf=0,glNext=0,glUntil=0;
 function renderLoop(now){
   if(state==='idle'){loopRaf=0;return}
@@ -11386,7 +11399,7 @@ function renderLoop(now){
   for(let i=1;i<32;i++){const tg=Math.max(peelT[i],peelHover[i]);U.peel[i]+=(tg-U.peel[i])*(RM?1:.16)}
   if(!RM&&state==='open'){if(now>glNext){glUntil=now+90+Math.random()*120;glNext=now+2500+Math.random()*4500}U.gl=now<glUntil?1:0}else U.gl=0;
   tx+=(mx-tx)*.08;ty+=(my-ty)*.08;U.lx=RM?0:tx*12;U.ly=RM?0:ty*9;fg.style.transform=`translate3d(${U.lx.toFixed(2)}px,${U.ly.toFixed(2)}px,0)`;
-  U.px=px;U.py=py;U.sc=sc;Dots.draw(U);
+  drift(U.t);U.px=px;U.py=py;U.sc=sc;Dots.draw(U);
   loopRaf=requestAnimationFrame(renderLoop)}
 function startLoop(){if(!loopRaf)loopRaf=requestAnimationFrame(renderLoop)}
 
@@ -11495,12 +11508,14 @@ function spike(id){   // RGB split + scanline tear, ~420ms; leaves black tears t
     tearsEl.querySelectorAll('.cfx-band').forEach(b=>b.remove());return ys})}
 function anim(el,kf,o){try{return el.animate(kf,o)}catch(e){return null}}
 function cancelAnims(){root.querySelectorAll('*').forEach(e=>e.getAnimations&&e.getAnimations().forEach(a=>a.cancel()))}
+const CFX_LIFE=30000,CFX_DRAIN=2500;let lifeT=0;   // whole run ~30s: flood in, board, drain out (drain starts CFX_DRAIN before the end)
 async function open(src){
   if(state!=='idle')return false;
   const user=src==='user';
-  if(user)window.__fx={name:'casefile',until:performance.now()+36e5};
-  else if(typeof fxClaim!=='function'||!fxClaim('casefile',36e5))return false;
+  if(user)window.__fx={name:'casefile',until:performance.now()+CFX_LIFE};
+  else if(typeof fxClaim!=='function'||!fxClaim('casefile',CFX_LIFE))return false;
   build();state='forming';const id=++seq;
+  clearTimeout(lifeT);lifeT=setTimeout(()=>{if(id===seq)close()},CFX_LIFE-CFX_DRAIN);   // the file only stays up ~30s, drain included
   if(!rasterDone)rasterDone=raster().then(buildHits).catch(e=>{rasterDone=null;throw e});
   cancelAnims();de.classList.add('cfx-up');root.classList.add('on');root.classList.remove('solid','foc');stage.classList.remove('on');
   [hud,hint,light,scan].forEach(e=>e.style.opacity=0);hint.textContent=touchUI?'SWIPE TO SEARCH · TAP TO INSPECT · TAP AGAIN TO OPEN':'DRAG TO SEARCH · SCROLL TO ZOOM · CLICK EVIDENCE · HOVER THE RED BLOCKS';
@@ -11531,6 +11546,7 @@ async function open(src){
 }
 async function close(after){
   if(state==='idle'||state==='closing'){after&&after();return}
+  clearTimeout(lifeT);
   const id=++seq;state='closing';unlit();cancelAnimationFrame(inertia);cancelAnimationFrame(zoomRaf);
   const fin=()=>{root.classList.remove('on','solid','foc');stage.classList.remove('on');tearsEl.innerHTML='';flat.style.transform='';Goo.stop();
     closeBtn.classList.remove('on');focusId=null;state='idle';de.classList.remove('cfx-up');if(window.__fx&&window.__fx.name==='casefile')window.__fx.until=0;cancelAnims();after&&after()};
