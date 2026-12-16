@@ -85,8 +85,8 @@ Lahiri), retrogrades, aspects and Moon phase. `SKYW` draws a faint zodiac ellips
 particles + faint stick lines at their real (precessed) place (`CON`, from d3-celestial), and each body as a glowing
 particle at its true longitude (no glyphs; the particle field should dominate); aspect threads: conjunction bone, trine/sextile cyan, square/opposition
 red. Retrogrades stutter; the Moon's phase scales the field's brightness; hover a body for its sign. Recomputed hourly.
-It comes in passes (`pass()` in SKYW): first ~45s after load, then each pass 30s (7.5s fade in, drift/grow/turn with
-planets at different depths, 7.5s fade out), then 3-5 min of nothing. With `?sky=` the first pass starts at 1.5s.
+It comes in passes (`pass()` in SKYW): first ~3 min after load, then each pass 30s (7.5s fade in, drift/grow/turn with
+planets at different depths, 7.5s fade out), then 10-15 min of nothing. With `?sky=` the first pass starts at 1.5s.
 Mexica + Maya: `MESO.at(y,m,d)` (above the hero canvas) gives the 260-day count (tonalpohualli = tzolk'in), the haab' and
 the Long Count (GMT correlation 584283; checks: 21 Dec 2012 = 13.0.0.0.0 4 Ajaw; 23 Aug 1521 = 1 Coatl). Inside the wheel
 a ring of 20 day signs (today lit red) and 13 numbers (today lit cyan) turn, and the reading shows mid-pass.
@@ -114,7 +114,7 @@ becomes membranes. Half the field stays free during a form (the words borrow 80%
 they fire often (several spikes at once, bass fires one), the soma swells and flashes, random dendrite dots flare
 ("thoughts"), and a spike reaching the boutons sends a ripple of light out through the free field (`BIO.zap`).
 Test: `?bio=cell`, `?bio=neuron`, `?bio=network` (starts at 1.5s).
-The Moon is a fourth form and opens every round of the deck: the real Moon as it hangs over Lincoln Heights at that moment
+The Moon is a fourth form; it opens a round of the deck at most once every 30 min (the first form after load is the Moon): the real Moon as it hangs over Lincoln Heights at that moment
 (`moonSky`: phase from `SKY`, bright-limb angle minus the parallactic angle so it's tilted the way it looks from there;
 below the horizon it's drawn as it crosses the south). Lit side = packed bone dots, maria (`MARIA`, selenographic lon/lat/radius)
 = sparse dim dots, Tycho/Copernicus bright, dark side = faint earthshine dots + the limb ring; a caption gives phase, % lit, altitude
@@ -123,7 +123,7 @@ and direction. It holds still like the words. Test: `?bio=moon`, another time: `
 The eye glitch (`#s1eye`) shows through a halftone dot mask with a round vignette so it reads as particles, not a video block.
 
 ## The words (particle message)
-Every 15 minutes (first at 10 min) the field spells the message in `PHRASES` (top of `BIO`): "DO NOT LET THEM DIVIDE US." /
+Every 30 minutes (first at 20 min) the field spells the message in `PHRASES` (top of `BIO`): "DO NOT LET THEM DIVIDE US." /
 "WE ARE STRONGER TOGETHER." / "LET'S TRY TO LOVE EACH OTHER A LITTLE BIT MORE." — gathers 6s, holds 30s (10s per phrase,
 the dots sweep from one phrase to the next), dissolves 6s. It covers the whole screen: `html.words-dim` fades every
 body child except the hero canvas, `#ticker`, the top nav (`#topnav`), the jukebox (`#site-player`), cursor and grain. Text is drawn once per phrase

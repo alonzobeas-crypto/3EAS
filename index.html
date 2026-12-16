@@ -2297,10 +2297,10 @@ const SKYW=(function(){
     meso=MESO.at(...laDay());window.__sky=sky;window.__meso=meso}
   // PASSES: the wheel isn't always there. It drifts in out of the dark, passes by (slowly growing, turning and sliding,
   // planets at slightly different depths, like flying through it), and fades away; then nothing for 40-90s.
-  const PASS=30000,FADE=7500;let passAt=performance.now()+(fixed?1500:45000),V=0,PS=1,PR=0,PX=0,PY=0;
+  const PASS=30000,FADE=7500;let passAt=performance.now()+(fixed?1500:180000),V=0,PS=1,PR=0,PX=0,PY=0;
   function pass(now){let k=(now-passAt)/PASS;
     if(k>=0&&k<.05&&V===0&&window.BIO&&BIO.busy()){passAt=now+15000;k=-1}   // a cell/neuron is up: wait
-    if(k>1){passAt=now+180000+Math.random()*120000;k=-1}   // a pass every 3-5 min
+    if(k>1){passAt=now+600000+Math.random()*300000;k=-1}   // a pass every 10-15 min
     if(k<0){V=0;return}
     const ms=k*PASS,e=x=>x*x*(3-2*x);V=ms<FADE?e(ms/FADE):ms>PASS-FADE?e((PASS-ms)/FADE):1;
     PS=.8+.42*k;PR=(k-.5)*.16;PX=(k-.5)*hw*.07;PY=(.5-k)*hh*.05}
@@ -2401,15 +2401,15 @@ window.SKYW=SKYW;
 const BIO=(function(){
   const q=new URLSearchParams(location.search),force=['cell','neuron','network','moon'].includes(q.get('bio'))?q.get('bio'):null;
   let GATH=7000,LIVE=17000,FADE=7000,TOT=GATH+LIVE+FADE;
-  // THE WORDS: every 15 minutes (first at 10) the field spells the message, one phrase at a time (10s each, 30s held), covering the
+  // THE WORDS: every 30 minutes (first at 20) the field spells the message, one phrase at a time (10s each, 30s held), covering the
   // whole screen: the page fades out under it and only the ticker stays. ?words=1 shows it at 1.5s.
   const PHRASES=["DO NOT LET THEM DIVIDE US.","WE ARE STRONGER TOGETHER.","LET'S TRY TO LOVE EACH OTHER A LITTLE BIT MORE."],RED_WORDS=['LOVE'];
-  const wforce=!!q.get('words');let wordsAt=performance.now()+(wforce?1500:600000),phrase=-1,wstep=4;
+  const wforce=!!q.get('words');let wordsAt=performance.now()+(wforce?1500:1200000),phrase=-1,wstep=4;
   try{document.fonts&&document.fonts.load("40px 'Share Tech Mono'")}catch(e){}
   //            bone          tan           cyan         red          amber         crimson      hot           blue
   const COLS=[[232,224,200],[200,186,140],[94,234,212],[255,58,40],[242,190,60],[190,22,48],[255,150,110],[70,110,255]];
   const BONE=0,TAN=1,CYAN=2,RED=3,AMBER=4,CRIM=5,HOT=6,BLUE=7;
-  let state=0,t0=0,nextAt=performance.now()+(force?1500:150000+Math.random()*60000),deck=[],form='cell',arr=null,all=[];
+  let moonNext=0,state=0,t0=0,nextAt=performance.now()+(force?1500:150000+Math.random()*60000),deck=[],form='cell',arr=null,all=[];
   let T=[],G=[],h=.01,X,Y,Hot,k=0,grow=0,merge=0,link=120,L=20,Sc=300,port=false,cx=0,cy=0,pulses=[],nextFire=0,nextChain=0,lastBass=0;
   let flash=[],SOM=[],END=[],sparks=[],sparkPool=[],zaps=[],zid=0,glowS=null;
   let tanP,buckets;
@@ -2569,7 +2569,7 @@ const BIO=(function(){
   function zap(p,rr,st){for(const z of zaps)if(p.zid!==z.id){const d=Math.hypot(p.x-z.x,p.y-z.y);if(Math.abs(d-z.r)<26){p.zid=z.id;p.zap=Math.max(p.zap||0,z.l*(1-z.r/300))}}
     if(!(p.zap>0))return;p.zap-=.03*st;const r=rr*(1+p.zap*1.6);const b=buckets[HOT];b.moveTo(p.x+r,p.y);b.arc(p.x,p.y,r,0,6.2832)}
   function start(now,which){
-    if(!deck.length){deck=['cell','neuron','network'].sort(()=>R()-.5);if(window.SKY)deck.push('moon')}   // the moon opens every round
+    if(!deck.length){deck=['cell','neuron','network'].sort(()=>R()-.5);if(window.SKY&&performance.now()>=moonNext){deck.push('moon');moonNext=performance.now()+1800000}}   // the moon opens a round at most once every 30 min
     form=which||(force&&!t0?force:deck.pop());const W=form==='words';
     if(W){GATH=6000;LIVE=30000;FADE=6000}else{GATH=7000;LIVE=17000;FADE=7000}TOT=GATH+LIVE+FADE;
     arr=hpart;const field=hpart.filter(p=>!p.legacy).sort(()=>R()-.5),parents=field.slice(0,Math.round(field.length*(W?.8:.5))),kids=[];
@@ -2603,7 +2603,7 @@ const BIO=(function(){
     if(!state){if(document.hidden)return null;
       if(now>=wordsAt){   // the words have priority, but wait for the sky wheel and any big effect to clear
         const skyOK=wforce&&!t0||!window.SKYW||!SKYW.clearFor||SKYW.clearFor(0),fxOK=!window.__fx||!(window.__fx.until>now);
-        if(skyOK&&fxOK){start(now,'words');wordsAt=now+900000}else{wordsAt=now+5000;return null}}
+        if(skyOK&&fxOK){start(now,'words');wordsAt=now+1800000}else{wordsAt=now+5000;return null}}
       else{if(now<nextAt)return null;
         if(!(force&&!t0)&&window.SKYW&&SKYW.clearFor&&!SKYW.clearFor(TOT+3000)){nextAt=now+4000;return null}
         if(wordsAt-now<TOT+5000){nextAt=wordsAt+50000;return null}   // no form right before the words
