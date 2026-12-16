@@ -7121,6 +7121,10 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     '@2026-12-15',
     'IF YOU HAD THE CHANCE TO LIVE FOREVER, WOULD YOU? COMING SOON TO AN A.I. NEAR YOU.',
     '<a href="https://youtu.be/3kV5Vcu5ofg?is=PO19Ah2wTtUaos1n" target="_blank" rel="noopener" style="color:#a8695a;text-decoration:underline">IT WASN\'T AS SCARCE AS YOU THOUGHT...</a>',
+    '<a href="https://www.gpb.org/news/2026/12/08/trump-cut-funding-for-arctic-climate-report-scientists-produced-it-anyway" target="_blank" rel="noopener" style="color:#a8695a;text-decoration:underline">ARCTIC REPORT CARD 2026: LOWEST WINTER SEA ICE SINCE THE SATELLITES STARTED WATCHING IN 1979. WASHINGTON CUT THE FUNDING. 97 SCIENTISTS FROM 12 COUNTRIES FILED IT ANYWAY.</a>',
+    '<a href="https://wmo.int/media/news/record-breaking-el-nino-set-continue-until-least-march-2027" target="_blank" rel="noopener" style="color:#a8695a;text-decoration:underline">WMO: A RECORD-BREAKING EL NIÑO PEAKS THIS WINTER AND HOLDS UNTIL AT LEAST MARCH 2027.</a>',
+    '<a href="https://arcprize.org/competitions/2026" target="_blank" rel="noopener" style="color:#a8695a;text-decoration:underline">ARC-AGI-2, THE PUZZLE TEST MACHINES KEPT FAILING: LAST YEAR\'S BEST SCORE WAS 24%. THIS YEAR FOUR TEAMS BROKE 85%, AND THEIR CODE IS OPEN.</a>',
+    'TRUMP SAYS PUTIN AGREED TO TWO HOLIDAY CEASEFIRES AND A 3,404-PRISONER SWAP. KYIV AND MOSCOW HAVE NOT CONFIRMED.',
     '@'
   ];
   // ── DATE MARKERS ── A '@YYYY-MM-DD' entry in TICKER_RAW dates every line
@@ -7129,7 +7133,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   // nextTickerBatch) so new material reaches everyone within minutes instead
   // of waiting out a full lap of the pool. When adding lines, put them under
   // a marker with today's date. Undated lines are treated as old.
-  const TICKER_FRESH_DAYS=14;
+  const TICKER_FRESH_DAYS=5;   // was 14: new lines held the queue too long and buried the archive
   const TICKER_ADDED=new Map();
   // TODAY'S SKY: one line a day, written by the sky wheel (SKYW.line), dated today so it jumps the queue
   try{const la=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());TICKER_RAW.push('@'+la,SKYW.line(),SKYW.mesoLine(),'<a href="#chart" data-chart style="color:#a8695a;text-decoration:underline">IF YOU WERE BORN TODAY, THIS IS YOUR CHART.</a>','@');}catch(e){}
@@ -7286,7 +7290,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     // unseen lines added in the last TICKER_FRESH_DAYS, the rest to the
     // regular rotation, so a new batch surfaces fast without the whole
     // ticker turning into one topic.
-    const TICKER_FRESH_SHARE=.15+Math.random()*.2;   // 15-35%, re-rolled every batch (was a flat 50%: new lines crowded out the rest)
+    const TICKER_FRESH_SHARE=.08+Math.random()*.12;   // 8-20% (was 15-35%), re-rolled every batch, so the archive keeps resurfacing
     const freshUnseen=unseen.filter(tickerIsFresh);
     let batch;
     if(freshUnseen.length){
