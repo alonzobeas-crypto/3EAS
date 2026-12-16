@@ -308,7 +308,7 @@ body{
 /* The disclaimer leads ti1, which restarts at the left edge every cycle, so
    it used to appear already half-gone. A lead-in gap starts it past the middle of the
    screen, giving it several seconds to be read. */
-#ti1>span:first-child{margin-left:55vw}
+#ticker .ti{position:absolute;left:0;top:0;height:38px;animation:none!important}   /* both tracks ride one JS conveyor (TKR), see the ticker script */
 /* Per-letter random colour cycling (see tkRnd in the ticker script): wrap a
    word as <em class="tk-rnd"><i>B</i><i>A</i>...</em>. */
 .ti .tk-rnd{font-style:normal}.ti .tk-rnd i{font-style:normal;transition:color .12s}
@@ -5222,7 +5222,10 @@ html.film-read #hw1{opacity:.1!important;text-shadow:none!important;transition:o
       window.babelRunning=false;if(window.fxRelease)fxRelease('babel');
     },1900);
   }
-  fxClock.add('babel',babel);
+  // Its own timer (an exception to the 4-minute deck, like the thunder): it's under 2s and it's what puts the big 3EAS
+  // title into other languages. First at ~1.5-2 min, then every 2-4 min; if another big effect is up it retries in 15s.
+  (function loop(ms){setTimeout(()=>{if(document.hidden)return loop(30000);babel();loop(window.babelRunning?120000+Math.random()*120000:15000)},ms)})(90000+Math.random()*30000);
+  try{if(new URLSearchParams(location.search).has('babel'))setTimeout(babel,3000)}catch(e){}
   window.babelGlitch=babel;
 })();
 
@@ -8133,30 +8136,32 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     });
   }
   const TICKER_DISCLAIMER='<b class="tk-dyor"><i class="tk-flash">DISCLAIMER:</i> THIS IS A PIRATE SIGNAL, NOT THE NEWS. DO YOUR OWN RESEARCH.</b>';
-  function renderTickerCycle(force){
-    // Background tab: nobody is watching, so don't draw a batch and mark it
-    // "seen". Skipping keeps the swap on the animation's loop boundary.
-    if(!force&&document.hidden)return;
-    const [h1,h2]=nextTickerHalves(items);
-    // Disclaimer is in every batch so it comes around every cycle instead of
-    // once per lap of the whole pool. Added after localize() so it always
-    // reads in English; glitchCorrupt skips it so it stays legible.
-    const l1=localize(h1);l1.splice(Math.floor(Math.random()*(l1.length+1)),0,TICKER_DISCLAIMER);   // lands anywhere in the track, not always first
-    render('ti1',l1);
-    render('ti2',localize(h2));
-    applyLiveVals();
+  // ── CONVEYOR ── ti1 and ti2 are two cars on one belt. Each holds a whole batch; they move together at one constant
+  // speed, and the moment the front car has left the screen it is refilled with the next batch and hitched right behind
+  // the other. Constant px/s (no speed jumps), no gap between cars (no dead space), never moves backwards (no replays).
+  // (It used to be two CSS animations each running -100% of its own width in the same time: unequal widths drifted
+  // apart into black gaps, and the jump glitch sent each track to its own random point, replaying lines.)
+  function fillTrack(el){
+    const b=localize(nextTickerBatch(items));
+    b.splice(Math.floor(Math.random()*(b.length+1)),0,TICKER_DISCLAIMER);   // the disclaimer rides every batch, always in English
+    render(el.id,b);applyLiveVals();
   }
-  renderTickerCycle(true); // always fill on load, even in a background tab
-  // Must match TICKER_DUR (render() sets the actual per-track animation
-  // duration to match). A previous version fired this twice per scroll loop
-  // to reshuffle content more
-  // often — but swapping ti1/ti2's innerHTML mid-scroll changes their width,
-  // and the CSS transform is percentage-based, so the animation's current
-  // translateX% suddenly meant a different pixel offset the instant content
-  // changed — a visible jump/stutter mid-scroll, read as the ticker
-  // "stopping." Firing only once per loop keeps every swap at the moment
-  // the animation naturally resets to 0%, where there's nothing to jump.
-  setInterval(renderTickerCycle,TICKER_DUR*1000);
+  window.TKR=(function(){
+    const A=document.getElementById('ti1'),B=document.getElementById('ti2'),wid=new Map();
+    const V=innerWidth>900?140:85;   // px per second
+    let cars=[A,B],x=0,last=0,slow=1,paused=false,J=null;   // J: where the rear car hitches (eases when the front car's width changes)
+    const w=el=>wid.get(el)||el.offsetWidth;
+    try{const ro=new ResizeObserver(es=>es.forEach(e=>wid.set(e.target,e.target.offsetWidth)));ro.observe(A);ro.observe(B)}catch(e){}
+    fillTrack(A);fillTrack(B);
+    function place(){const f=cars[0],r=cars[1];if(J==null)J=w(f);f.style.transform=`translate3d(${x.toFixed(1)}px,0,0)`;r.style.transform=`translate3d(${(x+J).toFixed(1)}px,0,0)`}
+    function step(now){const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
+      if(!paused)x-=V*slow*dt;
+      const tw=w(cars[0]);J=J==null?tw:J+(tw-J)*Math.min(1,dt*4);   // a word flipping language changes the width: slide, don't snap
+      let g=0;while(x+Math.max(J,w(cars[0]))<0&&g++<4){const f=cars[0];x+=J;cars=[cars[1],f];fillTrack(f);wid.set(f,f.offsetWidth);J=w(cars[0])}
+      place();requestAnimationFrame(step)}
+    place();requestAnimationFrame(step);
+    return {jump(px){x-=px},slow(on){slow=on?.18:1},pause(on){paused=!!on}};
+  })();
 
   // Occasional real-time glitch: briefly flip some visible phrases to a random language
   glitchTranslate=function(){
@@ -8189,43 +8194,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     // background, so that's a common case) — skip the effect entirely
     // while hidden rather than risk the ticker freezing.
     if(document.hidden)return;
-    const els=[document.getElementById('ti1'),document.getElementById('ti2')];
-    els.forEach(el=>{
-      if(!el)return;
-      const dur=TICKER_DUR;
-      // This fires at a fixed 25% offset into each content cycle (see the
-      // scheduling below), so the ticker has naturally already scrolled
-      // ~0.25*dur by the time we get here. Picking the jump target from the
-      // FULL 0..dur range let it land earlier than that ~25% mark roughly a
-      // quarter of the time — a visible rewind into content the viewer had
-      // just watched scroll by, read as "items repeating immediately."
-      // Restricting the range to [elapsed, dur) keeps every jump strictly
-      // forward, so it can skip ahead but never replay what's already shown.
-      const elapsed=dur*0.25;
-      const jumpTo=-(elapsed+Math.random()*(dur-elapsed));
-      el.style.animation='none';
-      // A synchronous getBoundingClientRect() forces a reflow on desktop
-      // browsers, but mobile Safari doesn't reliably commit the "animation:
-      // none" state before the very next line re-enables it in the same
-      // tick — so instead of landing cleanly on the new random offset, the
-      // ticker visibly snaps back to its start frame first, reads as the
-      // scroll "cutting off" rather than continuously jumping. A double
-      // requestAnimationFrame guarantees a paint has actually happened with
-      // animation:none applied before we turn it back on, which is the
-      // standard cross-browser-safe way to force a CSS animation restart.
-      requestAnimationFrame(()=>{
-        requestAnimationFrame(()=>{
-          // Clear the inline override (not re-assert a literal duration)
-          // so whatever the stylesheet cascade currently says wins — the
-          // base var(--tdur) duration, or the 230s hover-slow rule if a
-          // ticker link is being hovered right now. Hardcoding `dur` here
-          // used to silently fight the hover-slow effect the same way the
-          // old inline animationDuration in render() did.
-          el.style.animation='';
-          el.style.animationDelay=jumpTo+'s';
-        });
-      });
-    });
+    TKR.jump(innerWidth*(.5+Math.random()));   // skip ahead on the belt: forward only, both tracks together
     const ticker=document.getElementById('ticker');
     if(ticker){
       ticker.style.transition='none';
@@ -8273,7 +8242,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     // broadcast stutters together instead of the ticker sailing on
     // unaffected while everything else distorts.
     const tickerEls=[document.getElementById('ti1'),document.getElementById('ti2')];
-    tickerEls.forEach(t=>{if(t)t.style.animationPlayState='paused';});
+    window.TKR&&TKR.pause(true);
     let flickers=0;
     const TOTAL=48;        // was 28 (~2s) — now ~3.4s of active flicker
     const TAIL_START=34;   // last 14 frames taper amplitude down to 0
@@ -8300,7 +8269,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
         el.style.textShadow='';
         const tv=document.getElementById('tvglitch');if(tv)tv.classList.remove('on');
         setTimeout(()=>{el.style.transition='none';},520);
-        tickerEls.forEach(t=>{if(t)t.style.animationPlayState='';});
+        window.TKR&&TKR.pause(false);
       }
     },70);
   }
@@ -9286,20 +9255,17 @@ document.getElementById('ticker')?.addEventListener('pointerdown',e=>{
       // hovered — set via the same --tdur custom property render() already
       // uses, so it can't fight the base speed the way an inline
       // animation-duration once did.
-      if(t1)t1.style.setProperty('--tdur',HOVER_SLOW_DUR+'s');
-      if(t2)t2.style.setProperty('--tdur',HOVER_SLOW_DUR+'s');
+      window.TKR&&TKR.slow(true);
       stopPulse();
     }else{
       ticker.style.animation='';
-      if(t1)t1.style.setProperty('--tdur',TICKER_DUR+'s');
-      if(t2)t2.style.setProperty('--tdur',TICKER_DUR+'s');
+      window.TKR&&TKR.slow(false);
       startPulse();
     }
   });
   ticker.addEventListener('mouseout',e=>{
     if(ticker.matches(':hover'))return;
-    if(t1)t1.style.setProperty('--tdur',TICKER_DUR+'s');
-    if(t2)t2.style.setProperty('--tdur',TICKER_DUR+'s');
+    window.TKR&&TKR.slow(false);
     ticker.style.animation='';
     stopPulse();
   });

@@ -65,7 +65,9 @@ Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-m
 - Timing rule (applies to every glitch, now and future): the site stands idle for the first four minutes after load
   (just the particle field moving), then exactly ONE big glitch every four minutes (the site needs to breathe). No effect keeps its own timer:
   register it with `fxClock.add(name, run)` (defined next to `fxClaim`). They play as a shuffled deck: every
-  glitch runs once before any of them repeats, then the deck reshuffles. Two exceptions run on their own random timers:
+  glitch runs once before any of them repeats, then the deck reshuffles. Three exceptions run on their own random timers:
+  Babel (the ~2s language glitch that puts the big 3EAS title and the page into another language), first ~1.5-2 min, then
+  every 2-4 min (retries in 15s if a big effect is up; test `?babel=1`);
   the thunder (the signal-glitch lightning, `scheduleNext` in the signal-glitch script), which strikes as the
   site opens (~2.5s after load) and then every 2-3.5 min; and the matrix rain (`rainLoop`), first 3-5 min
   after load, then every 5-9 min (it still claims the FX bus, so it skips a turn if a big effect is up).
@@ -190,6 +192,12 @@ edit by unlocking to a temp folder (`--unlock`), then re-lock. See `carnivision/
 Headlines go under a `'@news:YYYY-MM-DD'` marker (today, LA) inside `TICKER_RAW`, not a plain `'@YYYY-MM-DD'`: those lines drop
 out of the ticker on their own after `TICKER_NEWS_DAYS` (60). The user's own thoughts and links use plain markers and stay forever,
 shuffled into the rotation. Keep news to a few lines at a time (don't flood the ticker), real sources only, more than one source per claim.
+
+## Ticker motion
+`#ti1`/`#ti2` are two cars on one JS conveyor (`window.TKR`, in the ticker script): each holds a whole batch, both move at one
+constant speed (140 px/s desktop, 85 phone), and when the front car leaves the screen it is refilled with the next batch and
+hitched behind the other, so there is never a gap and nothing replays. `TKR.jump(px)` (forward skip glitch), `TKR.slow(on)`
+(link hover), `TKR.pause(on)` (site glitch). No CSS animation on the tracks; don't reintroduce per-track `animation`/`--tdur`.
 
 ## Ticker names
 Adding a person to the ticker uses the `linaje` skill (`.claude/skills/linaje/`).
