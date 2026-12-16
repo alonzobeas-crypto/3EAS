@@ -5162,7 +5162,7 @@ html.film-read #hw1{opacity:.1!important;text-shadow:none!important;transition:o
     {code:'pua',line:'JUCHARI UINAPIKUA',sep:' ',cjk:false,
      words:["P'URHÉPECHA",'UANDÁKUA','PIREKUA','MINTSITA','JURHÍATA','KUTSÏ','TSÏTSÏKI','ECHERI','TATA','NANA','JUCHARI']}
   ];
-  const SKIP='script,style,noscript,textarea,input,select,.tk-perma,.tk-dyor,svg';
+  const SKIP='script,style,noscript,textarea,input,select,.tk-perma,.tk-dyor,svg,#ticker';   // the ticker has its own language flips; rewriting it here shoved lines around
   const HEAD='.scene-title,.ac-name,.dpost-tt,.lab-cs-title,h1,h2,h3';
   function visibleTextNodes(){
     const out=[],vh=window.innerHeight;
@@ -8194,7 +8194,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     // background, so that's a common case) — skip the effect entirely
     // while hidden rather than risk the ticker freezing.
     if(document.hidden)return;
-    TKR.jump(innerWidth*(.5+Math.random()));   // skip ahead on the belt: forward only, both tracks together
+    TKR.pause(true);setTimeout(()=>TKR.pause(false),240+Math.random()*260);   // a stutter, not a skip: the line being read is never cut
     const ticker=document.getElementById('ticker');
     if(ticker){
       ticker.style.transition='none';

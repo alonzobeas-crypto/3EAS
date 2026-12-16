@@ -196,7 +196,7 @@ shuffled into the rotation. Keep news to a few lines at a time (don't flood the 
 ## Ticker motion
 `#ti1`/`#ti2` are two cars on one JS conveyor (`window.TKR`, in the ticker script): each holds a whole batch, both move at one
 constant speed (140 px/s desktop, 85 phone), and when the front car leaves the screen it is refilled with the next batch and
-hitched behind the other, so there is never a gap and nothing replays. `TKR.jump(px)` (forward skip glitch), `TKR.slow(on)`
+hitched behind the other, so there is never a gap and nothing replays. The signal-jump glitch only stutters it (`TKR.pause` for ~0.25-0.5s + a flash), never skips, so no line gets cut. `TKR.jump(px)` exists but is unused. `TKR.slow(on)`
 (link hover), `TKR.pause(on)` (site glitch). No CSS animation on the tracks; don't reintroduce per-track `animation`/`--tdur`.
 
 ## Ticker names
