@@ -122,7 +122,8 @@ below the horizon it's drawn as it crosses the south). Lit side = packed bone do
 = sparse dim dots, Tycho/Copernicus bright, dark side = faint earthshine dots + the limb ring; a caption gives phase, % lit, altitude
 and direction. It holds still like the words. Test: `?bio=moon`, another time: `&moon=2026-12-24T08:00:00Z`.
 
-The eye glitch (`#s1eye`) shows through a halftone dot mask with a round vignette so it reads as particles, not a video block.
+The eye glitch (`#s1eye`) is the original clip (full frame, scanlines) with particles embedded: the main video shows at ~72%
+with a 5px dot grid at full strength, and the red/cyan chroma copies show only through dots.
 
 ## The words (particle message)
 Every 30 minutes (first at 20 min) the field spells the message in `PHRASES` (top of `BIO`): "DO NOT LET THEM DIVIDE US." /

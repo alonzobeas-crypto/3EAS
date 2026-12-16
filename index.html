@@ -449,14 +449,12 @@ body{
 @keyframes eyeChromaB{0%,100%{opacity:.1}55%{opacity:.45}85%{opacity:.08}}
 @media (max-width:860px){.s1-eye::before{width:min(30vw,220px)}.s1-ring2{width:min(46vw,320px)}.s1-ring3{width:min(18vw,130px)}}
 @media (prefers-reduced-motion:reduce){.s1-eye video{animation:none!important}.s1-eye::after,.s1-eye::before,.s1-ring2,.s1-ring3{animation:none}}
-/* The eye as particles: the clip shows through a halftone dot grid with a soft round vignette, so it reads as a dot
-   field like the hero (the particle web stays visible between the dots) instead of a solid video block. */
-.s1-eye video,.s1-eye.eye-small video{--dot:radial-gradient(circle,#000 0 1.25px,transparent 1.9px) 0 0/5px 5px;--fade:radial-gradient(closest-side,#000 35%,rgba(0,0,0,.45) 70%,transparent) 50% 50%/var(--eye-fw,70%) 100% no-repeat;
-  -webkit-mask:var(--dot),var(--fade);-webkit-mask-composite:source-in;mask:var(--dot),var(--fade);mask-composite:intersect;opacity:.7}
-.s1-eye.eye-small video{--dot:radial-gradient(circle,#000 0 1.1px,transparent 1.7px) 0 0/4px 4px;--eye-fw:100%}
-.s1-eye video.v-r,.s1-eye video.v-b{--dot:radial-gradient(circle,#000 0 1px,transparent 1.6px) 2px 2px/5px 5px}
-.s1-eye::after{opacity:.12}
-.s1-eye::before,.s1-ring2,.s1-ring3{-webkit-mask:radial-gradient(circle,#000 0 1.3px,transparent 2px) 0 0/6px 6px;mask:radial-gradient(circle,#000 0 1.3px,transparent 2px) 0 0/6px 6px}
+/* The eye: the original clip, untouched, with particles embedded in it: its red/cyan chroma copies show through a
+   halftone dot grid, so the eye carries a dot field like the hero's on top of the real footage. */
+.s1-eye video.v-r,.s1-eye video.v-b{-webkit-mask:radial-gradient(circle,#000 0 1.25px,transparent 1.9px) 0 0/5px 5px;mask:radial-gradient(circle,#000 0 1.25px,transparent 1.9px) 0 0/5px 5px}
+.s1-eye video.v-b{-webkit-mask-position:2px 2px;mask-position:2px 2px}
+#eye-src{--dot:radial-gradient(circle,#000 0 1.3px,transparent 2px) 0 0/5px 5px;--base:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.72));
+  -webkit-mask:var(--dot),var(--base);-webkit-mask-composite:source-over;mask:var(--dot),var(--base);mask-composite:add}   /* full footage at ~72%, dots at 100%: particles inside the eye */
 
 /* Second, independent hero overlay -- its own video, its own timer, no
    relation to the eye sigil beyond sharing the hero. Shown plainly (no
