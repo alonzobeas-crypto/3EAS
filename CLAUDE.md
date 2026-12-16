@@ -194,10 +194,13 @@ out of the ticker on their own after `TICKER_NEWS_DAYS` (60). The user's own tho
 shuffled into the rotation. Keep news to a few lines at a time (don't flood the ticker), real sources only, more than one source per claim.
 
 ## Ticker motion
-`#ti1`/`#ti2` are two cars on one JS conveyor (`window.TKR`, in the ticker script): each holds a whole batch, both move at one
-constant speed (140 px/s desktop, 85 phone), and when the front car leaves the screen it is refilled with the next batch and
-hitched behind the other, so there is never a gap and nothing replays. The signal-jump glitch only stutters it (`TKR.pause` for ~0.25-0.5s + a flash), never skips, so no line gets cut. `TKR.jump(px)` exists but is unused. `TKR.slow(on)`
-(link hover), `TKR.pause(on)` (site glitch). No CSS animation on the tracks; don't reintroduce per-track `animation`/`--tdur`.
+`#ti1`/`#ti2` are two cars inside one flex row `#tkbelt` (`window.TKR`, in the ticker script). The belt moves on the compositor
+(Web Animations API, linear `translate3d`, 140 px/s desktop, 85 phone), so heavy canvas effects on the main thread can't make it
+stutter. When the front car has fully left the screen it is moved to the back of the belt, refilled with the next batch, and
+the belt offset is corrected in the same frame, so there is never a gap, a jump, or a replay. The signal-jump glitch only
+pauses it (`TKR.pause` for ~0.25-0.5s + a flash), never skips, so no line gets cut. `TKR.slow(on)` (link hover, 0.18x via
+`updatePlaybackRate`), `TKR.pause(on)` (site glitch). `TKR.jump` is a no-op. Never drive the belt from rAF/JS per frame
+or add per-track CSS `animation`/`--tdur`.
 
 ## Ticker names
 Adding a person to the ticker uses the `linaje` skill (`.claude/skills/linaje/`).

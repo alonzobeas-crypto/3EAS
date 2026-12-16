@@ -308,7 +308,8 @@ body{
 /* The disclaimer leads ti1, which restarts at the left edge every cycle, so
    it used to appear already half-gone. A lead-in gap starts it past the middle of the
    screen, giving it several seconds to be read. */
-#ticker .ti{position:absolute;left:0;top:0;height:38px;animation:none!important}   /* both tracks ride one JS conveyor (TKR), see the ticker script */
+#ticker .ti{animation:none!important;flex:none}   /* both tracks ride one belt (TKR, see the ticker script) */
+#tkbelt{position:absolute;left:0;top:0;height:38px;display:flex;align-items:center;will-change:transform;backface-visibility:hidden}
 /* Per-letter random colour cycling (see tkRnd in the ticker script): wrap a
    word as <em class="tk-rnd"><i>B</i><i>A</i>...</em>. */
 .ti .tk-rnd{font-style:normal}.ti .tk-rnd i{font-style:normal;transition:color .12s}
@@ -8148,20 +8149,27 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     render(el.id,b);applyLiveVals();
   }
   window.TKR=(function(){
-    const A=document.getElementById('ti1'),B=document.getElementById('ti2'),wid=new Map();
+    // ti1 + ti2 sit in one flex row (#tkbelt), so the rear car always follows the front one with no gap or overlap.
+    // The belt is moved by a compositor animation (Web Animations), not per-frame JS, so it stays smooth while the
+    // page is busy drawing. Each run lasts until the front car has left the screen; then it goes to the back,
+    // takes the next batch, and the next run starts from the same pixel (seamless).
+    const tk=document.getElementById('ticker'),A=document.getElementById('ti1'),B=document.getElementById('ti2');
+    const belt=document.createElement('div');belt.id='tkbelt';tk.insertBefore(belt,A);belt.appendChild(A);belt.appendChild(B);
     const V=innerWidth>900?140:85;   // px per second
-    let cars=[A,B],x=0,last=0,slow=1,paused=false,J=null;   // J: where the rear car hitches (eases when the front car's width changes)
-    const w=el=>wid.get(el)||el.offsetWidth;
-    try{const ro=new ResizeObserver(es=>es.forEach(e=>wid.set(e.target,e.target.offsetWidth)));ro.observe(A);ro.observe(B)}catch(e){}
+    let x=0,anim=null,rate=1,paused=false;
     fillTrack(A);fillTrack(B);
-    function place(){const f=cars[0],r=cars[1];if(J==null)J=w(f);f.style.transform=`translate3d(${x.toFixed(1)}px,0,0)`;r.style.transform=`translate3d(${(x+J).toFixed(1)}px,0,0)`}
-    function step(now){const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
-      if(!paused)x-=V*slow*dt;
-      const tw=w(cars[0]);J=J==null?tw:J+(tw-J)*Math.min(1,dt*4);   // a word flipping language changes the width: slide, don't snap
-      let g=0;while(x+Math.max(J,w(cars[0]))<0&&g++<4){const f=cars[0];x+=J;cars=[cars[1],f];fillTrack(f);wid.set(f,f.offsetWidth);J=w(cars[0])}
-      place();requestAnimationFrame(step)}
-    place();requestAnimationFrame(step);
-    return {jump(px){x-=px},slow(on){slow=on?.18:1},pause(on){paused=!!on}};
+    const setRate=a=>{if(!a)return;if(a.updatePlaybackRate)a.updatePlaybackRate(rate);else a.playbackRate=rate};
+    function run(){const f=belt.firstElementChild,dist=x+f.offsetWidth+2;
+      if(dist<=0)return next();
+      const to=x-dist,a=belt.animate([{transform:`translate3d(${x}px,0,0)`},{transform:`translate3d(${to}px,0,0)`}],{duration:dist/V*1000,easing:'linear',fill:'forwards'});
+      anim=a;a.playbackRate=rate;if(paused)a.pause();
+      a.onfinish=()=>{if(a!==anim)return;x=to;next()}}
+    function next(){const f=belt.firstElementChild;
+      if(x+f.offsetWidth>0)return run();   // it grew while scrolling (a glitch made a word longer): keep going
+      x+=f.offsetWidth;belt.style.transform=`translate3d(${x}px,0,0)`;belt.appendChild(f);fillTrack(f);
+      if(anim){anim.onfinish=null;anim.cancel()}anim=null;run()}
+    belt.style.transform='translate3d(0,0,0)';run();
+    return {jump(){},slow(on){rate=on?.18:1;setRate(anim)},pause(on){paused=!!on;if(anim){if(paused)anim.pause();else anim.play()}}};
   })();
 
   // Occasional real-time glitch: briefly flip some visible phrases to a random language
