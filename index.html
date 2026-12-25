@@ -3982,8 +3982,8 @@ window.fxClaim=function(name,ms){const now=performance.now(),f=window.__fx;
   if(f&&f.until>now&&f.name!==name)return false;window.__fx={name,until:now+ms};return true};
 window.fxRelease=function(name){const f=window.__fx;if(f&&f.name===name)f.until=0};
 
-// FX CLOCK: the one schedule for the big effects. The site stands idle for the first two minutes (just the
-// particle field moving), then exactly one big glitch every two minutes, one at a time (the site needs to breathe). Each effect registers
+// FX CLOCK: the one schedule for the big effects. The site stands idle for the first 45 seconds (just the
+// particle field moving), then exactly one big glitch every 45 seconds, one at a time (the site needs to breathe). Each effect registers
 // here instead of keeping its own timer: fxClock.add(name, run). They play as a shuffled deck: every
 // effect runs once before any repeats, then the deck is reshuffled (never opening with the one that just
 // played). The thunder (signal-glitch lightning) is the one exception: its own random timer, any time.
@@ -3993,8 +3993,8 @@ window.fxClock=(function(){
     if(deck.length>1&&deck[deck.length-1]===last){const j=Math.random()*(deck.length-1)|0;[deck[deck.length-1],deck[j]]=[deck[j],deck[deck.length-1]]}}
   function tick(){
     if(!document.hidden&&pool.length){if(!deck.length)deal();const e=deck.pop();last=e;try{e.run()}catch(err){}}
-    setTimeout(tick,240000)}
-  setTimeout(tick,240000);   // one big glitch every 4 minutes (first at 4 min): the field breathes in between
+    setTimeout(tick,45000)}
+  setTimeout(tick,45000);   // one big glitch every 45 seconds (first at 45s): the field breathes in between
   return {add(name,run){pool.push({name,run})},deck:()=>deck.map(e=>e.name)}
 })();
 

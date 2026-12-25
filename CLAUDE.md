@@ -62,8 +62,8 @@ Preview the spoken text: `python3 scripts/dispatch_voice.py --dry-run`. A hand-m
 - The full-screen effects (visions, glyph signal, Marcos signal, ghost film, voice film 1 + 2, synth film, LA film, Barranca clipping, Homer Street clipping, face film, hawk films 1 + 2, panther film, terminal takeover, Babel, site shake, matrix rain, hacked screen, eye reveal)
   take turns through the FX bus: call `fxClaim(name, ms)` before starting (false = something else is up: skip or retry)
   and `fxRelease(name)` when done. A new big effect must do the same.
-- Timing rule (applies to every glitch, now and future): the site stands idle for the first four minutes after load
-  (just the particle field moving), then exactly ONE big glitch every four minutes (the site needs to breathe). No effect keeps its own timer:
+- Timing rule (applies to every glitch, now and future): the site stands idle for the first 45 seconds after load
+  (just the particle field moving), then exactly ONE big glitch every 45 seconds (one at a time). No effect keeps its own timer:
   register it with `fxClock.add(name, run)` (defined next to `fxClaim`). They play as a shuffled deck: every
   glitch runs once before any of them repeats, then the deck reshuffles. Three exceptions run on their own random timers:
   Babel (the ~2s language glitch that puts the big 3EAS title and the page into another language), first ~1.5-2 min, then
