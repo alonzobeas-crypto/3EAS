@@ -173,6 +173,9 @@ board built entirely of particles (site palette: bone, cyan, red; `palette` in t
   never touched. Bump `V` in `sw.js` to drop old caches; to retire it, ship an `sw.js` that unregisters itself.
 - Screen stays on (Wake Lock): always while the installed app is open and in front; in a browser tab only while
   music/a transmission plays. Released in the background.
+- Screen shapes (checked on new flagships, foldables open/closed, flip covers, phones sideways): the top nav needs ~1680px for
+  numbers + clock; below 1680 the numbers go, below 1440 the clock, and 769-1279 shows only SUBSCRIBE / SUPPORT like phones.
+  Short screens (`max-height:520px`) shrink the hero title, hide the status rows and start with the jukebox folded (unless the visitor chose).
 - Load budget: nothing heavy loads in the first minute. The eye / hero-overlay videos are `preload="none"` and parked
   (`.fx-idle`: not painted, animations frozen, videos paused) between reveals; the visions photo prep and the Marcos
   clip start at 45s / 60s (immediately with any `?test` param). New big effects should follow the same pattern.
