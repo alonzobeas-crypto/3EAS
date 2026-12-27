@@ -210,6 +210,8 @@ Each device walks the whole pool once per lap (`tickerSeen`, localStorage); line
 Archive spotlight: ~25% of every batch goes to the unseen lines that have gone longest without showing on that device
 (`tickerLast`, hash -> time; never-shown undated lines count as oldest), so old posts turn up early in every visit.
 The disclaimer rides every 3rd batch.
+The Lebanon count-up ("FROM THE MOMENT I FIRST MET سارة", `TICKER_SARAH`) is not in the pool: it rides once per window, 4 times a day
+(LA: morning 8-9, lunch 12-1, dinner 6-7, late 11-12; `SARAH_WIN`), once per device per window (localStorage `tkSarah`). Test: `?sarah=1`.
 
 ## Ticker names
 Adding a person to the ticker uses the `linaje` skill (`.claude/skills/linaje/`).
