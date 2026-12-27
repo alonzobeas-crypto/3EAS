@@ -7212,7 +7212,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   const TICKER_FRESH_DAYS=5;   // was 14: new lines held the queue too long and buried the archive
   const TICKER_ADDED=new Map();
   // TODAY'S SKY: one line a day, written by the sky wheel (SKYW.line), dated today so it jumps the queue
-  try{const la=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());TICKER_RAW.push('@'+la,SKYW.line(),SKYW.mesoLine(),'<a href="#chart" data-chart style="color:#a8695a;text-decoration:underline">IF YOU WERE BORN TODAY, THIS IS YOUR CHART.</a>',...SKYW.signLines().map(t=>'<span class="tk-zod">'+t+'</span>'),'@');}catch(e){}   // + one pink reading per sign, rebuilt from today's sky
+  try{const la=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());TICKER_RAW.push('@'+la,SKYW.line(),SKYW.mesoLine(),'<a href="#chart" data-chart style="color:#a8695a;text-decoration:underline">IF YOU WERE BORN TODAY, THIS IS YOUR CHART.</a>',...(()=>{const z=SKYW.signLines();for(let i=z.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[z[i],z[j]]=[z[j],z[i]]}return z.slice(0,3)})().map(t=>'<span class="tk-zod">'+t+'</span>'),'@');}catch(e){}   // + 3 of the 12 pink sign readings per visit (random), rebuilt from today's sky: leaves room for the archive
   const items=(function(){
     const out=[];let d=null,news=false;
     TICKER_RAW.forEach(x=>{
@@ -7276,13 +7276,19 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   // resets everyone's progress toward "seen everything once."
   const TICKER_SEEN_KEY='tickerSeenState';
   const TICKER_LINKSHOWN_KEY='tickerLinkShownState';
+  const TICKER_LAST_KEY='tickerLastShown';   // ARCHIVE SPOTLIGHT: line hash -> when it last showed on this device
   // Links get TICKER_LINK_REPEATS turns per lap before counting as "seen",
   // instead of one -- see the comment in nextTickerBatch for why this (and
   // not a per-batch quota) is what actually raises their overall rate.
   const TICKER_LINK_REPEATS=2;
   let tickerSeen=new Set(),tickerLinkShown=new Map(),tickerSeenLoaded=false;
+  let tickerLast={};
+  const tkHash=x=>{let h=5381;for(let i=0;i<x.length;i++)h=(h*33^x.charCodeAt(i))>>>0;return h.toString(36)};
+  // never shown here: undated lines count as oldest, dated ones by the day they were added
+  function tickerAge(x){const t=tickerLast[tkHash(x)];if(t)return t;const d=TICKER_ADDED.get(x);const a=d?Date.parse(d+'T12:00:00-07:00'):0;return isNaN(a)?0:a}
   function saveTickerSeen(){
     try{
+      localStorage.setItem(TICKER_LAST_KEY,JSON.stringify(tickerLast));
       localStorage.setItem(TICKER_SEEN_KEY,JSON.stringify(Array.from(tickerSeen)));
       localStorage.setItem(TICKER_LINKSHOWN_KEY,JSON.stringify(Array.from(tickerLinkShown)));
     }catch(e){}
@@ -7294,6 +7300,8 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
       if(Array.isArray(arr))tickerSeen=new Set(arr);
       const ls=JSON.parse(localStorage.getItem(TICKER_LINKSHOWN_KEY));
       if(Array.isArray(ls))tickerLinkShown=new Map(ls);
+      const lt=JSON.parse(localStorage.getItem(TICKER_LAST_KEY));
+      if(lt&&typeof lt==='object')tickerLast=lt;
     }catch(e){}
   }
   // A fixed batch size every cycle was mechanically predictable — same
@@ -7345,7 +7353,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
       tickerLastBatch=out;
       return out;
     }
-    if(!tickerSeenLoaded)loadTickerSeen();
+    if(!tickerSeenLoaded){loadTickerSeen();const live=new Set(pool.map(tkHash));for(const k in tickerLast)if(!live.has(k))delete tickerLast[k]}   // forget lines no longer in the pool (old daily sky lines)
     let unseen=pool.filter(item=>!tickerSeen.has(item));
     if(unseen.length===0){
       // Truly nothing left unseen — the lap is actually done. Start a
@@ -7370,6 +7378,14 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     // ticker turning into one topic.
     const TICKER_FRESH_SHARE=.08+Math.random()*.12;   // 8-20% (was 15-35%), re-rolled every batch, so the archive keeps resurfacing
     const freshUnseen=unseen.filter(tickerIsFresh);
+    // ARCHIVE SPOTLIGHT: ~25% of every batch goes to the unseen lines that have gone longest without
+    // showing on this device (never-shown undated/oldest lines first), so the deep archive turns up
+    // early in every visit instead of only after a long lap. Picked from the 3x oldest, spread out.
+    const nArch=Math.round(n*.25);
+    const archCands=unseen.filter(x=>!tickerIsFresh(x)).sort((a,b)=>tickerAge(a)-tickerAge(b)).slice(0,nArch*3);
+    const arch=nArch?pickSpread(archCands,Math.min(nArch,archCands.length),tickerLastBatch,pool):[];
+    const archS=new Set(arch);
+    unseen=unseen.filter(x=>!archS.has(x));
     let batch;
     if(freshUnseen.length){
       const f=pickSpread(freshUnseen,Math.min(freshUnseen.length,Math.ceil(n*TICKER_FRESH_SHARE)),tickerLastBatch,pool);
@@ -7389,7 +7405,9 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     // Constant speed: every track runs 0 -> -100% in the same TICKER_DUR, so a batch twice as wide scrolls twice as fast.
     // Cap each batch at a fixed text budget (what an average 20-line batch used to be); lines cut here stay unseen for the next one.
     if(!tickerBudget)tickerBudget=Math.round(20*pool.reduce((s,x)=>s+tickerItemLen(x),0)/Math.max(1,pool.length));
-    {let sum=0;batch=shuffleArr(batch).filter((x,i)=>{const L=tickerItemLen(x);if(i<6||sum+L<=tickerBudget){sum+=L;return true}return false})}
+    batch=arch.concat(batch.slice(0,Math.max(0,n-arch.length)));
+    {let sum=0;const keep=batch.filter(x=>archS.has(x)),others=shuffleArr(batch.filter(x=>!archS.has(x)));
+     batch=keep.concat(others).filter((x,i)=>{const L=tickerItemLen(x);if(i<6||archS.has(x)||sum+L<=tickerBudget){sum+=L;return true}return false});batch=shuffleArr(batch)}
     // Links get shown TICKER_LINK_REPEATS times per lap instead of once --
     // not marked fully "seen" (and so still eligible to be redrawn) until
     // they've come up that many times. Everything else is still
@@ -7405,7 +7423,9 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     // had its one turn. Giving links extra turns per lap, instead of
     // reordering a fixed one-turn-each allowance, is what actually raises
     // the rate.
+    const nowT=Date.now();
     batch.forEach(item=>{
+      tickerLast[tkHash(item)]=nowT;
       if(tickerIsLink(item)){
         const c=(tickerLinkShown.get(item)||0)+1;
         tickerLinkShown.set(item,c);
@@ -8151,9 +8171,10 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   // the other. Constant px/s (no speed jumps), no gap between cars (no dead space), never moves backwards (no replays).
   // (It used to be two CSS animations each running -100% of its own width in the same time: unequal widths drifted
   // apart into black gaps, and the jump glitch sent each track to its own random point, replaying lines.)
+  let tkDiscN=0;
   function fillTrack(el){
     const b=localize(nextTickerBatch(items));
-    b.splice(Math.floor(Math.random()*(b.length+1)),0,TICKER_DISCLAIMER);   // the disclaimer rides every batch, always in English
+    if(tkDiscN++%3===0)b.splice(Math.floor(Math.random()*(b.length+1)),0,TICKER_DISCLAIMER);   // the disclaimer rides every 3rd batch (first one included), always in English
     render(el.id,b);applyLiveVals();
   }
   window.TKR=(function(){

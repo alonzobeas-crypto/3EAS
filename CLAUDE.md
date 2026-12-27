@@ -95,7 +95,7 @@ Mexica + Maya: `MESO.at(y,m,d)` (above the hero canvas) gives the 260-day count 
 the Long Count (GMT correlation 584283; checks: 21 Dec 2012 = 13.0.0.0.0 4 Ajaw; 23 Aug 1521 = 1 Coatl). Inside the wheel
 a ring of 20 day signs (today lit red) and 13 numbers (today lit cyan) turn, and the reading shows mid-pass.
 `SKYW.line()` + `SKYW.mesoLine()` write two ticker lines a day (dated today, LA) — no commit needed, built in the browser.
-`SKYW.signLines()` adds 12 pink readings a day, one per sign (`tk-zod`): where the Moon and the loudest planet sit counted
+`SKYW.signLines()` builds 12 pink readings a day, one per sign (`tk-zod`); each visit shows 3 of them at random (room for the archive): where the Moon and the loudest planet sit counted
 from each sign (whole-sign houses, `MOONH`/`TH`/`PV` hold the words), plus a "TUNE TO" FM frequency. Rebuilt from the real sky on every load.
 Test: `?sky=YYYY-MM-DD` (another date), `?zodiac=sidereal`, `?ticker=sun in`, `?ticker=tonalpohualli`.
 
@@ -201,6 +201,12 @@ the belt offset is corrected in the same frame, so there is never a gap, a jump,
 pauses it (`TKR.pause` for ~0.25-0.5s + a flash), never skips, so no line gets cut. `TKR.slow(on)` (link hover, 0.18x via
 `updatePlaybackRate`), `TKR.pause(on)` (site glitch). `TKR.jump` is a no-op. Never drive the belt from rAF/JS per frame
 or add per-track CSS `animation`/`--tdur`.
+
+## Ticker rotation
+Each device walks the whole pool once per lap (`tickerSeen`, localStorage); lines from the last `TICKER_FRESH_DAYS` get 8-20% of a batch.
+Archive spotlight: ~25% of every batch goes to the unseen lines that have gone longest without showing on that device
+(`tickerLast`, hash -> time; never-shown undated lines count as oldest), so old posts turn up early in every visit.
+The disclaimer rides every 3rd batch.
 
 ## Ticker names
 Adding a person to the ticker uses the `linaje` skill (`.claude/skills/linaje/`).
