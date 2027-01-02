@@ -313,6 +313,7 @@ body{
 /* Per-letter random colour cycling (see tkRnd in the ticker script): wrap a
    word as <em class="tk-rnd"><i>B</i><i>A</i>...</em>. */
 .ti .tk-rnd{font-style:normal}.ti .tk-rnd i{font-style:normal;transition:color .12s}
+.ti .tk-tidal{font-weight:700;color:#fff!important;text-shadow:0 0 6px rgba(255,255,255,.55)}
 .ti .tk-dyor{font-weight:inherit;color:#ffe600!important;animation:tkDyorPulse 3.2s ease-in-out infinite}
 @keyframes tkDyorPulse{0%,100%{opacity:1;text-shadow:0 0 10px rgba(255,230,0,.75)}50%{opacity:.55;text-shadow:0 0 2px rgba(255,230,0,.2)}}
 /* Just the word DISCLAIMER: hard yellow on/off blink. */
@@ -8229,6 +8230,19 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
     try{localStorage.setItem('tkSarah',sl)}catch(e){}
     return true;
   }
+  // TIDAL: bright white notice, rides the ticker twice an hour (once per LA half-hour, per device; localStorage tkTidal).
+  // Test: ?tidal=1 puts it in the first batch. Edit the words here.
+  const TICKER_TIDAL='<b class="tk-tidal">3EAS CORTEX TIDAL PLAYLIST UNDER CONSTRUCTION</b>';
+  let tidalForce=/[?&]tidal=1/.test(location.search);
+  function tidalDue(){
+    if(tidalForce){tidalForce=false;return true}
+    const f=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+    const g=t=>(f.find(x=>x.type===t)||{}).value;const sl=g('year')+g('month')+g('day')+g('hour')+(+g('minute')<30?'a':'b');
+    let last=null;try{last=localStorage.getItem('tkTidal')}catch(e){}
+    if(last===sl)return false;
+    try{localStorage.setItem('tkTidal',sl)}catch(e){}
+    return true;
+  }
   const TICKER_DISCLAIMER='<b class="tk-dyor"><i class="tk-flash">DISCLAIMER:</i> THIS IS A PIRATE SIGNAL, NOT THE NEWS. DO YOUR OWN RESEARCH.</b>';
   // ── CONVEYOR ── ti1 and ti2 are two cars on one belt. Each holds a whole batch; they move together at one constant
   // speed, and the moment the front car has left the screen it is refilled with the next batch and hitched right behind
@@ -8239,6 +8253,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   function fillTrack(el){
     const b=localize(nextTickerBatch(items));
     if(tkDiscN++%3===0)b.splice(Math.floor(Math.random()*(b.length+1)),0,TICKER_DISCLAIMER);   // the disclaimer rides every 3rd batch (first one included), always in English
+    if(tidalDue())b.splice(Math.floor(Math.random()*(b.length+1)),0,TICKER_TIDAL);   // twice an hour
     if(sarahDue())b.splice(Math.floor(Math.random()*(b.length+1)),0,TICKER_SARAH);   // 4 windows a day, once each
     render(el.id,b);applyLiveVals();
   }

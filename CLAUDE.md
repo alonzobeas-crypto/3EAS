@@ -213,5 +213,8 @@ The disclaimer rides every 3rd batch.
 The Lebanon count-up ("FROM THE MOMENT I FIRST MET سارة", `TICKER_SARAH`) is not in the pool: it rides once per window, 4 times a day
 (LA: morning 8-9, lunch 12-1, dinner 6-7, late 11-12; `SARAH_WIN`), once per device per window (localStorage `tkSarah`). Test: `?sarah=1`.
 
+The TIDAL notice (`TICKER_TIDAL`, bright white `tk-tidal`, "3EAS CORTEX TIDAL PLAYLIST UNDER CONSTRUCTION") is not in the pool either: it rides
+twice an hour, once per LA half-hour per device (localStorage `tkTidal`). Test: `?tidal=1`.
+
 ## Ticker names
 Adding a person to the ticker uses the `linaje` skill (`.claude/skills/linaje/`).
