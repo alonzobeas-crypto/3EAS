@@ -8232,7 +8232,7 @@ var ICE_FY_LABEL=Date.now()>=ICE_FY27_START?'FY27':'FY26';
   }
   // TIDAL: bright white notice, rides the ticker twice an hour (once per LA half-hour, per device; localStorage tkTidal).
   // Test: ?tidal=1 puts it in the first batch. Edit the words here.
-  const TICKER_TIDAL='<b class="tk-tidal">3EAS CORTEX TIDAL PLAYLIST UNDER CONSTRUCTION</b>';
+  const TICKER_TIDAL='<b class="tk-tidal">3EAS CORTEX 2027-??? TIDAL PLAYLIST UNDER CONSTRUCTION.</b>';
   let tidalForce=/[?&]tidal=1/.test(location.search);
   function tidalDue(){
     if(tidalForce){tidalForce=false;return true}
